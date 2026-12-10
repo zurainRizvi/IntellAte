@@ -12,7 +12,7 @@ import { PhoneFrame, formatPKR } from "@/components/store/primitives";
 import { ScaledFrame } from "@/components/store/scaled-frame";
 import { submitOrderRequest, type OrderActionState } from "./actions";
 
-const tierOrder: TierSlug[] = ["signature", "premium", "atelier"];
+const tierOrder: TierSlug[] = ["essential", "classic", "signature", "premium"];
 const groupTitle: Record<EditableField["group"], string> = {
   people: "Names",
   wording: "Wording",
@@ -108,7 +108,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
   }, [fields]);
 
   const chosen = tiers.find((t) => t.slug === tier)!;
-  const basePrice = tier === design.tier ? design.price.launch : chosen.price.launch;
+  const basePrice = tier === design.tier ? (design.price?.launch ?? chosen.price.launch) : chosen.price.launch;
   const total = basePrice + (edition === "personalised" ? chosen.personalisedExtra : 0);
   const changes = diffSummary(base, draft, design.editable);
   const names = [draft.people.primary.en, draft.people.secondary?.en].filter(Boolean).join(" & ");
@@ -181,7 +181,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
               <label key={t.slug} className="sf-tier-option">
                 <input type="radio" name="_tier" checked={tier === t.slug} onChange={() => setTier(t.slug)} />
                 <span className="sf-tier-option-name">{t.name}</span>
-                <span className="sf-tier-option-price">{formatPKR(t.slug === design.tier ? design.price.launch : t.price.launch)}</span>
+                <span className="sf-tier-option-price">{formatPKR(t.slug === design.tier ? (design.price?.launch ?? t.price.launch) : t.price.launch)}</span>
                 <span className="sf-tier-option-promise">{t.promise}</span>
               </label>
             ))}

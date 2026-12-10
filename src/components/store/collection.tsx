@@ -6,9 +6,10 @@ import { DesignCard } from "../design-card";
 
 const tiers: { slug: TierSlug | "all"; label: string }[] = [
   { slug: "all", label: "All tiers" },
-  { slug: "signature", label: "Signature" },
-  { slug: "premium", label: "Premium" },
-  { slug: "atelier", label: "Atelier" },
+  { slug: "essential", label: "Essential · 5k" },
+  { slug: "classic", label: "Classic · 12k" },
+  { slug: "signature", label: "Signature · 20k" },
+  { slug: "premium", label: "Premium · 30k" },
 ];
 
 /** Filterable grid. Initial filter can come from `?category=`. */

@@ -21,7 +21,7 @@ export function setPath<T>(obj: T, path: string, value: unknown): T {
   return copy as T;
 }
 
-const tierRank = { signature: 0, premium: 1, atelier: 2 } as const;
+const tierRank = { essential: 0, classic: 1, signature: 2, premium: 3 } as const;
 export type TierName = keyof typeof tierRank;
 
 /** Fields this design exposes, with whether the chosen tier unlocks them. */
@@ -41,7 +41,7 @@ export function concretePaths(field: EditableField, config: CardConfig): { path:
 /** Short, human summary of what changed vs. the sample, for the order note. */
 export function diffSummary(base: CardConfig, draft: CardConfig, editable: string[]): string[] {
   const lines: string[] = [];
-  for (const f of fieldsFor(editable, "atelier")) {
+  for (const f of fieldsFor(editable, "premium")) {
     for (const { path, label } of concretePaths(f, draft)) {
       const a = getPath(base, path);
       const b = getPath(draft, path);

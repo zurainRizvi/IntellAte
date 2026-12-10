@@ -3,7 +3,13 @@ import type { Design, Price as PriceT, TierSlug } from "@/content/schema";
 
 export const formatPKR = (n: number) => `PKR ${new Intl.NumberFormat("en-PK").format(n)}`;
 
-export function Price({ price, size = "md" }: { price: PriceT; size?: "md" | "lg" }) {
+export function Price({ price, size = "md" }: { price?: PriceT; size?: "md" | "lg" }) {
+  if (!price)
+    return (
+      <p className={`sf-price sf-price-${size}`}>
+        <span className="sf-price-now">Quote on request</span>
+      </p>
+    );
   const off = Math.round((1 - price.launch / price.regular) * 100);
   return (
     <p className={`sf-price sf-price-${size}`}>
@@ -20,7 +26,7 @@ export function Price({ price, size = "md" }: { price: PriceT; size?: "md" | "lg
   );
 }
 
-const tierLabel: Record<TierSlug, string> = { signature: "Signature", premium: "Premium", atelier: "Atelier" };
+const tierLabel: Record<TierSlug, string> = { essential: "Essential", classic: "Classic", signature: "Signature", premium: "Premium" };
 export function TierBadge({ tier }: { tier: TierSlug }) {
   return <span className={`sf-tier sf-tier-${tier}`}>{tierLabel[tier]}</span>;
 }

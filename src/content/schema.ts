@@ -54,7 +54,7 @@ export const occasionSchema = z.object({
 });
 export type Occasion = z.infer<typeof occasionSchema>;
 
-export const tierSlug = z.enum(["signature", "premium", "atelier"]);
+export const tierSlug = z.enum(["essential", "classic", "signature", "premium"]);
 export type TierSlug = z.infer<typeof tierSlug>;
 
 /** Prices are whole PKR. `launch` is what the buyer pays during the launch window. */
@@ -71,7 +71,10 @@ export const designSchema = z.object({
   category: categorySlug,
   occasions: z.array(occasionSlug).min(1),
   tier: tierSlug,
-  price,
+  /** Fixed price; omitted for quote-only work (websites). */
+  price: price.optional(),
+  /** Show "Quote on request" instead of a price. */
+  quote: z.boolean().default(false),
   /**
    * How the live demo is rendered:
    * - `noor`: the IntellAte card engine, from a CardConfig in /src/cards.
