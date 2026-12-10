@@ -2,9 +2,11 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Scene } from "@/engine/scenes";
 import { useCard } from "../context";
-import { flowerTone, mediaUrl } from "../format";
-import { Ornament, ScrollDownHint } from "./shared";
+import { alpha, flowerTone, mediaUrl } from "../format";
+import { HERO_BASE_ALPHA, overlayInk, scrimTint } from "../legibility";
+import { Ornament, ScrollDownHint, useInView } from "./shared";
 import { Ambient } from "./motifs";
 import { EntranceSlot } from "./EntranceSlot";
 
@@ -28,12 +30,15 @@ type Props = {
 };
 
 export default function OpeningStage({ reducedMotion, onBegin, onStoryReady }: Props) {
-  const { config, locale, isRtl, text, scrollerRef } = useCard();
+  const { config, locale, isRtl, text, t, scrollerRef } = useCard();
   const { colors } = config.look;
   const opening = config.media.opening;
   const hasVideo = Boolean(opening?.video);
   const timing = hasVideo ? VIDEO_TIMING : CODE_TIMING;
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const onScreen = useInView(sectionRef, 0.4);
+  const useScene = config.look.scene !== "video";
   const curtainRef = useRef<HTMLVideoElement>(null);
   const beganRef = useRef(false);
   const heroReadyRef = useRef(false);
@@ -302,8 +307,20 @@ export default function OpeningStage({ reducedMotion, onBegin, onStoryReady }: P
   const secondary = text(config.people.secondary);
   const heroTone = flowerTone(config.look.blessingFlower);
 
+  // Legibility: anything over footage or a scene gets the config scrim.
+  const scrim = config.look.scrim;
+  const tint = scrimTint(config);
+  const overMedia = hasVideo || useScene;
+  const longest = Math.max(primary.length, secondary.length);
+  const nameScale = longest > 14 ? 0.66 : longest > 10 ? 0.8 : 1;
+  const rise = (delay: number) =>
+    reducedMotion
+      ? { initial: false as const }
+      : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.6, ease: [0.22, 1, 0.36, 1] as const } };
+
   return (
     <section
+      ref={sectionRef}
       className="nc-opening nc-snap"
       style={{
         position: "relative",
@@ -360,6 +377,27 @@ export default function OpeningStage({ reducedMotion, onBegin, onStoryReady }: P
             />
           )}
         </>
+      ) : useScene ? (
+        <div aria-hidden style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+          <div className="nc-scene-fallback" />
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={showHero ? "hero" : "opening"}
+              className="nc-scene-layer"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.9 }}
+            >
+              <Scene
+                config={config}
+                slot={showHero ? "hero" : "opening"}
+                playing={onScreen && (showHero || codeOpen)}
+                reducedMotion={reducedMotion}
+              />
+            </motion.div>
+          </AnimatePresence>
+        </div>
       ) : (
         <div className={`nc-code-open${codeOpen ? " is-open" : ""}`} aria-hidden style={{ position: "absolute", inset: 0, zIndex: 0 }}>
           <div className="nc-code-doors">
@@ -370,31 +408,56 @@ export default function OpeningStage({ reducedMotion, onBegin, onStoryReady }: P
         </div>
       )}
 
+      {/* A scene card that still ships opening footage gets its hero scene over the last frame. */}
+      {hasVideo && useScene && showHero && (
+        <div aria-hidden className="nc-scene-layer" style={{ zIndex: 2 }}>
+          <Scene config={config} slot="hero" playing={onScreen} reducedMotion={reducedMotion} />
+        </div>
+      )}
+
       <AnimatePresence>
         {showInvite && !showHero && (
           <motion.div
             key="invite"
-            className={`nc-invite${hasVideo ? "" : " is-code"}`}
-            // Over video the band sits at the top of the frame (as the original); the code-made
-            // reveal centres it beneath the monogram.
-            style={hasVideo ? undefined : { position: "absolute", inset: 0, zIndex: 4, paddingTop: "18%" }}
+            className="nc-invite"
             dir={isRtl ? "rtl" : "ltr"}
             lang={locale}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            // Inline position: `.nc-snap > *` would otherwise make this a flow child.
+            style={{ position: "absolute", inset: 0, zIndex: 4, background: overMedia ? alpha(tint, Math.round(scrim * 100)) : undefined }}
           >
-            <p className="nc-invite-host">
-              {ampAt > 0 ? (
-                <>
-                  {hostLine.slice(0, ampAt)} <b className="nc-invite-amp">&amp;</b> {hostLine.slice(ampAt + 3)}
-                </>
-              ) : (
-                hostLine
-              )}
-            </p>
-            {config.host.subline && <p className="nc-invite-body">{text(config.host.subline)}</p>}
+            <motion.div
+              className="nc-invite-plate"
+              initial={reducedMotion ? false : { y: 12 }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              style={
+                hasVideo
+                  ? { background: alpha(tint, Math.round(scrim * 60)), color: overlayInk(config) }
+                  : {
+                      background: config.look.colors.cardSolid,
+                      border: `1px solid ${colors.goldLine}`,
+                      color: colors.ink,
+                      boxShadow: config.look.shadow,
+                      backdropFilter: "none",
+                      WebkitBackdropFilter: "none",
+                    }
+              }
+            >
+              <p className="nc-invite-host">
+                {ampAt > 0 ? (
+                  <>
+                    {hostLine.slice(0, ampAt)} <b className="nc-invite-amp">&amp;</b> {hostLine.slice(ampAt + 3)}
+                  </>
+                ) : (
+                  hostLine
+                )}
+              </p>
+              {config.host.subline && <p className="nc-invite-body">{text(config.host.subline)}</p>}
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -406,131 +469,96 @@ export default function OpeningStage({ reducedMotion, onBegin, onStoryReady }: P
       )}
 
       <AnimatePresence>
-        {showHero && (
+        {showHero && overMedia && (
           <motion.div
-            key="sky"
+            key="scrim"
+            aria-hidden
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8 }}
-            style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none" }}
-          >
-            <Ambient motif={config.look.motif} tone={heroTone} amount={28} withBirds reduce={reducedMotion} />
-          </motion.div>
+            style={{
+              position: "absolute",
+              inset: 0,
+              zIndex: 3,
+              pointerEvents: "none",
+              background: `linear-gradient(180deg, ${alpha(tint, Math.round(scrim * 35))} 0%, ${alpha(tint, Math.round(scrim * 60))} 45%, ${alpha(tint, Math.round(scrim * 100))} 100%)`,
+            }}
+          />
         )}
       </AnimatePresence>
+
+      {!useScene && (
+        <AnimatePresence>
+          {showHero && (
+            <motion.div
+              key="sky"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8 }}
+              style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none" }}
+            >
+              <Ambient motif={config.look.motif} tone={heroTone} amount={16} withBirds reduce={reducedMotion} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
 
       <AnimatePresence>
         {showHero && (
           <motion.div
             key="hero"
-            initial={{ y: 80 }}
+            initial={reducedMotion ? false : { y: 60 }}
             animate={{ y: 0 }}
-            transition={{ duration: 1.25, ease: [0.22, 0.82, 0.28, 1] }}
+            transition={{ duration: 1.1, ease: [0.22, 0.82, 0.28, 1] }}
             style={{
               position: "absolute",
               left: 0,
               right: 0,
-              bottom: "max(88px, calc(env(safe-area-inset-bottom, 0px) + 14vh))",
+              bottom: "max(84px, calc(env(safe-area-inset-bottom, 0px) + 12vh))",
               zIndex: 5,
               display: "flex",
               alignItems: "flex-end",
               justifyContent: "center",
-              padding: "0 22px",
+              padding: "0 16px",
               pointerEvents: "none",
             }}
           >
             {/* Glass stays at opacity 1: fading backdrop-filter causes a clear→blur glitch. */}
             <div
+              className="nc-hero-panel"
+              dir={isRtl ? "rtl" : "ltr"}
+              lang={locale}
               style={{
-                width: "100%",
-                maxWidth: "420px",
-                background: colors.creamGlass,
-                backdropFilter: "blur(14px)",
-                WebkitBackdropFilter: "blur(14px)",
-                isolation: "isolate",
-                border: `1px solid ${colors.goldLine}`,
-                borderRadius: "24px",
-                padding: "28px 22px 24px",
-                boxShadow: hasVideo ? "0 20px 50px rgba(0,0,0,0.35)" : config.look.shadow,
-                textAlign: "center",
+                background: `linear-gradient(${colors.creamGlass}, ${colors.creamGlass}), ${alpha(colors.cardSolid, Math.round(HERO_BASE_ALPHA * 100))}`,
+                borderColor: colors.goldLine,
+                boxShadow: overMedia ? "0 24px 60px rgba(0,0,0,0.35)" : config.look.shadow,
                 color: colors.ink,
-                transform: "translateZ(0)",
               }}
             >
               {families && (
-                <p
-                  className="nc-eyebrow"
-                  style={{
-                    color: colors.gold,
-                    marginBottom: 10,
-                    letterSpacing: isRtl ? "0.04em" : "0.28em",
-                    fontSize: isRtl ? 14 : 11,
-                    lineHeight: isRtl ? 1.75 : undefined,
-                    fontFamily: isRtl ? "var(--nc-rtl)" : undefined,
-                    paddingTop: isRtl ? 4 : 0,
-                  }}
-                >
+                <motion.p className="nc-eyebrow" style={{ color: colors.gold, marginBottom: 14 }} {...rise(0.05)}>
                   {families}
-                </p>
+                </motion.p>
               )}
-              <h1
-                dir="ltr"
-                lang={locale}
-                style={{
-                  margin: "4px 0 14px",
-                  color: colors.ink,
-                  fontFamily: isRtl ? "var(--nc-rtl)" : "var(--nc-display)",
-                  fontWeight: 500,
-                  fontSize: isRtl ? "clamp(34px, 9.5vw, 46px)" : "clamp(40px, 11vw, 52px)",
-                  lineHeight: isRtl ? 1.45 : 1.05,
-                  paddingTop: isRtl ? 6 : 0,
-                  overflow: "visible",
-                }}
-              >
-                <motion.em
-                  style={{ fontStyle: isRtl ? "normal" : "italic", display: "inline-block" }}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15, duration: 0.55 }}
-                >
+              <h1 className="nc-names" style={{ color: colors.ink, fontSize: `calc(var(--nc-fs-h1) * ${nameScale})` }}>
+                <motion.span className="nc-name" {...rise(0.15)}>
                   {primary}
-                </motion.em>
+                </motion.span>
                 {secondary && (
                   <>
-                    <motion.b
-                      style={{ color: colors.gold, fontWeight: 500, margin: "0 10px", display: "inline-block" }}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: 0.35, duration: 0.4 }}
-                    >
-                      &amp;
-                    </motion.b>
-                    <motion.em
-                      style={{ fontStyle: isRtl ? "normal" : "italic", display: "inline-block" }}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.5, duration: 0.55 }}
-                    >
+                    <motion.span className="nc-amp" style={{ color: colors.gold }} {...rise(0.3)}>
+                      {isRtl ? t("and") : "&"}
+                    </motion.span>
+                    <motion.span className="nc-name" {...rise(0.42)}>
                       {secondary}
-                    </motion.em>
+                    </motion.span>
                   </>
                 )}
               </h1>
-              <Ornament />
-              <p
-                dir={isRtl ? "rtl" : "ltr"}
-                style={{
-                  margin: "10px 0 0",
-                  color: colors.inkSoft,
-                  fontFamily: isRtl ? "var(--nc-rtl)" : "var(--nc-display)",
-                  fontSize: isRtl ? 18 : 20,
-                  letterSpacing: isRtl ? 0 : "0.04em",
-                  lineHeight: isRtl ? 1.7 : undefined,
-                  paddingTop: isRtl ? 2 : 0,
-                }}
-              >
+              <Ornament style={{ margin: "18px auto 14px" }} />
+              <motion.p className="nc-lede" style={{ color: colors.inkSoft }} {...rise(0.55)}>
                 {text(config.headline)}
-              </p>
+              </motion.p>
             </div>
           </motion.div>
         )}
@@ -546,8 +574,8 @@ export default function OpeningStage({ reducedMotion, onBegin, onStoryReady }: P
             style={{ position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 5, pointerEvents: "none" }}
           >
             <ScrollDownHint
-              color={hasVideo ? "rgba(255, 248, 232, 0.95)" : colors.gold}
-              glow={hasVideo ? "rgba(224, 192, 117, 0.85)" : colors.goldLine}
+              color={overMedia ? overlayInk(config) : colors.gold}
+              glow={overMedia ? alpha(overlayInk(config), 60) : colors.goldLine}
               style={{ pointerEvents: "auto" }}
             />
           </motion.div>

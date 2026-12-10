@@ -21,7 +21,7 @@ const en = {
   scratchSubtitleOne: "Our Celebration Date",
   scratchFoil: "SCRATCH TO REVEAL",
   scratchFoilHint: "or tap Instant Reveal below",
-  revealInstantly: "✨ Tap to reveal instantly",
+  revealInstantly: "Tap to reveal instantly",
   untilForever: "UNTIL FOREVER BEGINS",
   countdownBegins: "THE COUNTDOWN BEGINS",
   countingDays: "Counting the days.",
@@ -59,6 +59,9 @@ const en = {
   replay: "Replay invitation",
   closingThanks: "We look forward to celebrating with you",
   and: "&",
+  date: "Date",
+  time: "Time",
+  venue: "Venue",
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -80,7 +83,7 @@ const ur: Record<UiKey, string> = {
   scratchSubtitleOne: "ہماری تقریب کی تاریخ",
   scratchFoil: "پردہ ہٹا کر تواریخ جانیے",
   scratchFoilHint: "یا فوری طور پر ظاہر کریں",
-  revealInstantly: "✨ فوری طور پر ظاہر کریں",
+  revealInstantly: "فوری طور پر ظاہر کریں",
   untilForever: "ابدیت تک",
   countdownBegins: "الٹی گنتی شروع",
   countingDays: "دن گن رہے ہیں۔",
@@ -118,6 +121,9 @@ const ur: Record<UiKey, string> = {
   replay: "دعوت دوبارہ دیکھیں",
   closingThanks: "ہم آپ کے ساتھ جشن منانے کے منتظر ہیں",
   and: "اور",
+  date: "تاریخ",
+  time: "وقت",
+  venue: "مقام",
 };
 
 const table: Record<Locale, Record<UiKey, string>> = { en, ur };

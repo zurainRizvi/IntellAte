@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { MessageCircle, Share2 } from "lucide-react";
 import { useCard } from "../context";
 import { alpha, longDate, shortDate } from "../format";
+import { inkOn } from "../legibility";
 import { shareViaSheet, whatsappChatUrl, whatsappShareUrl } from "../whatsapp";
 import { Ornament } from "./shared";
 
@@ -198,6 +199,9 @@ export default function RsvpCard({ contactNumber = "" }: { contactNumber?: strin
     if (await shareViaSheet(text(config.headline), shareMessage)) e.preventDefault();
   };
 
+  // Text on accent fills uses whichever config ink reads best against both gradient ends.
+  const onAccent = inkOn([r.accentSoft, r.accent], [r.ink, colors.cardSolid, colors.ink]);
+
   const fieldStyle: React.CSSProperties = {
     width: "100%",
     padding: "12px 16px",
@@ -214,7 +218,7 @@ export default function RsvpCard({ contactNumber = "" }: { contactNumber?: strin
   const labelStyle: React.CSSProperties = {
     display: "block",
     fontSize: isRtl ? 13 : 11,
-    letterSpacing: isRtl ? "0.04em" : "0.14em",
+    letterSpacing: isRtl ? 0 : "0.14em",
     textTransform: isRtl ? "none" : "uppercase",
     color: r.accent,
     marginBottom: isRtl ? 4 : 6,
@@ -257,7 +261,11 @@ export default function RsvpCard({ contactNumber = "" }: { contactNumber?: strin
   const pairs = events.length % 2 === 1 ? events.slice(0, -1) : events;
   const last = events.length % 2 === 1 ? events[events.length - 1] : null;
   const canSubmit = Boolean(response && guestName.trim());
-  const sub = (s: string) => <em style={{ color: r.accent, display: "block", fontStyle: isRtl ? "normal" : "italic", fontSize: "0.78em", marginTop: isRtl ? 6 : 4 }}>{s}</em>;
+  const sub = (s: string) => (
+    <span className="nc-lede" style={{ color: r.accent, display: "block", fontSize: 16, marginTop: 6 }}>
+      {s}
+    </span>
+  );
 
   return (
     <div
@@ -276,7 +284,8 @@ export default function RsvpCard({ contactNumber = "" }: { contactNumber?: strin
           overflowX: "hidden",
           WebkitOverflowScrolling: "touch",
           overscrollBehavior: "contain",
-          background: r.bg,
+          // The configured background is layered on the solid card colour so footage never shows through.
+          background: `${r.bg}, ${colors.cardSolid}`,
           border: `1px solid ${r.border}`,
           borderRadius: 22,
           boxShadow: "0 24px 56px rgba(61, 52, 41, 0.22)",
@@ -284,16 +293,14 @@ export default function RsvpCard({ contactNumber = "" }: { contactNumber?: strin
           color: r.ink,
           textAlign: "center",
           overflowAnchor: "none",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
         } as React.CSSProperties
       }
     >
       <div style={{ width: "100%", maxWidth: 360, margin: "0 auto" }}>
-        <p className="nc-eyebrow" style={{ color: r.accent, letterSpacing: isRtl ? "0.1em" : "0.28em", marginBottom: 8, fontFamily: isRtl ? "var(--nc-rtl)" : undefined }}>
+        <p className="nc-eyebrow" style={{ color: r.accent }}>
           {t("rsvpEyebrow")}
         </p>
-        <h2 style={{ color: r.ink, margin: "6px 0 10px", lineHeight: isRtl ? 1.7 : 1.15, fontFamily: isRtl ? "var(--nc-rtl)" : "var(--nc-display)" }}>
+        <h2 style={{ color: r.ink, margin: "8px 0 10px" }}>
           {submitted ? (
             <>
               {t("thankYouTitle")}
@@ -352,9 +359,9 @@ export default function RsvpCard({ contactNumber = "" }: { contactNumber?: strin
                       border: response === val ? `1.5px solid ${r.accent}` : `1px solid ${r.fieldBorder}`,
                       background:
                         response === val ? (val === "yes" ? `linear-gradient(135deg, ${r.accentSoft}, ${r.accent})` : "rgba(184,116,116,0.22)") : r.field,
-                      color: r.ink,
+                      color: response === val && val === "yes" ? onAccent : r.ink,
                       fontWeight: 600,
-                      fontSize: 12,
+                      fontSize: 13,
                       cursor: "pointer",
                       minHeight: 46,
                       fontFamily: isRtl ? "var(--nc-rtl)" : undefined,
@@ -463,7 +470,7 @@ export default function RsvpCard({ contactNumber = "" }: { contactNumber?: strin
                 borderRadius: 999,
                 border: "none",
                 background: canSubmit ? `linear-gradient(135deg, ${r.accentSoft}, ${r.accent})` : alpha(r.accent, 22),
-                color: canSubmit ? r.ink : r.muted,
+                color: canSubmit ? onAccent : r.ink,
                 fontWeight: 700,
                 letterSpacing: isRtl ? 0 : "0.12em",
                 cursor: canSubmit ? "pointer" : "not-allowed",

@@ -43,6 +43,23 @@ export type EntranceKind = z.infer<typeof entranceKind>;
 export const motifKind = z.enum(["petals", "birds", "lanterns", "stars", "confetti", "leaves", "fireflies", "none"]);
 export type MotifKind = z.infer<typeof motifKind>;
 
+/**
+ * Code-made motion scenes (src/engine/scenes). `video` means the card uses
+ * video files from `media` and event looks instead of a code scene.
+ */
+export const sceneKind = z.enum([
+  "video",
+  "lineart-arch", // Mehr: gold-ink arch + calligraphic border stroking itself
+  "kaleidoscope", // Dholak Raat: mirror-work kaleidoscope + truck-art bands
+  "sketch-rings", // Kangan: rose-gold rings and bangles drawing themselves
+  "papercut-mobile", // Pehli Kiran: paper-cut crib mobile at dawn
+  "fireworks", // Jashn: neon fireworks over a skyline (canvas)
+  "sketch-couple", // Chandi Saal: silver pencil "then & now" couple
+  "blueprint", // Northbeam Opening: blueprint draws itself, then fills
+  "isometric-house", // Northbeam Handover: house assembles block by block
+]);
+export type SceneKind = z.infer<typeof sceneKind>;
+
 const flower = z.object({ primary: z.string(), secondary: z.string(), dark: z.string() });
 
 /** Visual tokens for one event's pages (video card + schedule). */
@@ -74,6 +91,12 @@ export const eventLook = z.object({
   scrim: z.string().default("transparent"),
   panelBg: z.string(),
   panelBorder: z.string(),
+  /**
+   * Solid colour of the event page around the media window and the info panel
+   * (the panel paints `panelBg` on top of it). Defaults to `flower.dark` when
+   * `cardInk` is light, else `soft`.
+   */
+  stage: z.string().optional(),
 });
 export type EventLook = z.infer<typeof eventLook>;
 
@@ -170,6 +193,10 @@ export const cardConfig = z.object({
     radius: z.string().default("1.25rem"),
     shadow: z.string(),
     motif: motifKind,
+    /** Signature visual: code scene, or "video" for footage-led cards. */
+    scene: sceneKind.default("video"),
+    /** 0–1 opacity of the dark/light scrim the engine puts under any text that overlaps media. */
+    scrim: z.number().min(0).max(1).default(0.55),
     farewell: z.object({ bg: z.string(), border: z.string(), accent: z.string(), accentDeep: z.string(), flower }),
     rsvp: z.object({
       bg: z.string(),

@@ -3,9 +3,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCard } from "../context";
-import { mediaUrl } from "../format";
+import { alpha, mediaUrl } from "../format";
+import { scrimTint } from "../legibility";
 import RsvpCard from "./RsvpCard";
-import { Ornament } from "./shared";
+import { Ornament, Panel } from "./shared";
 
 /** Keep the intentional ~1.2× close. */
 const CLOSING_RATE = 1.2;
@@ -22,33 +23,20 @@ function EndNote() {
   const { colors } = config.look;
   const secondary = text(config.people.secondary);
   return (
-    <div
-      style={{
-        width: "100%",
-        maxWidth: 360,
-        padding: "32px 24px",
-        borderRadius: 22,
-        background: colors.creamGlass,
-        border: `1px solid ${colors.goldLine}`,
-        boxShadow: config.look.shadow,
-        color: colors.ink,
-        textAlign: "center",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
-      }}
-      dir={isRtl ? "rtl" : "ltr"}
-    >
-      <p className="nc-eyebrow" style={{ color: colors.gold, marginTop: 0 }}>
+    <Panel dir={isRtl ? "rtl" : "ltr"}>
+      <p className="nc-eyebrow" style={{ color: colors.gold }}>
         {config.people.initials}
       </p>
-      <h2 style={{ fontFamily: isRtl ? "var(--nc-rtl)" : "var(--nc-display)", lineHeight: isRtl ? 1.6 : 1.15 }}>
+      <h2 style={{ margin: "10px 0 0" }}>
         {text(config.people.primary)}
-        {secondary ? <span style={{ color: colors.gold }}> &amp; </span> : null}
+        {secondary ? <span style={{ color: colors.gold }}> {isRtl ? t("and") : "&"} </span> : null}
         {secondary}
       </h2>
       <Ornament />
-      <p style={{ color: colors.inkSoft, fontFamily: isRtl ? "var(--nc-rtl)" : "var(--nc-display)", fontSize: 18, marginBottom: 0 }}>{t("closingThanks")}</p>
-    </div>
+      <p className="nc-lede" style={{ color: colors.inkSoft }}>
+        {t("closingThanks")}
+      </p>
+    </Panel>
   );
 }
 
@@ -272,7 +260,8 @@ export default function ClosingStage({ showRsvpForm }: { showRsvpForm: boolean }
               alignItems: "center",
               justifyContent: "center",
               padding: "max(14px, env(safe-area-inset-top, 0px)) 14px max(14px, env(safe-area-inset-bottom, 0px))",
-              background: hasVideo ? "linear-gradient(180deg, rgba(10,4,6,0.18), rgba(10,4,6,0.48))" : "transparent",
+              // Footage behind the form is dimmed by the card's scrim.
+              background: hasVideo ? alpha(scrimTint(config), Math.round(config.look.scrim * 100)) : "transparent",
               overflowY: "auto",
             }}
           >

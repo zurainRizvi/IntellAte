@@ -7,16 +7,32 @@ import "@fontsource/dm-sans/500.css";
 import "@fontsource/amiri/400.css";
 import "@fontsource/amiri/700.css";
 import {
+  Abril_Fatface,
+  Archivo,
+  Archivo_Black,
+  Bodoni_Moda,
+  Bricolage_Grotesque,
   Cinzel,
+  DM_Serif_Display,
+  Fraunces,
+  Fredoka,
   Gilda_Display,
   Great_Vibes,
   Italiana,
+  Josefin_Sans,
   Jost,
   Lora,
+  Manrope,
   Marcellus,
   Mulish,
   Noto_Nastaliq_Urdu,
+  Nunito,
+  Pinyon_Script,
   Playfair_Display,
+  Poiret_One,
+  Space_Grotesk,
+  Syne,
+  Unbounded,
 } from "next/font/google";
 
 /*
@@ -43,8 +59,60 @@ const playfair = Playfair_Display({
 });
 const lora = Lora({ subsets: ["latin"], style: ["normal", "italic"], variable: "--nf-lora", preload: false, display: "swap" });
 
+// Round-2 display/body faces (docs/design-brief.md). Variable fonts take no weight list.
+const fraunces = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], variable: "--nf-fraunces", preload: false, display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--nf-bricolage", preload: false, display: "swap" });
+const dmSerif = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--nf-dm-serif",
+  preload: false,
+  display: "swap",
+});
+const bodoni = Bodoni_Moda({ subsets: ["latin"], style: ["normal", "italic"], variable: "--nf-bodoni", preload: false, display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], variable: "--nf-manrope", preload: false, display: "swap" });
+const abril = Abril_Fatface({ subsets: ["latin"], weight: "400", variable: "--nf-abril", preload: false, display: "swap" });
+const pinyon = Pinyon_Script({ subsets: ["latin"], weight: "400", variable: "--nf-pinyon", preload: false, display: "swap" });
+const fredoka = Fredoka({ subsets: ["latin"], variable: "--nf-fredoka", preload: false, display: "swap" });
+const nunito = Nunito({ subsets: ["latin"], style: ["normal", "italic"], variable: "--nf-nunito", preload: false, display: "swap" });
+const unbounded = Unbounded({ subsets: ["latin"], variable: "--nf-unbounded", preload: false, display: "swap" });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--nf-space-grotesk", preload: false, display: "swap" });
+const syne = Syne({ subsets: ["latin"], variable: "--nf-syne", preload: false, display: "swap" });
+const archivoBlack = Archivo_Black({ subsets: ["latin"], weight: "400", variable: "--nf-archivo-black", preload: false, display: "swap" });
+const archivo = Archivo({ subsets: ["latin"], style: ["normal", "italic"], variable: "--nf-archivo", preload: false, display: "swap" });
+const poiret = Poiret_One({ subsets: ["latin"], weight: "400", variable: "--nf-poiret", preload: false, display: "swap" });
+const josefin = Josefin_Sans({ subsets: ["latin"], style: ["normal", "italic"], variable: "--nf-josefin", preload: false, display: "swap" });
+
 /** Class names that declare every --nf-* variable. Put on the card root. */
-export const fontVariableClasses = [cinzel, marcellus, greatVibes, italiana, gilda, jost, mulish, nastaliq, playfair, lora]
+export const fontVariableClasses = [
+  cinzel,
+  marcellus,
+  greatVibes,
+  italiana,
+  gilda,
+  jost,
+  mulish,
+  nastaliq,
+  playfair,
+  lora,
+  fraunces,
+  bricolage,
+  dmSerif,
+  bodoni,
+  manrope,
+  abril,
+  pinyon,
+  fredoka,
+  nunito,
+  unbounded,
+  spaceGrotesk,
+  syne,
+  archivoBlack,
+  archivo,
+  poiret,
+  josefin,
+]
   .map((f) => f.variable)
   .join(" ");
 
@@ -66,7 +134,52 @@ export const fontRegistry: Record<string, string> = {
   "noto nastaliq urdu": `var(--nf-nastaliq), 'Amiri', ${SERIF}`,
   "playfair display": `var(--nf-playfair), ${SERIF}`,
   lora: `var(--nf-lora), ${SERIF}`,
+  fraunces: `var(--nf-fraunces), ${SERIF}`,
+  "bricolage grotesque": `var(--nf-bricolage), ${SANS}`,
+  "dm serif display": `var(--nf-dm-serif), ${SERIF}`,
+  "bodoni moda": `var(--nf-bodoni), 'Didot', ${SERIF}`,
+  manrope: `var(--nf-manrope), ${SANS}`,
+  "abril fatface": `var(--nf-abril), ${SERIF}`,
+  "pinyon script": `var(--nf-pinyon), 'Cormorant Garamond', cursive`,
+  fredoka: `var(--nf-fredoka), ${SANS}`,
+  nunito: `var(--nf-nunito), ${SANS}`,
+  unbounded: `var(--nf-unbounded), ${SANS}`,
+  "space grotesk": `var(--nf-space-grotesk), ${SANS}`,
+  syne: `var(--nf-syne), ${SANS}`,
+  "archivo black": `var(--nf-archivo-black), ${SANS}`,
+  archivo: `var(--nf-archivo), ${SANS}`,
+  "poiret one": `var(--nf-poiret), ${SANS}`,
+  "josefin sans": `var(--nf-josefin), ${SANS}`,
 };
+
+/** Script faces read poorly in caps and tracking; the engine sets them in sentence case. */
+export const scriptFaces = new Set(["great vibes", "pinyon script"]);
+
+/** Display faces that ship a true italic (others render upright accents). */
+export const italicFaces = new Set([
+  "cormorant garamond",
+  "playfair display",
+  "lora",
+  "fraunces",
+  "dm serif display",
+  "bodoni moda",
+  "nunito",
+  "archivo",
+  "josefin sans",
+]);
+
+/** Faces that only ship one weight: never ask the browser to fake bold. */
+export const singleWeightFaces = new Set([
+  "great vibes",
+  "pinyon script",
+  "italiana",
+  "gilda display",
+  "marcellus",
+  "dm serif display",
+  "abril fatface",
+  "archivo black",
+  "poiret one",
+]);
 
 export const fontNames = Object.keys(fontRegistry);
 

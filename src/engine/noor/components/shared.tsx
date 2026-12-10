@@ -3,16 +3,82 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useCard } from "../context";
 
-export function Ornament({ color }: { color?: string }) {
+/**
+ * The card's one ornament: a hairline rule with a small centred point. Kept
+ * deliberately quiet so type carries the design.
+ */
+export function Ornament({ color, width = 96, style }: { color?: string; width?: number; style?: React.CSSProperties }) {
   const { config } = useCard();
   const c = color ?? config.look.colors.gold;
   return (
-    <div className="nc-ornament" style={{ color: c }} aria-hidden>
+    <div className="nc-ornament" style={{ color: c, maxWidth: width, ...style }} aria-hidden>
       <span className="nc-ornament-line" />
-      <span className="nc-ornament-diamond">◇</span>
+      <span className="nc-ornament-dot" />
       <span className="nc-ornament-line" />
     </div>
   );
+}
+
+/** Solid surface that carries text. Never translucent enough to let a busy background through. */
+export function Panel({
+  children,
+  bg,
+  border,
+  ink,
+  style,
+  className = "",
+  dir,
+  lang,
+}: {
+  children: React.ReactNode;
+  bg?: string;
+  border?: string;
+  ink?: string;
+  style?: React.CSSProperties;
+  className?: string;
+  dir?: "rtl" | "ltr";
+  lang?: string;
+}) {
+  const { config } = useCard();
+  const { colors } = config.look;
+  return (
+    <div
+      className={`nc-panel ${className}`}
+      dir={dir}
+      lang={lang}
+      style={{
+        background: bg ?? colors.cardSolid,
+        borderColor: border ?? colors.goldLine,
+        color: ink ?? colors.ink,
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * True while `ref` is at least `threshold` visible inside the card scroller
+ * (falls back to the viewport). Drives scene `playing` props.
+ */
+export function useInView<T extends HTMLElement>(ref: React.RefObject<T | null>, threshold = 0.35): boolean {
+  const { scrollerRef } = useCard();
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setInView(entry.isIntersecting && entry.intersectionRatio >= threshold);
+      },
+      { root: scrollerRef.current, threshold: [0, threshold, 1] },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, scrollerRef, threshold]);
+  return inView;
 }
 
 /** One snap page. The shell never animates; décor lives on child elements. */
@@ -21,14 +87,17 @@ export function Page({
   id,
   style,
   children,
+  ref,
 }: {
   className?: string;
   id?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
+  ref?: React.Ref<HTMLElement>;
 }) {
   return (
     <section
+      ref={ref}
       id={id}
       style={{ width: "100%", margin: 0, borderRadius: 0, transform: "none", ...style }}
       className={`nc-page nc-snap ${className}`}
@@ -57,10 +126,13 @@ export function ScrollDownHint({
   color = "rgba(255, 248, 232, 0.95)",
   glow = "rgba(224, 192, 117, 0.85)",
   placement = "footer",
+  surface,
   style,
 }: {
   color?: string;
   glow?: string;
+  /** Solid chip behind the cue, for pages whose background is an image or busy gradient. */
+  surface?: string;
   /** `footer` pins to the bottom of a one-viewport page; `afterContent` flows under content. */
   placement?: "footer" | "afterContent";
   style?: React.CSSProperties;
@@ -101,7 +173,12 @@ export function ScrollDownHint({
         } as React.CSSProperties
       }
     >
-      <span className="nc-scroll-hint-label">{t("scrollDown")}</span>
+      <span
+        className="nc-scroll-hint-label"
+        style={surface ? { background: surface, padding: "4px 12px", borderRadius: 999, boxShadow: "0 4px 14px rgba(0,0,0,0.18)" } : undefined}
+      >
+        {t("scrollDown")}
+      </span>
       <span className="nc-scroll-hint-chevron" aria-hidden />
     </button>
   );

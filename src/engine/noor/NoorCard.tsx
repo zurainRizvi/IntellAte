@@ -6,7 +6,7 @@ import { useReducedMotion } from "framer-motion";
 import { Music2, VolumeX } from "lucide-react";
 import type { CardConfig } from "@/engine/schema";
 import { CardProvider, useCard } from "./context";
-import { fontStack, fontVariableClasses } from "./fonts";
+import { fontStack, fontVariableClasses, italicFaces, scriptFaces, singleWeightFaces } from "./fonts";
 import { mediaUrl } from "./format";
 import OpeningStage from "./components/OpeningStage";
 import Blessing from "./components/Blessing";
@@ -52,6 +52,13 @@ function rootVars(config: CardConfig): React.CSSProperties {
     "--nc-display": fontStack(f.display, "display"),
     "--nc-body": fontStack(f.body, "body"),
     "--nc-rtl": fontStack(f.rtl, "rtl"),
+    // Single-weight faces must not be synthesised bold; faces without italics stay upright.
+    "--nc-display-weight": singleWeightFaces.has(f.display.trim().toLowerCase()) ? 400 : 500,
+    "--nc-em-style": italicFaces.has(f.display.trim().toLowerCase()) ? "italic" : "normal",
+    // Script display faces are unreadable at lede sizes: ledes fall back to the body face.
+    "--nc-lede-font": scriptFaces.has(f.display.trim().toLowerCase()) ? "var(--nc-body)" : "var(--nc-display)",
+    // Nastaliq needs far more leading than Naskh.
+    "--nc-rtl-lh": /nastaliq/i.test(f.rtl) ? 2.1 : 1.75,
   } as React.CSSProperties;
 }
 

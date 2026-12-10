@@ -4,8 +4,7 @@ import React, { useState } from "react";
 import type { CardEvent } from "@/engine/schema";
 import { useCard } from "../context";
 import { alpha, eventTone } from "../format";
-import { Ornament, Page, ScrollDownHint } from "./shared";
-import { ScheduleBow, TopCanopyArch } from "./botanicals";
+import { Ornament, Page, Panel, ScrollDownHint } from "./shared";
 import { Ambient } from "./motifs";
 
 export default function EventSchedule({ e }: { e: CardEvent }) {
@@ -29,47 +28,25 @@ export default function EventSchedule({ e }: { e: CardEvent }) {
         position: "relative",
         overflow: "visible",
         textAlign: isRtl ? "right" : "left",
-        padding: isRtl ? "108px 22px 56px" : "120px 28px 52px",
+        padding: "max(72px, calc(env(safe-area-inset-top, 0px) + 64px)) 16px 52px",
         color: ink,
       }}
     >
-      <TopCanopyArch flower={look.flower} />
-      <Ambient motif={config.look.motif} tone={eventTone(e)} amount={14} palette={[look.accent, look.flower.dark, look.flower.secondary]} />
-      <ScheduleBow isRtl={isRtl} />
+      <Ambient motif={config.look.motif} tone={eventTone(e)} amount={8} palette={[look.accent, look.flower.dark, look.flower.secondary]} />
 
-      <div dir={isRtl ? "rtl" : "ltr"} lang={locale} style={{ width: "100%" }}>
-        <div style={{ width: "100%", textAlign: "center", marginBottom: isRtl ? 24 : 28, position: "relative", zIndex: 2 }}>
-          <p className="nc-eyebrow" style={{ color: accent, letterSpacing: isRtl ? "0.12em" : "0.3em", fontFamily: isRtl ? "var(--nc-rtl)" : undefined }}>
+      <Panel dir={isRtl ? "rtl" : "ltr"} lang={locale} bg={look.soft} border={look.border} ink={ink} style={{ padding: "28px 18px 12px" }}>
+        <div style={{ width: "100%", textAlign: "center", marginBottom: 20 }}>
+          <p className="nc-eyebrow" style={{ color: accent }}>
             {t("eventTimeline")}
           </p>
-          <h2 style={{ color: ink, margin: "8px 0 14px", fontFamily: isRtl ? "var(--nc-rtl)" : undefined, lineHeight: isRtl ? 1.6 : undefined }}>
-            {text(e.name)}
-            <em
-              style={{
-                color: accent,
-                fontStyle: isRtl ? "normal" : "italic",
-                display: "block",
-                fontSize: isRtl ? "0.72em" : "0.65em",
-                marginTop: 6,
-                lineHeight: isRtl ? 1.7 : undefined,
-              }}
-            >
-              {t("schedule")}
-            </em>
-          </h2>
+          <h2 style={{ color: ink, margin: "8px 0 2px" }}>{text(e.name)}</h2>
+          <p className="nc-lede" style={{ color: accent }}>
+            {t("schedule")}
+          </p>
           <Ornament color={accent} />
           {dressCode && (
-            <p
-              style={{
-                margin: "4px 0 0",
-                fontSize: isRtl ? 13 : 11,
-                letterSpacing: isRtl ? "0.02em" : "0.12em",
-                color: inkSoft,
-                fontFamily: isRtl ? "var(--nc-rtl)" : undefined,
-                textTransform: isRtl ? "none" : "uppercase",
-              }}
-            >
-              {t("dressCode")} · <span style={{ color: accent, fontWeight: 600 }}>{dressCode}</span>
+            <p className="nc-caption" style={{ color: inkSoft }}>
+              {t("dressCode")} · <span style={{ color: ink, fontWeight: 600 }}>{dressCode}</span>
             </p>
           )}
         </div>
@@ -131,7 +108,7 @@ export default function EventSchedule({ e }: { e: CardEvent }) {
                     width: 16,
                     height: 16,
                     borderRadius: "50%",
-                    background: dotFilled ? accent : config.look.colors.cardSolid,
+                    background: dotFilled ? accent : look.soft,
                     border: `2px solid ${accent}`,
                     boxShadow: item.filled && !isSelected ? `0 0 0 4px ${alpha(accent, 18)}` : undefined,
                   }}
@@ -139,9 +116,9 @@ export default function EventSchedule({ e }: { e: CardEvent }) {
                 <span
                   style={{
                     display: "block",
-                    fontSize: isRtl ? 13 : 11,
-                    fontWeight: 600,
-                    letterSpacing: isRtl ? "0.02em" : "0.14em",
+                    fontSize: isRtl ? 13 : 12,
+                    fontWeight: 700,
+                    letterSpacing: isRtl ? 0 : "0.08em",
                     color: accent,
                     marginBottom: 4,
                     fontFamily: isRtl ? "var(--nc-rtl)" : undefined,
@@ -153,7 +130,7 @@ export default function EventSchedule({ e }: { e: CardEvent }) {
                 <h3
                   style={{
                     margin: "0 0 6px",
-                    fontSize: isRtl ? 20 : 24,
+                    fontSize: isRtl ? 19 : 21,
                     color: ink,
                     fontFamily: isRtl ? "var(--nc-rtl)" : "var(--nc-display)",
                     lineHeight: isRtl ? 1.7 : 1.2,
@@ -165,9 +142,9 @@ export default function EventSchedule({ e }: { e: CardEvent }) {
                 <p
                   style={{
                     margin: 0,
-                    fontSize: isRtl ? 14 : 13,
+                    fontSize: isRtl ? 14 : 14,
                     color: inkSoft,
-                    lineHeight: isRtl ? 1.85 : 1.45,
+                    lineHeight: isRtl ? 1.85 : 1.5,
                     fontFamily: isRtl ? "var(--nc-rtl)" : undefined,
                     overflowWrap: "break-word",
                   }}
@@ -178,8 +155,8 @@ export default function EventSchedule({ e }: { e: CardEvent }) {
             );
           })}
         </div>
-        <ScrollDownHint placement="afterContent" color={accent} glow={alpha(look.accent, 50)} style={{ marginTop: 4, paddingBottom: 2 }} />
-      </div>
+      </Panel>
+      <ScrollDownHint placement="afterContent" color={accent} glow={alpha(look.accent, 50)} style={{ marginTop: 12, paddingBottom: 2 }} />
     </Page>
   );
 }
