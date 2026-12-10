@@ -1,7 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { THEME_KEY, type Theme } from "@/lib/boot-script";
 
 const THEME_COLORS: Record<Theme, string> = { dark: "#000000", light: "#f6f0e6" };
@@ -28,15 +28,13 @@ export function applyTheme(theme: Theme) {
 }
 
 /** Subscribes to theme changes made anywhere on the page (e.g. other toggles or embeds). */
+function subscribe(onChange: () => void) {
+  window.addEventListener("intellate:theme", onChange);
+  return () => window.removeEventListener("intellate:theme", onChange);
+}
+
 export function useTheme(): Theme | null {
-  const [theme, setTheme] = useState<Theme | null>(null);
-  useEffect(() => {
-    setTheme(readTheme());
-    const onChange = (e: Event) => setTheme((e as CustomEvent<Theme>).detail);
-    window.addEventListener("intellate:theme", onChange);
-    return () => window.removeEventListener("intellate:theme", onChange);
-  }, []);
-  return theme;
+  return useSyncExternalStore(subscribe, readTheme, () => null);
 }
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
