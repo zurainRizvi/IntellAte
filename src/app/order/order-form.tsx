@@ -48,7 +48,7 @@ export function OrderForm({ occasions, defaultOccasion }: { occasions: Occasion[
 
       <label className="field">
         <span>Date or date range</span>
-        <input name="eventDate" type="text" placeholder="e.g. 12–14 January 2027" required />
+        <input name="eventDate" type="text" placeholder="e.g. 6–8 March 2027" required />
       </label>
 
       <label className="field">

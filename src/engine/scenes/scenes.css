@@ -1,0 +1,446 @@
+/*
+ * Code-made motion scenes. Every selector is scoped under .scn-*.
+ * Timing is set per element through --d (delay) and --t (duration).
+ * Base styles are the FINISHED frame; keyframes animate *from* the hidden
+ * state, so `.scn-still` (reduced motion) shows the final composition and
+ * `.scn-paused` freezes everything in place.
+ */
+
+.scn-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  container-type: size;
+  contain: layout paint style;
+  isolation: isolate;
+}
+.scn-root > svg,
+.scn-root > canvas,
+.scn-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scn-paused *,
+.scn-paused *::before,
+.scn-paused *::after {
+  animation-play-state: paused !important;
+}
+.scn-still *,
+.scn-still *::before,
+.scn-still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* transform helpers for SVG elements */
+.scn-fb {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.scn-fb-b {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* ------------------------------------------------------- shared motions */
+
+/* stroke draws itself; element needs pathLength="1" */
+.scn-draw {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+  animation: scn-draw var(--t, 2s) var(--e, cubic-bezier(0.55, 0.06, 0.3, 1)) var(--d, 0s) both;
+}
+@keyframes scn-draw {
+  /* opacity hides the round-cap dot a zero-length dash would leave */
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.scn-fade {
+  animation: scn-fade var(--t, 1s) ease var(--d, 0s) both;
+}
+@keyframes scn-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.scn-pop {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: scn-pop var(--t, 0.7s) cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) both;
+}
+@keyframes scn-pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+.scn-drop {
+  animation: scn-drop var(--t, 0.8s) cubic-bezier(0.3, 1.35, 0.6, 1) var(--d, 0s) both;
+}
+@keyframes scn-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--dy, 40px) * -1));
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+.scn-rise {
+  animation: scn-rise var(--t, 1.2s) cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both;
+}
+@keyframes scn-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--dy, 40px));
+  }
+}
+
+.scn-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: scn-grow var(--t, 1s) cubic-bezier(0.34, 1.4, 0.64, 1) var(--d, 0s) both;
+}
+@keyframes scn-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.2, 0);
+  }
+}
+
+.scn-wipe-up {
+  animation: scn-wipe-up var(--t, 1.6s) cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0s) both;
+}
+@keyframes scn-wipe-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+    opacity: 0.4;
+  }
+}
+
+/* idle loops (start after the signature via --i) */
+.scn-twinkle {
+  animation: scn-twinkle var(--p, 3.2s) ease-in-out var(--i, 0s) infinite;
+}
+@keyframes scn-twinkle {
+  0%,
+  100% {
+    opacity: var(--lo, 0.25);
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.scn-breathe {
+  animation: scn-breathe var(--p, 6s) ease-in-out var(--i, 0s) infinite;
+}
+@keyframes scn-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: var(--lo, 0.6);
+  }
+}
+.scn-spin {
+  animation: scn-spin var(--p, 60s) linear var(--i, 0s) infinite;
+}
+@keyframes scn-spin {
+  to {
+    transform: rotate(var(--dir, 360deg));
+  }
+}
+.scn-sway {
+  animation: scn-sway var(--p, 5s) ease-in-out var(--i, 0s) infinite alternate;
+}
+@keyframes scn-sway {
+  from {
+    transform: rotate(calc(var(--a, 4deg) * -1));
+  }
+  to {
+    transform: rotate(var(--a, 4deg));
+  }
+}
+.scn-float {
+  animation: scn-float var(--p, 7s) ease-in-out var(--i, 0s) infinite alternate;
+}
+@keyframes scn-float {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(var(--fx, 0px), var(--fy, -6px));
+  }
+}
+
+/* =============================================================== lineart */
+
+.scn-lineart .scn-mote {
+  opacity: 0;
+  animation: scn-mote var(--p, 14s) linear var(--i, 0s) infinite;
+}
+@keyframes scn-mote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15%,
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx, 6px), -90px);
+  }
+}
+.scn-still .scn-mote {
+  opacity: 0;
+}
+
+/* ========================================================== kaleidoscope */
+
+.scn-kal-stage {
+  position: absolute;
+  inset: 0;
+}
+.scn-kal-rose {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: var(--s, 96cqmin);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.scn-kal-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scn-kal-in {
+  animation: scn-kal-in var(--t, 1.8s) cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both;
+}
+@keyframes scn-kal-in {
+  from {
+    opacity: 0;
+    transform: rotate(var(--r0, -90deg)) scale(0.3);
+  }
+}
+.scn-kal-turn {
+  will-change: transform;
+  animation: scn-spin var(--p, 80s) linear var(--i, 0s) infinite;
+}
+.scn-kal-beat {
+  will-change: transform;
+  animation: scn-kal-beat var(--beat, 0.5454s) cubic-bezier(0.2, 0.7, 0.3, 1) var(--i, 0s) infinite;
+}
+@keyframes scn-kal-beat {
+  0% {
+    transform: scale(var(--k, 1.035));
+  }
+  60%,
+  100% {
+    transform: scale(1);
+  }
+}
+.scn-kal-band {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+}
+.scn-kal-band > .scn-kal-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 200%;
+  display: flex;
+}
+.scn-kal-band > .scn-kal-strip > svg {
+  flex: 1 1 50%;
+  height: 100%;
+  display: block;
+}
+.scn-kal-slide {
+  will-change: transform;
+  animation: scn-kal-slide var(--p, 24s) linear var(--i, 0s) infinite;
+}
+@keyframes scn-kal-slide {
+  to {
+    transform: translateX(var(--dir, -50%));
+  }
+}
+.scn-kal-bandin {
+  animation: scn-kal-bandin var(--t, 1.2s) cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both;
+}
+@keyframes scn-kal-bandin {
+  from {
+    opacity: 0;
+    clip-path: inset(0 50% 0 50%);
+  }
+}
+.scn-kal-glint {
+  animation: scn-kal-glint var(--p, 2.18s) ease-out var(--i, 0s) infinite;
+}
+@keyframes scn-kal-glint {
+  0%,
+  70%,
+  100% {
+    opacity: 0.15;
+  }
+  76% {
+    opacity: 1;
+  }
+}
+.scn-kal-pulse {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: scn-kal-pulse 1.0908s ease-out var(--i, 0s) infinite;
+}
+@keyframes scn-kal-pulse {
+  0% {
+    transform: scale(1.18);
+  }
+  45%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ================================================================ rings */
+
+.scn-rings .scn-spark {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation:
+    scn-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) both,
+    scn-spark var(--p, 3.4s) ease-in-out calc(var(--d, 0s) + 0.6s) infinite;
+}
+@keyframes scn-spark {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.35) rotate(45deg);
+    opacity: 0.35;
+  }
+}
+
+/* ============================================================= papercut */
+
+.scn-paper .scn-sun {
+  animation:
+    scn-rise 3.2s cubic-bezier(0.22, 1, 0.36, 1) 0s both,
+    scn-breathe 7s ease-in-out 3.2s infinite;
+}
+.scn-paper .scn-flap {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: scn-flap var(--p, 1.6s) ease-in-out var(--i, 0s) infinite alternate;
+}
+@keyframes scn-flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.45);
+  }
+}
+
+/* ============================================================ fireworks */
+
+.scn-fw-window {
+  animation: scn-twinkle var(--p, 5s) ease-in-out var(--i, 0s) infinite;
+}
+
+/* =============================================================== couple */
+
+.scn-couple .scn-moon-glow {
+  animation:
+    scn-fade 2.4s ease 0.4s both,
+    scn-breathe 8s ease-in-out 2.8s infinite;
+}
+
+/* ============================================================ blueprint */
+
+.scn-bp .scn-scan {
+  animation: scn-scan var(--p, 9s) cubic-bezier(0.45, 0, 0.55, 1) var(--i, 0s) infinite;
+}
+@keyframes scn-scan {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--dy, 600px));
+    opacity: 0;
+  }
+}
+.scn-still .scn-scan {
+  opacity: 0;
+}
+.scn-bp .scn-lines-settle {
+  animation: scn-settle 1.6s ease var(--d, 0s) both;
+}
+@keyframes scn-settle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: var(--lo, 0.45);
+  }
+}
+.scn-still .scn-lines-settle {
+  opacity: var(--lo, 0.45);
+}
+
+/* ============================================================ isometric */
+
+.scn-iso .scn-glow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation:
+    scn-pop 1.4s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both,
+    scn-flicker 4.6s ease-in-out calc(var(--d, 0s) + 1.4s) infinite;
+}
+@keyframes scn-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.78;
+  }
+  55% {
+    opacity: 0.92;
+  }
+  70% {
+    opacity: 0.84;
+  }
+}

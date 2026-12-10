@@ -1,4 +1,4 @@
-import type { CardConfigInput, EventLook, ScheduleItem, Text } from "@/engine/schema";
+import type { CardConfigInput, EventLook, ScheduleItem, SceneKind, Text } from "@/engine/schema";
 
 /**
  * Small builders so every card file reads like a creative brief rather than a
@@ -40,7 +40,7 @@ export const furqanBlessing: NonNullable<CardConfigInput["blessing"]> = {
   ),
 };
 
-/** Blessing for a newborn (Surah Al-Furqan opening Bismillah + dua for children). */
+/** Blessing for a newborn (Bismillah + the supplication of Zakariya for righteous children). */
 export const childBlessing: NonNullable<CardConfigInput["blessing"]> = {
   arabic: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم",
   translation: "In the name of Allah, the Most Gracious, the Most Merciful",
@@ -57,18 +57,25 @@ export const childBlessing: NonNullable<CardConfigInput["blessing"]> = {
 };
 
 type LookSeed = {
-  /** Base hue colours for the schedule page. */
+  /** Schedule page background: three stops, top to bottom. */
   cream: string;
   tint: string;
   deep: string;
+  /** Text-grade accent: schedule times and the scratch tablet day (≥4.5:1 on `soft` and on the card's tablet). */
   accent: string;
+  /** Solid timeline panel behind the schedule. */
   soft: string;
   flower: EventLook["flower"];
+  /** Schedule ink on `soft`. */
   ink: string;
   inkSoft: string;
-  /** Event-card overlay: light text on a dark scene, or dark text on a light scene. */
+  /** Event-card info panel: light text on a dark stage, or dark text on a light stage. */
   over: "light" | "dark";
+  /** Solid colour around the media window and under the info panel. */
+  stage: string;
+  /** Text-grade accent for the event card eyebrow and time (on the panel over `stage`). */
   cardAccent: string;
+  /** Painted behind the media window, and in place of it when there is no footage or scene. */
   backdrop: string;
   video?: string;
   poster?: string;
@@ -80,7 +87,7 @@ export function look(s: LookSeed): EventLook {
   const light = s.over === "light";
   return {
     bg: `linear-gradient(180deg, ${s.cream} 0%, ${s.tint} 55%, ${s.deep} 100%)`,
-    border: `color-mix(in srgb, ${s.accent} 42%, transparent)`,
+    border: `color-mix(in srgb, ${s.accent} 36%, transparent)`,
     accent: s.accent,
     soft: s.soft,
     flower: s.flower,
@@ -95,25 +102,23 @@ export function look(s: LookSeed): EventLook {
     zoomFrom: s.zoom?.[0] ?? 1,
     zoomTo: s.zoom?.[1] ?? 1,
     cardInk: light ? "#FFFFFF" : s.ink,
-    cardInkSoft: light ? "rgba(255, 255, 255, 0.9)" : s.inkSoft,
+    cardInkSoft: light ? "rgba(255, 255, 255, 0.88)" : s.inkSoft,
     cardAccent: s.cardAccent,
-    buttonBg: light ? "rgba(255, 255, 255, 0.14)" : "rgba(255, 252, 247, 0.72)",
-    buttonBorder: light ? "rgba(255, 255, 255, 0.55)" : `color-mix(in srgb, ${s.ink} 35%, transparent)`,
+    buttonBg: light ? "rgba(255, 255, 255, 0.12)" : "rgba(255, 255, 255, 0.7)",
+    buttonBorder: light ? "rgba(255, 255, 255, 0.5)" : `color-mix(in srgb, ${s.ink} 32%, transparent)`,
     buttonText: light ? "#FFFFFF" : s.ink,
     scrim: "transparent",
-    panelBg: light ? "rgba(12, 8, 14, 0.46)" : "rgba(255, 250, 240, 0.48)",
-    panelBorder: light ? "rgba(255, 255, 255, 0.22)" : `color-mix(in srgb, ${s.accent} 30%, transparent)`,
+    panelBg: light ? "rgba(8, 6, 10, 0.42)" : "rgba(255, 255, 255, 0.62)",
+    panelBorder: light ? "rgba(255, 255, 255, 0.2)" : `color-mix(in srgb, ${s.accent} 28%, transparent)`,
+    stage: s.stage,
   };
 }
 
-/** Media lives in /public/cards/<design>/; shared art in /public/cards/_shared/. */
+/** Media lives in /public/cards/<design>/ and belongs to that design alone. */
 export const media = (design: string) => (file: string) => `/cards/${design}/${file}`;
-export const shared = (file: string) => `/cards/_shared/${file}`;
 
-export const calmMusic = {
-  src: shared("calm-nasheed.mp3"),
-  credit: "Calm nasheed instrumental",
-};
+/** Each design ships its own original score at /cards/<design>/music.m4a. */
+export const music = (design: string, credit: string) => ({ src: `/cards/${design}/music.m4a`, credit });
 
 type PaletteSeed = {
   /** Page background (light paper tone or deep night tone). */
@@ -121,23 +126,29 @@ type PaletteSeed = {
   pageDeep: string;
   ink: string;
   inkSoft: string;
+  /** Small captions: must read on page and pageDeep (≥4.5:1). */
   muted: string;
-  /** Metallic / hero accent (gold, silver, copper…). */
+  /** Text-grade metallic: ampersand, eyebrows, RSVP labels (≥4.5:1 on page and pageDeep). */
   gold: string;
-  goldSoft: string;
-  /** Secondary accent (blush, rose, emerald…). */
+  /** Bright metallic for hairlines, foil and ornaments only (never text). */
+  metal: string;
+  /** Text-grade secondary accent: countdown numbers and scratch eyebrows. */
   blush: string;
+  /** Wash for the scratch tablet (kept close to the page tone). */
   blushSoft: string;
   blushDeep: string;
-  /** Farewell + RSVP accent. */
+  /** Text-grade farewell accent. */
   farewellAccent: string;
   farewellDeep: string;
-  /** Countdown/scratch page backgrounds (CSS background values). */
+  /** Countdown/scratch page backgrounds (CSS gradients from the palette). */
   countdownBg: string;
   scratchBg: string;
   fonts: { display: string; body: string; rtl?: string };
   motif: CardConfigInput["look"]["motif"];
   blessingFlower: EventLook["flower"];
+  scene?: SceneKind;
+  /** Opacity of the scrim under text that overlaps footage or a scene. */
+  scrim?: number;
 };
 
 const a = (hex: string, alpha: number) => `color-mix(in srgb, ${hex} ${Math.round(alpha * 100)}%, transparent)`;
@@ -155,41 +166,45 @@ export function palette(p: PaletteSeed): CardConfigInput["look"] {
       inkSoft: p.inkSoft,
       muted: p.muted,
       gold: p.gold,
-      goldSoft: p.goldSoft,
-      goldLine: a(p.gold, 0.45),
+      goldSoft: p.metal,
+      goldLine: a(p.metal, 0.5),
       blush: p.blush,
       blushSoft: p.blushSoft,
       blushDeep: p.blushDeep,
-      blushLine: a(p.blush, 0.48),
-      creamGlass: a(p.page, 0.82),
+      blushLine: a(p.blush, 0.4),
+      creamGlass: a(p.page, 0.86),
       white: "#FFFFFF",
     },
     fonts: { display: p.fonts.display, body: p.fonts.body, rtl: p.fonts.rtl ?? "Amiri" },
     radius: "1.25rem",
     shadow: `0 18px 48px ${a(p.ink, 0.12)}`,
     motif: p.motif,
+    scene: p.scene ?? "video",
+    scrim: p.scrim ?? 0.6,
     farewell: {
-      bg: `linear-gradient(180deg, ${p.page} 0%, ${p.pageDeep} 60%, ${a(p.farewellAccent, 0.28)} 100%)`,
-      border: a(p.farewellAccent, 0.38),
+      bg: `linear-gradient(180deg, ${p.page} 0%, ${p.pageDeep} 100%)`,
+      border: a(p.farewellAccent, 0.32),
       accent: p.farewellAccent,
       accentDeep: p.farewellDeep,
-      flower: { primary: p.farewellAccent, secondary: "#FFFFFF", dark: p.farewellDeep },
+      flower: { primary: p.metal, secondary: p.page, dark: p.farewellDeep },
     },
     rsvp: {
-      bg: `linear-gradient(180deg, ${p.page} 0%, ${p.pageDeep} 48%, ${a(p.gold, 0.4)} 100%)`,
-      border: a(p.gold, 0.48),
+      // Near-solid: page to pageDeep, so labels never land on a pale metallic wash.
+      bg: `linear-gradient(180deg, ${p.page} 0%, ${p.pageDeep} 100%)`,
+      border: a(p.metal, 0.5),
       ink: p.ink,
       inkSoft: p.inkSoft,
       muted: p.muted,
-      field: a(p.page, 0.78),
-      fieldBorder: a(p.gold, 0.42),
+      field: a(p.page, 0.86),
+      fieldBorder: a(p.metal, 0.55),
       accent: p.gold,
-      accentSoft: p.goldSoft,
+      // Same depth as the accent so the submit label reads across the whole button.
+      accentSoft: `color-mix(in srgb, ${p.gold} 82%, ${p.ink})`,
     },
     blessingFlower: p.blessingFlower,
     countdownBg: p.countdownBg,
     scratchBg: p.scratchBg,
-    scratchFoil: p.gold,
+    scratchFoil: p.metal,
   };
 }
 
