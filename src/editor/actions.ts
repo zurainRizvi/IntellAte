@@ -1,14 +1,17 @@
 import { z } from "zod";
 import { cardConfigs } from "@/cards";
-import { entranceKind, eventKind, motifKind } from "@/engine/schema";
+import { defaultLayoutOrder } from "@/engine/schema";
+import { entranceKind, eventKind, layoutBlock, motifKind } from "@/engine/schema";
 import { directionBySlug, entrances, fontPairs, motifs, musicTracks, occasions, scenes } from "./catalog";
 import {
   addDays,
   applyWording,
   initialsOf,
   newEvent,
+  mediaRef,
   occasionId,
   paletteChoice,
+  recipeFromCard,
   starterRecipe,
   toneId,
   visualId,
@@ -61,6 +64,16 @@ export const editorAction = z.discriminatedUnion("type", [
   z.object({ type: z.literal("setLocale"), default: z.enum(["en", "ur"]).optional(), bilingual: z.boolean().optional() }),
   z.object({ type: z.literal("setRsvp"), deadline: z.iso.date().optional(), maxGuests: z.number().int().min(1).max(50).optional() }),
   z.object({ type: z.literal("addWish"), text: s(300) }),
+  /** Open a gallery design exactly as it is, to change everything about it. */
+  z.object({ type: z.literal("loadCard"), slug: z.string().regex(/^[a-z0-9-]+$/) }),
+  /** Exact words for any text on the card (path from the "Every word" list); null restores it. */
+  z.object({ type: z.literal("setTextAt"), path: z.string().max(80), value: txt.nullable() }),
+  /** Exact colour for any colour on the card (path from the "Every colour" list); null restores it. */
+  z.object({ type: z.literal("setColourAt"), path: z.string().max(80), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable() }),
+  z.object({ type: z.literal("resetOverrides"), what: z.enum(["texts", "colors", "media", "layout", "all"]) }),
+  z.object({ type: z.literal("setLayout"), order: z.array(layoutBlock).min(1).max(5).optional(), schedules: z.enum(["after-each", "together"]).optional() }),
+  /** Film or picture for a page: "opening", "closing" or an event index. */
+  z.object({ type: z.literal("setMedia"), slot: z.union([z.enum(["opening", "closing"]), z.number().int().min(0).max(5)]), media: mediaRef.nullable() }),
 ]);
 export type EditorAction = z.infer<typeof editorAction>;
 
@@ -122,18 +135,29 @@ export function applyAction(r: Recipe, a: EditorAction): ApplyResult {
     }
     case "removeEvent": {
       if (r.events.length <= 1) return { recipe: r, error: "A card needs at least one event." };
-      return { recipe: { ...r, events: r.events.filter((_, i) => i !== a.index) } };
+      return {
+        recipe: {
+          ...r,
+          events: r.events.filter((_, i) => i !== a.index),
+          texts: shiftEventKeys(r.texts, a.index),
+          colors: shiftEventKeys(r.colors, a.index),
+          media: { ...r.media, events: shiftEventKeys(r.media.events, a.index) },
+        },
+      };
     }
     case "setCity":
       return { recipe: { ...r, city: a.city, events: r.events.map((e) => ({ ...e, city: a.city, mapQuery: e.venue && e.venue !== "Venue name" ? `${e.venue} ${a.city}` : a.city })) } };
     case "setDirection": {
       if (!cardConfigs[a.base]) return { recipe: r, error: "That design isn't in the collection." };
       const d = directionBySlug(a.base);
-      return { recipe: { ...r, base: a.base, palette: { kind: "base" }, fonts: null, visual: null, entrance: null, motif: null, music: null }, note: d ? `Now in the ${d.title} style.` : undefined };
+      return {
+        recipe: { ...r, base: a.base, palette: { kind: "base" }, fonts: null, visual: null, entrance: null, motif: null, music: null, colors: {}, media: { events: {} } },
+        note: d ? `Now in the ${d.title} style.` : undefined,
+      };
     }
     case "setPalette":
       if (a.palette.kind === "house" && !cardConfigs[a.palette.slug]) return { recipe: r, error: "Unknown palette." };
-      return { recipe: { ...r, palette: a.palette } };
+      return { recipe: { ...r, palette: a.palette, colors: {} }, note: Object.keys(r.colors).length ? "New palette; your exact colour picks were cleared." : undefined };
     case "setFonts": {
       const pair = fontPairs.find((p) => p.id === a.pair);
       if (!pair) return { recipe: r, error: "Unknown font pair." };
@@ -142,7 +166,7 @@ export function applyAction(r: Recipe, a: EditorAction): ApplyResult {
     case "setVisual":
       if (a.visual === "film" && !directionBySlug(r.base)?.footage) return { recipe: r, error: "This design has no film. Pick a footage design, or describe the film you'd like as a wish." };
       if (a.visual && a.visual !== "film" && a.visual !== "backdrop" && !scenes.some((x) => x.id === a.visual)) return { recipe: r, error: "Unknown scene." };
-      return { recipe: { ...r, visual: a.visual } };
+      return { recipe: { ...r, visual: a.visual, media: { ...r.media, opening: undefined } } };
     case "setEntrance":
       if (a.entrance && !entrances.some((x) => x.id === a.entrance)) return { recipe: r, error: "Unknown entrance." };
       return { recipe: { ...r, entrance: a.entrance } };
@@ -161,7 +185,70 @@ export function applyAction(r: Recipe, a: EditorAction): ApplyResult {
     case "addWish":
       if (r.wishes.length >= 20) return { recipe: r, error: "That's a lot of wishes! Put the rest in the notes when you send." };
       return { recipe: { ...r, wishes: [...r.wishes, a.text] }, note: "Added to your wish list for the studio." };
+    case "loadCard": {
+      const loaded = recipeFromCard(a.slug);
+      if (!loaded) return { recipe: r, error: "That design isn't in the collection." };
+      return { recipe: { ...loaded, wishes: r.wishes }, note: `Opened ${directionBySlug(a.slug)?.title ?? a.slug} exactly as designed. Change anything you like.` };
+    }
+    case "setTextAt": {
+      const texts = { ...r.texts };
+      if (a.value === null) delete texts[a.path];
+      else texts[a.path] = a.value;
+      return { recipe: { ...r, texts } };
+    }
+    case "setColourAt": {
+      const colors = { ...r.colors };
+      if (a.color === null) delete colors[a.path];
+      else colors[a.path] = a.color.toUpperCase();
+      return { recipe: { ...r, colors } };
+    }
+    case "resetOverrides": {
+      const all = a.what === "all";
+      return {
+        recipe: {
+          ...r,
+          texts: all || a.what === "texts" ? {} : r.texts,
+          colors: all || a.what === "colors" ? {} : r.colors,
+          media: all || a.what === "media" ? { events: {} } : r.media,
+          layout: all || a.what === "layout" ? null : r.layout,
+        },
+      };
+    }
+    case "setLayout": {
+      const cur = r.layout ?? { order: [...defaultLayoutOrder], schedules: "after-each" as const };
+      return { recipe: { ...r, layout: { order: a.order ?? cur.order, schedules: a.schedules ?? cur.schedules } } };
+    }
+    case "setMedia": {
+      if (a.media?.kind === "upload" && a.media.type === "image" && typeof a.slot === "string") return { recipe: r, error: "The opening and closing take a video. Pictures can go on event pages." };
+      if (typeof a.slot === "number") {
+        if (!r.events[a.slot]) return { recipe: r, error: `There is no event ${a.slot + 1}.` };
+        const events = { ...r.media.events };
+        if (a.media) events[String(a.slot)] = a.media;
+        else delete events[String(a.slot)];
+        return { recipe: { ...r, media: { ...r.media, events } } };
+      }
+      const media = { ...r.media };
+      if (a.media) media[a.slot] = a.media;
+      else delete media[a.slot];
+      return { recipe: { ...r, media } };
+    }
   }
+}
+
+/** Removing event i shifts later events up: move their per-path overrides with them. */
+function shiftEventKeys<T>(rec: Record<string, T>, removed: number): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const [k, v] of Object.entries(rec)) {
+    const m = /^(events\.)?(\d+)(.*)$/.exec(k);
+    if (!m || (m[1] === undefined && !/^\d+$/.test(k))) {
+      out[k] = v;
+      continue;
+    }
+    const i = Number(m[2]);
+    if (i === removed) continue;
+    out[`${m[1] ?? ""}${i > removed ? i - 1 : i}${m[3]}`] = v;
+  }
+  return out;
 }
 
 /** Apply a list, collecting notes and errors. Invalid actions (from an LLM) are skipped. */

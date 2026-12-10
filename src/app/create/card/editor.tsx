@@ -10,6 +10,8 @@ import { rankDirections } from "@/editor/intent";
 import { encodeRecipe } from "@/editor/share";
 import { AssistantChat } from "./chat";
 import { EventsPanel, LookPanel, MotionPanel, MusicPanel, SendPanel, StartPanel, WordsPanel } from "./panels";
+import { MediaPanel } from "./panels-more";
+import { useUploads } from "./uploads";
 import { useDraft } from "./use-draft";
 
 const TABS = [
@@ -17,7 +19,8 @@ const TABS = [
   ["words", "Words"],
   ["events", "Events"],
   ["look", "Look"],
-  ["motion", "Motion"],
+  ["media", "Media"],
+  ["motion", "Layout"],
   ["music", "Music"],
   ["send", "Send"],
 ] as const;
@@ -25,7 +28,8 @@ type Tab = (typeof TABS)[number][0];
 type MobileView = "chat" | "phone" | "edit";
 
 export function CardEditor({ designs }: { designs: Design[] }) {
-  const d = useDraft();
+  const uploads = useUploads();
+  const d = useDraft(uploads.urls);
   const { recipe, config, report, act, commit } = d;
   const [tab, setTab] = useState<Tab>("start");
   const [mobile, setMobile] = useState<MobileView>("chat");
@@ -123,6 +127,8 @@ export function CardEditor({ designs }: { designs: Design[] }) {
           }}
           onActions={(a) => act(a)}
           onPickDirection={(slug) => act([{ type: "setDirection", base: slug }])}
+          uploads={uploads}
+          openedFrom={d.openedFrom}
         />
       </div>
 
@@ -171,12 +177,13 @@ export function CardEditor({ designs }: { designs: Design[] }) {
         </div>
         <div className="cx-panel" id="cx-panel" role="tabpanel" aria-labelledby={`cx-tab-${tab}`}>
           {tab === "start" && <StartPanel recipe={recipe} act={act} designs={designs} suggested={suggested.length ? suggested : fallbackSuggested} />}
-          {tab === "words" && <WordsPanel recipe={recipe} act={act} />}
+          {tab === "words" && <WordsPanel recipe={recipe} act={act} config={config} />}
           {tab === "events" && <EventsPanel recipe={recipe} act={act} />}
-          {tab === "look" && <LookPanel recipe={recipe} act={act} />}
-          {tab === "motion" && <MotionPanel recipe={recipe} act={act} />}
+          {tab === "look" && <LookPanel recipe={recipe} act={act} config={config} />}
+          {tab === "media" && <MediaPanel recipe={recipe} act={act} config={config} uploads={uploads} />}
+          {tab === "motion" && <MotionPanel recipe={recipe} act={act} config={config} />}
           {tab === "music" && <MusicPanel recipe={recipe} act={act} />}
-          {tab === "send" && <SendPanel recipe={recipe} needsFilm={d.needsFilm} />}
+          {tab === "send" && <SendPanel recipe={recipe} needsFilm={d.needsFilm} uploads={uploads} />}
         </div>
       </div>
     </div>

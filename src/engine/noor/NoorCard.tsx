@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { preload } from "react-dom";
 import { useReducedMotion } from "framer-motion";
 import { Music2, VolumeX } from "lucide-react";
-import type { CardConfig } from "@/engine/schema";
+import { defaultLayoutOrder, type CardConfig, type LayoutBlock } from "@/engine/schema";
 import { CardProvider, useCard } from "./context";
 import { fontStack, fontVariableClasses, italicFaces, scriptFaces, singleWeightFaces } from "./fonts";
 import { mediaUrl } from "./format";
@@ -384,27 +384,43 @@ function NoorFlow() {
               )}
             </div>
 
-            {showBlessing && <Blessing />}
-            {sections.scratch && <ScratchReveal />}
-            {sections.countdown && <Countdown />}
-
-            {config.events.map((e, i) => (
-              <React.Fragment key={e.id}>
-                {/* Event intros mount with the story so their videos can buffer early. */}
-                <EventCard e={e} index={i} />
-                {sections.schedule && e.schedule.length > 0 && (
-                  <LazySnap>
-                    <EventSchedule e={e} />
+            {layoutOrder(config).map((block) => {
+              if (block === "blessing") return showBlessing ? <Blessing key={block} /> : null;
+              if (block === "scratch") return sections.scratch ? <ScratchReveal key={block} /> : null;
+              if (block === "countdown") return sections.countdown ? <Countdown key={block} /> : null;
+              if (block === "farewell")
+                return sections.farewell ? (
+                  <LazySnap key={block}>
+                    <FarewellCard />
                   </LazySnap>
-                )}
-              </React.Fragment>
-            ))}
+                ) : null;
+              const together = config.layout.schedules === "together";
+              return (
+                <React.Fragment key={block}>
+                  {config.events.map((e, i) => (
+                    <React.Fragment key={e.id}>
+                      {/* Event intros mount with the story so their videos can buffer early. */}
+                      <EventCard e={e} index={i} />
+                      {!together && sections.schedule && e.schedule.length > 0 && (
+                        <LazySnap>
+                          <EventSchedule e={e} />
+                        </LazySnap>
+                      )}
+                    </React.Fragment>
+                  ))}
+                  {together &&
+                    sections.schedule &&
+                    config.events
+                      .filter((e) => e.schedule.length > 0)
+                      .map((e) => (
+                        <LazySnap key={`${e.id}-schedule`}>
+                          <EventSchedule e={e} />
+                        </LazySnap>
+                      ))}
+                </React.Fragment>
+              );
+            })}
 
-            {sections.farewell && (
-              <LazySnap>
-                <FarewellCard />
-              </LazySnap>
-            )}
             {/* The closing video is mounted early: lazily mounted it stayed cold and unplayable. */}
             <ClosingStage showRsvpForm={sections.rsvp} />
           </div>
@@ -412,4 +428,16 @@ function NoorFlow() {
       </main>
     </div>
   );
+}
+
+/** The configured page order, with any missing block appended so nothing disappears by accident. */
+function layoutOrder(config: CardConfig): LayoutBlock[] {
+  const seen = new Set<LayoutBlock>();
+  const out: LayoutBlock[] = [];
+  for (const b of [...config.layout.order, ...defaultLayoutOrder]) {
+    if (seen.has(b)) continue;
+    seen.add(b);
+    out.push(b);
+  }
+  return out;
 }

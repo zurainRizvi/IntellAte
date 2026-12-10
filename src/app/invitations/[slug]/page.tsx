@@ -116,9 +116,14 @@ export default async function DesignPage({ params }: { params: Params }) {
             <Price price={design.price} size="lg" />
             <div className="hero-actions">
               {orderable ? (
-                <Link href={`/order/${design.slug}`} className="btn btn-primary">
-                  Make it yours
-                </Link>
+                <>
+                  <Link href={`/order/${design.slug}`} className="btn btn-primary">
+                    Make it yours
+                  </Link>
+                  <Link href={`/create/card?from=${design.slug}`} className="btn btn-ghost">
+                    Customise everything
+                  </Link>
+                </>
               ) : (
                 <Link href={studioBrief} className="btn btn-primary">
                   Start a project like this

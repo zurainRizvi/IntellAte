@@ -11,7 +11,10 @@
  */
 import { cardConfig } from "@/engine/schema";
 import { directions, namedColours, occasions } from "@/editor/catalog";
-import { composeCard, starterRecipe, type PaletteChoice, type Recipe } from "@/editor/recipe";
+import { cardConfigs } from "@/cards";
+import { applyAll } from "@/editor/actions";
+import { mediaLibrary } from "@/editor/media";
+import { composeCard, recipeFromCard, starterRecipe, type PaletteChoice, type Recipe } from "@/editor/recipe";
 import { recipeFromSentence } from "@/editor/intent";
 
 const failures: string[] = [];
@@ -63,6 +66,33 @@ const sentences = [
 for (const s of sentences) {
   const { recipe } = recipeFromSentence(s, new Date("2027-01-01T12:00:00"));
   check(`sentence "${s.slice(0, 40)}…"`, recipe);
+}
+
+// Every gallery card opens in the editor exactly as designed, and everything stays editable.
+for (const slug of Object.keys(cardConfigs)) {
+  const r = recipeFromCard(slug);
+  if (!r) {
+    failures.push(`${slug}: could not open as designed`);
+    continue;
+  }
+  const { config } = composeCard(r);
+  const want = structuredClone(cardConfigs[slug]);
+  const got = structuredClone(config);
+  // Composing adds an Urdu month where a card has none; nothing else may differ.
+  want.monthYear = got.monthYear;
+  if (JSON.stringify(want) !== JSON.stringify(got)) failures.push(`${slug}: opening as designed changed the card`);
+  count++;
+  const edited = applyAll(r, [
+    { type: "setTextAt", path: "entrance.tapLabel", value: { en: "Tap to open", ur: "کھولنے کے لیے چھوئیں" } },
+    { type: "setColourAt", path: "look.colors.gold", color: "#1F6F5C" },
+    { type: "setLayout", order: ["events", "countdown", "farewell", "scratch", "blessing"], schedules: "together" },
+    { type: "setMedia", slot: "opening", media: { kind: "library", id: mediaLibrary[0].id } },
+    { type: "setMedia", slot: 0, media: { kind: "upload", id: "abc123-test", name: "photo.jpg", type: "image" } },
+  ]).recipe;
+  check(`${slug} × every-detail edits`, edited);
+  const c2 = composeCard(edited).config;
+  if (c2.entrance.tapLabel.en !== "Tap to open" || c2.layout.schedules !== "together" || c2.media.opening?.video !== mediaLibrary[0].video || !c2.events[0].look.backdrop.includes("/uploads/abc123-test"))
+    failures.push(`${slug}: an exact edit didn't reach the card`);
 }
 
 console.log(`${count} compositions checked.`);

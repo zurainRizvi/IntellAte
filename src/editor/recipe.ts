@@ -1,9 +1,13 @@
 import { z } from "zod";
 import { cardConfigs } from "@/cards";
 import { childBlessing, furqanBlessing, music as musicSrc } from "@/cards/kit";
-import { cardConfig, entranceKind, eventKind, motifKind, sceneKind, scheduleItem, type CardConfig, type CardConfigInput, type EventLook, type Text } from "@/engine/schema";
+import { getPath, setPath } from "@/engine/draft";
+import { parseColor } from "@/engine/noor/legibility";
+import { cardConfig, entranceKind, layoutBlock, eventKind, motifKind, sceneKind, scheduleItem, type CardConfig, type CardConfigInput, type EventLook, type Text } from "@/engine/schema";
 import { directionBySlug, entrances, knownFonts, musicTracks, occasions, type Occasion } from "./catalog";
+import { clipById } from "./media";
 import { fixLegibility, paletteFromColour, type LegibilityReport } from "./palette";
+import { colourEntries, isOverridablePath, isTextPath, textEntries } from "./paths";
 import { eventPresets, fill, occasionWords, type Tone } from "./wording";
 
 /**
@@ -48,6 +52,15 @@ export const eventContent = z.object({
 });
 export type EventContent = z.infer<typeof eventContent>;
 
+/** A picture or film for one page: from the gallery, the visitor's own file, or nothing. */
+export const mediaRef = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("library"), id: z.string().regex(/^\/cards\/[a-z0-9-]+\/[a-z0-9.-]+$/) }),
+  z.object({ kind: z.literal("upload"), id: z.string().regex(/^[a-z0-9-]{6,40}$/), name: z.string().max(120), type: z.enum(["video", "image"]) }),
+  z.object({ kind: z.literal("none") }),
+]);
+export type MediaRef = z.infer<typeof mediaRef>;
+const colourValue = z.string().max(40).refine((v) => !/url\(/i.test(v) && parseColor(v) !== null, "Not a colour");
+
 export const recipeSchema = z.object({
   v: z.literal(1),
   occasion: occasionId,
@@ -61,7 +74,7 @@ export const recipeSchema = z.object({
   /** null = the direction's own track; "off" = no music; else a track id. */
   music: z.string().regex(/^[a-z0-9-]+$/).nullable(),
   people: z.object({ primary: txt, secondary: txt.optional(), initials: z.string().max(4) }),
-  host: z.object({ line: txt, subline: txt.optional() }),
+  host: z.object({ line: txt, subline: txt.optional(), families: txt.optional() }),
   headline: txt,
   wording: z.object({ greeting: txt, body: txt }),
   farewell: z.object({ title: txt, body: txt }),
@@ -73,8 +86,19 @@ export const recipeSchema = z.object({
   rsvp: z.object({ deadline: z.iso.date(), maxGuests: z.number().int().min(1).max(50) }),
   /** Things the visitor asked for that the editor can't make; the studio follows up. */
   wishes: z.array(z.string().max(300)).max(20),
+  /** Exact words for any text on the card, by path (see paths.ts). Applied last. */
+  texts: z.record(z.string().max(80), txt).default({}),
+  /** Exact colours for any colour on the card, by path. Readability is still enforced. */
+  colors: z.record(z.string().max(80), colourValue).default({}),
+  /** Page order and schedule placement; null = the design's own. */
+  layout: z.object({ order: z.array(layoutBlock).min(1).max(5), schedules: z.enum(["after-each", "together"]) }).nullable().default(null),
+  /** Films/pictures per page; a missing key keeps what the style gives. */
+  media: z
+    .object({ opening: mediaRef.optional(), closing: mediaRef.optional(), events: z.record(z.string().regex(/^[0-5]$/), mediaRef).default({}) })
+    .default({ events: {} }),
 });
 export type Recipe = z.infer<typeof recipeSchema>;
+export type RecipeInput = z.input<typeof recipeSchema>;
 
 /* ------------------------------------------------------------------ dates */
 
@@ -146,7 +170,7 @@ export function applyWording(r: Recipe, tone: Tone = r.tone): Recipe {
   return {
     ...r,
     tone,
-    host: { line: fill(w.host.line, names), subline: fill(w.host.subline, names) },
+    host: { line: fill(w.host.line, names), subline: fill(w.host.subline, names), families: r.host.families },
     headline: fill(w.headline[tone], names),
     wording: { greeting: fill(w.greeting[tone], names), body: fill(w.body[tone], names) },
     farewell: { title: fill(w.farewellTitle[tone], names), body: fill(w.farewellBody[tone], names) },
@@ -209,6 +233,10 @@ export function starterRecipe(occasion: Occasion, today = new Date()): Recipe {
     sections: { blessing: true, scratch: occasion === "wedding", countdown: true, schedule: true, farewell: true, rsvp: true },
     rsvp: { deadline: addDays(first, -10), maxGuests: 6 },
     wishes: [],
+    texts: {},
+    colors: {},
+    layout: null,
+    media: { events: {} },
   };
   return applyWording(r);
 }
@@ -225,9 +253,12 @@ export function defaultVisual(base: string): Visual {
   return cfg.look.scene as Visual;
 }
 
-export type Composed = { config: CardConfig; report: LegibilityReport; needsFilm: boolean };
+export type Composed = { config: CardConfig; report: LegibilityReport; needsFilm: boolean; uploads: string[] };
+/** Turns a visitor's own file into a URL (a blob: URL in the browser; a placeholder on the server). */
+export type UploadResolver = (id: string) => string | undefined;
+const placeholderUpload: UploadResolver = (id) => `/uploads/${id}`;
 
-export function composeCard(r: Recipe): Composed {
+export function composeCard(r: Recipe, resolveUpload: UploadResolver = placeholderUpload): Composed {
   const base = baseOf(r.base);
   const visual = r.visual ?? defaultVisual(r.base);
   const film = visual === "film" && isFootage(r.base);
@@ -300,9 +331,112 @@ export function composeCard(r: Recipe): Composed {
     share: { message: share },
     farewell: r.farewell,
   };
-  const parsed = cardConfig.parse(raw);
+  let parsed = cardConfig.parse(raw);
+
+  // Media slots: gallery films, the visitor's own files, or nothing.
+  const uploads: string[] = [];
+  const resolve = (ref: MediaRef): { video?: string; poster?: string; image?: string } | null => {
+    if (ref.kind === "none") return null;
+    if (ref.kind === "library") {
+      const clip = clipById(ref.id);
+      return clip ? { video: clip.video, poster: clip.poster } : null;
+    }
+    const url = resolveUpload(ref.id);
+    if (!url) return null;
+    uploads.push(ref.id);
+    return ref.type === "video" ? { video: url, poster: "" } : { image: url };
+  };
+  const m = r.media;
+  let usesOwnFootage = false;
+  if (m.opening) {
+    const got = resolve(m.opening);
+    parsed.media.opening = got?.video ? { video: got.video, poster: got.poster ?? "" } : undefined;
+    if (got?.video) {
+      parsed.look.scene = "video";
+      usesOwnFootage = true;
+    }
+  }
+  if (m.closing) {
+    const got = resolve(m.closing);
+    parsed.media.closing = got?.video ? { video: got.video, poster: got.poster ?? "" } : undefined;
+  }
+  for (const [k, ref] of Object.entries(m.events)) {
+    const ev = parsed.events[Number(k)];
+    if (!ev) continue;
+    const got = resolve(ref);
+    delete ev.look.video;
+    delete ev.look.poster;
+    if (got?.video) {
+      ev.look.video = got.video;
+      ev.look.poster = got.poster || undefined;
+    }
+    else if (got?.image) ev.look.backdrop = `center / cover no-repeat url("${got.image}"), ${ev.look.bg}`;
+  }
+  if (r.layout) parsed.layout = { ...r.layout };
+
+  // Exact words and colours the visitor set, by path.
+  for (const [path, value] of Object.entries(r.texts)) {
+    if (isTextPath(path) && getPath(parsed, path) !== undefined) parsed = setPath(parsed, path, value);
+  }
+  for (const [path, value] of Object.entries(r.colors)) {
+    if (isOverridablePath(path) && typeof getPath(parsed, path) === "string") parsed = setPath(parsed, path, value);
+  }
+  parsed = cardConfig.parse(parsed);
+
   const { config, report } = fixLegibility(parsed);
-  return { config, report, needsFilm: film };
+  return { config, report, needsFilm: film && !usesOwnFootage && !m.opening, uploads };
+}
+
+/**
+ * A recipe that rebuilds a gallery card exactly, so a visitor can open any
+ * design and change everything about it. Anything the recipe model doesn't
+ * hold becomes a text or colour override.
+ */
+export function recipeFromCard(slug: string): Recipe | null {
+  const cfg = cardConfigs[slug];
+  if (!cfg) return null;
+  const occasion = directionBySlug(slug)?.occasions[0] ?? "wedding";
+  const r: Recipe = {
+    v: 1,
+    occasion,
+    tone: "warm",
+    base: slug,
+    palette: { kind: "base" },
+    fonts: null,
+    visual: null,
+    entrance: null,
+    motif: null,
+    music: null,
+    people: structuredClone(cfg.people),
+    host: structuredClone(cfg.host),
+    headline: cfg.headline,
+    wording: structuredClone(cfg.wording),
+    farewell: structuredClone(cfg.farewell),
+    share: cfg.share.message,
+    city: cfg.city,
+    events: cfg.events.map(({ id, kind, name, subtitle, date, time, venue, address, city, dressCode, message, mapQuery, schedule }) => ({
+      id, kind, name, subtitle, date, time, venue, address, city, dressCode, message, mapQuery, schedule: schedule.slice(0, 8),
+    })),
+    locale: { ...cfg.locale },
+    sections: { ...cfg.sections },
+    rsvp: { ...cfg.rsvp },
+    wishes: [],
+    texts: {},
+    colors: {},
+    layout: null,
+    media: { events: {} },
+  };
+  const { config } = composeCard(r);
+  const want = new Map(textEntries(cfg).map((t) => [t.path, t.value]));
+  for (const t of textEntries(config)) {
+    const w = want.get(t.path);
+    if (w && JSON.stringify(w) !== JSON.stringify(t.value)) r.texts[t.path] = w;
+  }
+  for (const c of colourEntries(cfg)) {
+    const got = getPath(config, c.path);
+    if (got !== c.value && colourValue.safeParse(c.value).success) r.colors[c.path] = c.value;
+  }
+  return r;
 }
 
 /** Safe parse for anything that arrives from storage, links or an LLM. */

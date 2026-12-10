@@ -114,5 +114,6 @@ export function toneVars(tone: PetalTone): Record<string, string> {
 /** Append the media cache-buster. */
 export function mediaUrl(path: string | undefined, version: string): string | undefined {
   if (!path) return undefined;
+  if (/^(blob|data):/.test(path)) return path; // visitor's own file, previewed in the editor
   return `${path}${path.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}`;
 }

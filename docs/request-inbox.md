@@ -8,48 +8,25 @@ yourself. It costs nothing and needs no paid service.
 ## 1. Make the script (5 minutes)
 
 1. Create a new Google Sheet (for example "IntellAte requests").
-2. In the Sheet: **Extensions → Apps Script**. Delete what's there and paste the code below.
-3. Change `SECRET` to a long random phrase only you know.
-4. **Deploy → New deployment → Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy and copy the URL (ends in `/exec`).
-5. Approve the permissions Google asks for (Sheets + sending email from your account).
+2. In the Sheet: **Extensions → Apps Script**. Delete what's there and paste the
+   whole of [`request-inbox.gs`](request-inbox.gs). (For a standalone script, put
+   the Sheet's ID from its URL in `SHEET_ID`.)
+3. Pick `setup` in the function list and press **Run**. Google asks you to allow
+   Sheets, Drive and sending email from your account: click through
+   ("Advanced → Go to … (unsafe)" is normal for your own script).
+   `setup` creates a random secret and prints it in the **Execution log** as
+   `REQUEST_INBOX_SECRET = …`. Nobody else ever sees it.
+4. **Deploy → New deployment → Web app**. Execute as: **Me**. Who has access:
+   **Anyone**. Deploy and copy the URL (ends in `/exec`).
 
-```js
-const SECRET = "change-me-to-a-long-random-phrase";
+Each request becomes a row in the Sheet and an email to the Google account that
+owns the script, so your address is never written in the site's code. Visitors'
+own videos, pictures and documents are uploaded in 3 MB pieces and saved in your
+Google Drive under **IntellAte requests/<reference>**; the row and the email link
+to that folder. Files are limited to 45 MB each.
 
-function doPost(e) {
-  const data = JSON.parse(e.postData.contents || "{}");
-  if (data.secret !== SECRET) return ContentService.createTextOutput("no");
-  delete data.secret;
-
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Received", "Ref", "Kind", "Title", "Name", "Phone", "Email", "Prefers", "Notes", "Design link", "Summary"]);
-  }
-  const c = data.contact || {};
-  sheet.appendRow([
-    data.receivedAt, data.id, data.kind, data.title,
-    c.contactName, c.contactPhone, c.contactEmail, c.preferredChannel, c.notes,
-    data.draftLink || "", (data.summary || []).join("\n"),
-  ]);
-
-  MailApp.sendEmail({
-    to: Session.getEffectiveUser().getEmail(),
-    subject: `IntellAte request ${data.id}: ${data.title}`,
-    body: [
-      `${c.contactName} · ${c.contactPhone}${c.contactEmail ? " · " + c.contactEmail : ""} (prefers ${c.preferredChannel})`,
-      "",
-      ...(data.summary || []),
-      "",
-      data.draftLink ? `Open their design: ${data.draftLink}` : "",
-      c.notes ? `Notes: ${c.notes}` : "",
-    ].join("\n"),
-  });
-  return ContentService.createTextOutput("ok");
-}
-```
-
-The email goes to the Google account that owns the script, so your address is
-never written in the site's code.
+If you change the code later, use **Deploy → Manage deployments → Edit → New
+version** so the `/exec` URL stays the same.
 
 ## 2. Tell the website about it
 
@@ -58,11 +35,11 @@ In Vercel → Project → Settings → Environment Variables (Production), add:
 | Name | Value |
 | --- | --- |
 | `REQUEST_INBOX_URL` | the `/exec` URL from step 4 |
-| `REQUEST_INBOX_SECRET` | the same phrase as `SECRET` |
+| `REQUEST_INBOX_SECRET` | the value `setup` printed in step 3 |
 
 Redeploy. Until these are set, the live site can't deliver requests and tells
 the visitor to try again later. On your own computer (`npm run dev`) every
-request is also saved to `.data/requests/` so you can test without the script.
+request, with its files, is also saved to `.data/requests/` so you can test without the script.
 
 ## 3. The free assistant (optional)
 

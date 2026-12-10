@@ -32,7 +32,8 @@ export async function deliver(id: string, payload: Record<string, unknown>): Pro
       signal: AbortSignal.timeout(15000),
       cache: "no-store",
     });
-    return { delivered: res.ok, stored };
+    // Apps Script answers 200 even when it refuses; it says "ok" only when the row and email are done.
+    return { delivered: res.ok && (await res.text()).startsWith("ok"), stored };
   } catch {
     return { delivered: false, stored };
   }

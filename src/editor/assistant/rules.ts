@@ -296,3 +296,54 @@ export function respondWithRules(message: string, recipe: Recipe, opts: { first?
   for (const x of ["Show me other styles", "Formal wording", "Try a different font", "Change the music"]) if (suggestions.size < 3) suggestions.add(x);
   return { reply: said.join(" "), actions, suggestions: [...suggestions], directions: directionsOut };
 }
+
+/**
+ * A visitor's document (PDF, Word, text): read on the device. A first document
+ * sets up the whole card; later ones fill in names, dates, times and city.
+ */
+export function respondToDocument(name: string, text: string, recipe: Recipe, opts: { first?: boolean } = {}): AssistantReply {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (!clean) return { reply: `I couldn't find any text in “${name}”. If it's a scan or a picture, type the key details here instead.`, actions: [], suggestions: [] };
+  if (opts.first) {
+    const u = recipeFromSentence(clean.slice(0, 4000));
+    return {
+      reply: `I read “${name}” and set up the card: ${u.understood.join(", ") || "a first draft"}.${u.missing.length ? ` I couldn't find ${u.missing.join(" or ")}; tell me and I'll add it.` : ""}`,
+      actions: [],
+      replace: u.recipe,
+      directions: u.ranked.slice(0, 3).map((d) => d.slug),
+      suggestions: ["Show me other styles", "Formal wording", "Use a dark palette"],
+    };
+  }
+  const actions: EditorAction[] = [];
+  const found: string[] = [];
+  const occ = parseOccasion(clean);
+  const names = parseNames(clean, occ ?? recipe.occasion);
+  if (names) {
+    actions.push({ type: "setPeople", primary: { en: names.a }, ...(names.b ? { secondary: { en: names.b } } : {}) });
+    found.push(names.b ? `${names.a} & ${names.b}` : names.a);
+  }
+  const dates = parseDates(clean);
+  dates.slice(0, recipe.events.length).forEach((date, i) => actions.push({ type: "setEvent", index: i, patch: { date } }));
+  if (dates.length) found.push(dates.length === 1 ? "the date" : `${Math.min(dates.length, recipe.events.length)} dates`);
+  const time = parseTime(clean);
+  if (time) {
+    actions.push({ type: "setEvent", index: 0, patch: { time } });
+    found.push(time);
+  }
+  const city = parseCity(clean);
+  if (city && city !== recipe.city) {
+    actions.push({ type: "setCity", city });
+    found.push(city);
+  }
+  if (!actions.length)
+    return {
+      reply: `I read “${name}” but didn't spot names, dates or a city. Tell me what to take from it, or turn on the online assistant for richer help.`,
+      actions,
+      suggestions: [],
+    };
+  return {
+    reply: `From “${name}” I filled in ${found.join(", ")}. Check the Words and Events tabs to fine-tune.${occ && occ !== recipe.occasion ? ` It looks like a ${occ}: say "make it a ${occ}" to switch.` : ""}`,
+    actions,
+    suggestions: ["Formal wording", "Show me other styles"],
+  };
+}

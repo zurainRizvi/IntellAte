@@ -1621,3 +1621,41 @@ body:has(.noor-card) .sf-wa { display: none; }
   .cx-path { grid-template-columns: 6rem 1fr; }
   .cx-path-art .sf-phone-sm { width: 6rem; }
 }
+
+/* Create: edit-everything panels, media, uploads */
+.cx-dir { cursor: default; }
+.cx-dir-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.35rem; }
+.cx-details { border: 1px solid rgb(var(--ink-rgb) / 0.1); border-radius: 0.8rem; padding: 0.2rem 0.75rem; }
+.cx-details[open] { padding-bottom: 0.75rem; display: grid; gap: 0.6rem; }
+.cx-details > summary { cursor: pointer; padding: 0.5rem 0; font-size: 0.85rem; color: var(--color-ivory); display: flex; justify-content: space-between; list-style: none; }
+.cx-details > summary::-webkit-details-marker { display: none; }
+.cx-details > summary::after { content: "+"; color: var(--color-muted); margin-left: 0.5rem; }
+.cx-details[open] > summary::after { content: "–"; }
+.cx-details > summary span { margin-left: auto; color: var(--color-muted); font-size: 0.75rem; }
+.cx-mini { margin-left: 0.4rem; padding: 0 0.4rem; border: 0; border-radius: 999px; background: rgb(var(--accent-rgb) / 0.15); color: var(--accent-ink); font: inherit; font-size: 0.68rem; cursor: pointer; }
+.cx-colour-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.4rem; }
+.cx-colour-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--ink-soft); min-width: 0; }
+.cx-colour-item input { flex: none; width: 1.9rem; height: 1.9rem; padding: 0; border: 1px solid rgb(var(--ink-rgb) / 0.2); border-radius: 0.5rem; background: none; cursor: pointer; }
+.cx-colour-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-colour-item em { color: var(--color-muted); font-style: normal; }
+.cx-order { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; counter-reset: cx; }
+.cx-order li { display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.35rem 0.35rem 0.8rem; border-radius: 0.8rem; border: 1px solid rgb(var(--ink-rgb) / 0.1); font-size: 0.85rem; color: var(--color-ivory); counter-increment: cx; }
+.cx-order li::before { content: counter(cx); color: var(--color-muted); font-size: 0.75rem; width: 1rem; }
+.cx-order li span { flex: 1; }
+.cx-drop { display: grid; gap: 0.4rem; justify-items: start; padding: 0.9rem; border: 1px dashed rgb(var(--ink-rgb) / 0.25); border-radius: 0.9rem; }
+.cx-drop.is-compact { padding: 0; border: 0; }
+.cx-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.45rem; }
+.cx-media { position: relative; border-radius: 0.7rem; overflow: hidden; border: 2px solid transparent; }
+.cx-media.is-on { border-color: var(--color-gold); }
+.cx-media-pick { display: grid; width: 100%; padding: 0; border: 0; background: var(--surface-2); color: var(--ink-soft); font: inherit; font-size: 0.68rem; text-align: left; cursor: pointer; }
+.cx-media-pick img, .cx-media-pick video { width: 100%; aspect-ratio: 9 / 14; object-fit: cover; display: block; background: #000; }
+.cx-media-pick span { display: flex; align-items: center; gap: 0.25rem; padding: 0.35rem 0.45rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cx-media-x { position: absolute; top: 0.3rem; right: 0.3rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 0; background: rgb(0 0 0 / 0.6); color: #fff; cursor: pointer; }
+.cx-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.cx-docs li { position: relative; display: flex; align-items: center; gap: 0.4rem; padding: 0.45rem 2.4rem 0.45rem 0.6rem; border-radius: 0.6rem; background: var(--surface-2); font-size: 0.8rem; color: var(--ink-soft); }
+.cx-docs .cx-media-x { top: 50%; transform: translateY(-50%); }
+.cx-attach { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none; border-radius: 999px; border: 1px solid rgb(var(--ink-rgb) / 0.18); background: transparent; color: var(--ink-soft); cursor: pointer; }
+.cx-attach:hover:not(:disabled) { color: var(--color-ivory); border-color: rgb(var(--ink-rgb) / 0.4); }
+.cx-progress { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.4rem; font-size: 0.82rem; }
+.cx-progress li { display: grid; grid-template-columns: 1fr 8rem; gap: 0.6rem; align-items: center; }
+.cx-progress progress { width: 100%; accent-color: var(--color-gold); }

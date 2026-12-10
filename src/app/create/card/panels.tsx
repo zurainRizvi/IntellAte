@@ -11,8 +11,11 @@ import { defaultVisual, type EventContent, type Recipe } from "@/editor/recipe";
 import { encodeRecipe } from "@/editor/share";
 import { tones } from "@/editor/wording";
 import { fontStack, fontVariableClasses } from "@/engine/noor/fonts";
-import type { EventKind, Text } from "@/engine/schema";
+import type { CardConfig, EventKind, Text } from "@/engine/schema";
+import { EveryColour, EveryWord, LayoutGroup, ThemeGenerator } from "./panels-more";
 import { submitCreation, type CreateState } from "../actions";
+import { useSendFiles, type FileProgress } from "../send-files";
+import type { UploadMeta } from "./uploads";
 
 type Act = (a: EditorAction[], key?: string | null) => unknown;
 type P = { recipe: Recipe; act: Act };
@@ -57,14 +60,14 @@ export function StartPanel({ recipe, act, designs, suggested }: P & { designs: D
           ))}
         </div>
       </Group>
-      <Group title="Direction" hint="Each direction is a finished IntellAte design. Your names, dates and words stay when you switch.">
+      <Group title="Direction" hint="Each is a finished IntellAte design. “Use this style” keeps your names and words; “Open as designed” starts from that card exactly, ready to change every detail.">
         <div className="cx-dirs">
           {[...directions]
             .sort((a, b) => Number(suggested.includes(b.slug)) - Number(suggested.includes(a.slug)) || Number(b.occasions.includes(recipe.occasion)) - Number(a.occasions.includes(recipe.occasion)))
             .map((d) => {
               const design = designs.find((x) => x.slug === d.slug);
               return (
-                <button key={d.slug} type="button" className={`cx-dir${recipe.base === d.slug ? " is-on" : ""}`} aria-pressed={recipe.base === d.slug} onClick={() => act([{ type: "setDirection", base: d.slug }])}>
+                <div key={d.slug} className={`cx-dir${recipe.base === d.slug ? " is-on" : ""}`}>
                   <span className="cx-dir-thumb">{design && <DesignCover design={design} />}</span>
                   <span className="cx-dir-text">
                     <strong>
@@ -72,8 +75,16 @@ export function StartPanel({ recipe, act, designs, suggested }: P & { designs: D
                     </strong>
                     <span>{d.blurb}</span>
                     {d.footage && <span className="cx-film">Filmed · studio makes yours</span>}
+                    <span className="cx-dir-actions">
+                      <button type="button" className="sf-chip sf-chip-sm" aria-pressed={recipe.base === d.slug} onClick={() => act([{ type: "setDirection", base: d.slug }])}>
+                        Use this style
+                      </button>
+                      <button type="button" className="sf-chip sf-chip-sm" onClick={() => act([{ type: "loadCard", slug: d.slug }])} title="Opens the card exactly as designed, with its own words, to change anything">
+                        Open as designed
+                      </button>
+                    </span>
                   </span>
-                </button>
+                </div>
               );
             })}
         </div>
@@ -84,7 +95,7 @@ export function StartPanel({ recipe, act, designs, suggested }: P & { designs: D
 
 /* ------------------------------------------------------------------ Words */
 
-export function WordsPanel({ recipe, act }: P) {
+export function WordsPanel({ recipe, act, config }: P & { config: CardConfig }) {
   const ur = recipe.locale.bilingual;
   const text = (field: Extract<EditorAction, { type: "setText" }>["field"]) => (t: Text) => act([{ type: "setText", field, value: { en: t.en || " ", ur: t.ur } }], `text:${field}`);
   return (
@@ -125,7 +136,9 @@ export function WordsPanel({ recipe, act }: P) {
         <Bi label="Main message" value={recipe.wording.body} showUrdu={ur} onChange={text("wording.body")} long />
         <Bi label="Farewell title" value={recipe.farewell.title} showUrdu={ur} onChange={text("farewell.title")} />
         <Bi label="Farewell message" value={recipe.farewell.body} showUrdu={ur} onChange={text("farewell.body")} long />
+        <Bi label="WhatsApp share message" value={recipe.share ?? config.share.message} showUrdu={ur} onChange={text("share.message")} long />
       </Group>
+      <EveryWord recipe={recipe} config={config} act={act} />
     </>
   );
 }
@@ -219,7 +232,7 @@ export function EventsPanel({ recipe, act }: P) {
 
 const quickColours = ["maroon", "crimson", "rose", "blush", "peach", "marigold", "mustard", "emerald", "sage", "teal", "navy", "royal blue", "powder blue", "lilac", "plum", "champagne", "silver", "charcoal"];
 
-export function LookPanel({ recipe, act }: P) {
+export function LookPanel({ recipe, act, config }: P & { config: CardConfig }) {
   const custom = recipe.palette.kind === "custom" ? recipe.palette : null;
   const [colour, setColour] = useState(custom?.color ?? "#B08A3E");
   const [mode, setMode] = useState<"light" | "dark">(custom?.mode ?? "light");
@@ -230,6 +243,7 @@ export function LookPanel({ recipe, act }: P) {
   const currentDisplay = recipe.fonts?.display ?? cardConfigs[recipe.base]?.look.fonts.display;
   return (
     <>
+      <ThemeGenerator act={act} />
       <Group title="Palette" hint="Every palette is checked for readability. Text colours are tuned automatically when needed.">
         <div className="cx-swatches">
           <button type="button" className="cx-swatch-btn" aria-pressed={recipe.palette.kind === "base"} onClick={() => act([{ type: "setPalette", palette: { kind: "base" } }])}>
@@ -298,6 +312,7 @@ export function LookPanel({ recipe, act }: P) {
           ))}
         </div>
       </Group>
+      <EveryColour recipe={recipe} config={config} act={act} />
     </>
   );
 }
@@ -317,7 +332,7 @@ function Swatch({ slug }: { slug: string }) {
 
 /* ----------------------------------------------------------------- Motion */
 
-export function MotionPanel({ recipe, act }: P) {
+export function MotionPanel({ recipe, act, config }: P & { config: CardConfig }) {
   const visual = recipe.visual ?? defaultVisual(recipe.base);
   const base = directions.find((d) => d.slug === recipe.base);
   const entrance = recipe.entrance ?? cardConfigs[recipe.base]?.entrance.kind;
@@ -361,6 +376,7 @@ export function MotionPanel({ recipe, act }: P) {
           ))}
         </div>
       </Group>
+      <LayoutGroup recipe={recipe} config={config} act={act} />
       <Group title="Pages">
         {sectionLabels.map(([k, label]) => (
           <label key={k} className="sf-toggle">
@@ -431,8 +447,18 @@ export function MusicPanel({ recipe, act }: P) {
 
 /* ------------------------------------------------------------------- Send */
 
-export function SendPanel({ recipe, needsFilm }: { recipe: Recipe; needsFilm: boolean }) {
+export function SendPanel({
+  recipe,
+  needsFilm,
+  uploads,
+}: {
+  recipe: Recipe;
+  needsFilm: boolean;
+  uploads: { items: UploadMeta[]; blobFor: (id: string) => Promise<Blob | undefined> };
+}) {
   const [state, action, pending] = useActionState<CreateState, FormData>(submitCreation, null);
+  const sendable = uploads.items.map((u) => ({ id: u.id, name: u.name, type: u.type, size: u.size, blob: () => uploads.blobFor(u.id) }));
+  const sent = useSendFiles(state?.ok ? state.id : null, state?.ok ? state.uploads : [], sendable);
   const [link, setLink] = useState("");
   useEffect(() => {
     let live = true;
@@ -451,6 +477,7 @@ export function SendPanel({ recipe, needsFilm }: { recipe: Recipe; needsFilm: bo
         <p>
           Your reference is <strong>{state.id}</strong>. A designer will contact you with a quote and any questions. Nothing has been charged, and your draft stays saved on this device.
         </p>
+        <FileProgressList progress={sent.progress} finished={sent.finished} />
       </div>
     );
   }
@@ -460,12 +487,14 @@ export function SendPanel({ recipe, needsFilm }: { recipe: Recipe; needsFilm: bo
       <input type="hidden" name="kind" value="card" />
       <input type="hidden" name="recipe" value={JSON.stringify(recipe)} />
       <input type="hidden" name="draftLink" value={link} />
+      <input type="hidden" name="files" value={JSON.stringify(uploads.items.map(({ id, name, kind, size }) => ({ id, name, kind, size })))} />
       <div className="cx-quote">
         <p className="eyebrow">Your design</p>
         <p className="cx-quote-title">{names || "Your invitation"}</p>
         <ul>
           <li>{recipe.events.length === 1 ? "1 event" : `${recipe.events.length} events`} · {directions.find((d) => d.slug === recipe.base)?.title} style</li>
           {needsFilm && <li>A fresh film made for you by the studio</li>}
+          {uploads.items.length > 0 && <li>{uploads.items.length === 1 ? "Your file is" : `Your ${uploads.items.length} files are`} sent with the request</li>}
           <li>Quote on request: we price custom designs by what they include</li>
         </ul>
       </div>
@@ -526,5 +555,20 @@ export function SendPanel({ recipe, needsFilm }: { recipe: Recipe; needsFilm: bo
       </button>
       <p className="cx-hint">Nothing is charged on this website. You&apos;ll hear from us before anything is final.</p>
     </form>
+  );
+}
+
+export function FileProgressList({ progress, finished }: { progress: FileProgress[]; finished: boolean }) {
+  if (!progress.length) return null;
+  return (
+    <ul className="cx-progress" aria-live="polite">
+      {progress.map((p) => (
+        <li key={p.name}>
+          <span>{p.name}</span>
+          {p.error ? <em className="form-error">{p.error}</em> : <progress max={p.total} value={p.done} aria-label={`Sending ${p.name}`} />}
+        </li>
+      ))}
+      {finished && !progress.some((p) => p.error) && <li className="cx-hint">All files sent.</li>}
+    </ul>
   );
 }

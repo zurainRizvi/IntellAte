@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { applyAll, type EditorAction } from "@/editor/actions";
-import { composeCard, parseRecipe, starterRecipe, type Recipe } from "@/editor/recipe";
+import { composeCard, parseRecipe, recipeFromCard, starterRecipe, type Recipe } from "@/editor/recipe";
 import { decodeRecipe } from "@/editor/share";
 
 const STORAGE = "intellate-create:v1";
@@ -21,11 +21,14 @@ const composes = (r: Recipe) => {
  * consecutive commits with the same `key` (typing in one field) merge into one
  * undo step. Restores from a share link (#d=…) first, then this device.
  */
-export function useDraft() {
+export function useDraft(uploadUrls: Record<string, string> = {}) {
   const [stack, setStack] = useState<{ items: Recipe[]; at: number; key: string | null }>(() => ({ items: [starterRecipe("nikah")], at: 0, key: null }));
   const [ready, setReady] = useState(false);
   const [fromLink, setFromLink] = useState(false);
+  const [openedFrom, setOpenedFrom] = useState<string | null>(null);
   const recipe = stack.items[stack.at];
+  // Kept across React's double-run of effects in development, which would otherwise lose ?from=.
+  const fromParam = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,7 +45,20 @@ export function useDraft() {
         } catch {}
       }
       if (cancelled) return;
-      if (restored && composes(restored)) setStack({ items: [restored], at: 0, key: null });
+      // ?from=<design>: open a gallery card as it is. An earlier draft stays one undo away.
+      const url = new URL(window.location.href);
+      if (fromParam.current === undefined) fromParam.current = url.searchParams.get("from");
+      const from = fromParam.current;
+      const opened = from ? recipeFromCard(from) : null;
+      const items = [restored && composes(restored) ? restored : null, opened].filter((x): x is Recipe => x !== null);
+      if (items.length) setStack({ items, at: items.length - 1, key: null });
+      if (opened) {
+        setOpenedFrom(from);
+        if (url.searchParams.has("from")) {
+          url.searchParams.delete("from");
+          window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+        }
+      }
       setReady(true);
     })();
     return () => {
@@ -89,12 +105,13 @@ export function useDraft() {
   const redo = useCallback(() => setStack((s) => ({ ...s, at: Math.min(s.items.length - 1, s.at + 1), key: null })), []);
 
   // Every recipe in the stack is known to compose (see commit), so this never throws.
-  const composed = useMemo(() => composeCard(recipe), [recipe]);
+  const composed = useMemo(() => composeCard(recipe, (id) => uploadUrls[id]), [recipe, uploadUrls]);
 
   return {
     recipe,
     ready,
     fromLink,
+    openedFrom,
     commit,
     act,
     undo,

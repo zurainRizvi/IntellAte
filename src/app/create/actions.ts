@@ -7,8 +7,14 @@ import { composeCard, parseRecipe } from "@/editor/recipe";
 import { deliver, inboxConfigured } from "@/lib/inbox";
 import { allow, clientKey } from "@/lib/rate-limit";
 import { headers } from "next/headers";
+import { MAX_FILE, uploadToken } from "@/lib/upload-token";
 
-export type CreateState = { ok: true; id: string } | { ok: false; error: string } | null;
+export type UploadGrant = { fileId: string; token: string };
+export type CreateState = { ok: true; id: string; uploads: UploadGrant[] } | { ok: false; error: string } | null;
+
+const fileList = z
+  .array(z.object({ id: z.string().regex(/^[a-z0-9-]{6,40}$/), name: z.string().max(120), kind: z.enum(["video", "image", "doc"]), size: z.number().int().min(1).max(MAX_FILE) }))
+  .max(12);
 
 const contact = z.object({
   contactName: z.string().trim().min(1, "Please tell us your name").max(120),
@@ -33,7 +39,7 @@ const str = (fd: FormData, k: string) => {
 export async function submitCreation(_prev: CreateState, fd: FormData): Promise<CreateState> {
   const h = await headers();
   if (!allow(`create:${clientKey(h)}`, 4, 30)) return { ok: false, error: "That's a lot of requests in a short time. Please wait a minute and try again." };
-  if (str(fd, "website")) return { ok: true, id: "IA-THANKS" }; // honeypot: bots fill hidden fields
+  if (str(fd, "website")) return { ok: true, id: "IA-THANKS", uploads: [] }; // honeypot: bots fill hidden fields
 
   const c = contact.safeParse({
     contactName: str(fd, "contactName"),
@@ -45,9 +51,15 @@ export async function submitCreation(_prev: CreateState, fd: FormData): Promise<
   if (!c.success) return { ok: false, error: c.error.issues[0]?.message ?? "Please check the form." };
   if (c.data.preferredChannel === "email" && !c.data.contactEmail) return { ok: false, error: "Add an email, or choose WhatsApp." };
 
+  let files: z.infer<typeof fileList> = [];
+  try {
+    const f = fileList.safeParse(JSON.parse(str(fd, "files") || "[]"));
+    if (f.success) files = f.data;
+  } catch {}
+
   const kind = str(fd, "kind");
   const id = `IA-${Date.now().toString(36).toUpperCase()}`;
-  const base = { id, receivedAt: new Date().toISOString(), kind, contact: c.data };
+  const base = { id, receivedAt: new Date().toISOString(), kind, contact: c.data, files };
   let payload: Record<string, unknown>;
 
   if (kind === "card") {
@@ -72,6 +84,7 @@ export async function submitCreation(_prev: CreateState, fd: FormData): Promise<
         needsFilm ? "Needs a new film from the studio" : "Code scene / backdrop (no filming)",
         `Quote guide: ${est.tier} (${est.reasons.join("; ") || "base features"})`,
         ...recipe.wishes.map((w) => `Wish: ${w}`),
+        ...files.map((f) => `File: ${f.name} (${f.kind}, ${(f.size / 1048576).toFixed(1)} MB) arriving in Drive`),
         report.fixed.length ? `Legibility auto-fixes: ${report.fixed.length}` : "",
       ].filter(Boolean),
       draftLink: /^https?:\/\/[^\s]+#d=[A-Za-z0-9_-]+$/.test(link) ? link : "",
@@ -99,5 +112,6 @@ export async function submitCreation(_prev: CreateState, fd: FormData): Promise<
     console.error(`[create] request ${id} not delivered${inboxConfigured() ? "" : ": REQUEST_INBOX_URL is not set"}`);
     return { ok: false, error: "We couldn't send your request just now. Please try again in a few minutes." };
   }
-  return { ok: true, id };
+  const uploads = files.map((f) => ({ fileId: f.id, token: uploadToken(id, f.id, f.size) })).filter((g): g is UploadGrant => g.token !== null);
+  return { ok: true, id, uploads };
 }
