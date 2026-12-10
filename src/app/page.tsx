@@ -4,13 +4,14 @@ import { DesignCard } from "@/components/design-card";
 import { JourneyTimeline } from "@/components/journey-timeline";
 import { BootAttributes, PauseMotionButton } from "@/components/motion-controls";
 import { SceneMount } from "@/components/scene-mount";
+import { ShowcaseCard } from "@/components/showcase-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
 export default function Home() {
   const profile = getProfile();
-  const featured = getVisibleDesigns({ featured: true });
-  const flagship = featured.find((d) => d.flagship) ?? featured[0];
+  const showcase = getVisibleDesigns({ showcase: true }).slice(0, 3);
+  const catalogue = getVisibleDesigns({ featured: true }).filter((d) => !d.showcase);
 
   return (
     <>
@@ -48,26 +49,11 @@ export default function Home() {
               <PauseMotionButton className="text-control" />
             </div>
 
-            {flagship && (
-              <div className="card-slot">
-                <article id="work" className="project-card" data-card tabIndex={-1} aria-labelledby="work-title">
-                  <p className="draft-badge">Flagship</p>
-                  <p className="eyebrow">01 / {flagship.eyebrow}</p>
-                  <h2 id="work-title" className="card-title">
-                    {flagship.title}
-                  </h2>
-                  <p className="card-summary">{flagship.summary}</p>
-                  <ul className="card-roles" aria-label="Events">
-                    {flagship.eventLabels.map((label) => (
-                      <li key={label}>{label}</li>
-                    ))}
-                  </ul>
-                  <div className="hero-actions" style={{ marginTop: "1.1rem" }}>
-                    <Link href={`/invitations/${flagship.slug}/preview`} className="btn btn-primary">
-                      Open live preview
-                    </Link>
-                  </div>
-                </article>
+            {showcase.length > 0 && (
+              <div className="card-slot" aria-label="Top designs">
+                {showcase.map((design, index) => (
+                  <ShowcaseCard key={design.slug} design={design} index={index} />
+                ))}
               </div>
             )}
           </div>
@@ -79,8 +65,8 @@ export default function Home() {
             Choose a design or create your own
           </h2>
           <p className="closing-copy">{profile.promise}</p>
-          <div className="design-grid">
-            {featured.map((design, index) => (
+          <div className="design-grid design-grid-row">
+            {catalogue.map((design, index) => (
               <DesignCard key={design.slug} design={design} index={index} />
             ))}
           </div>
@@ -94,7 +80,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="closing" aria-labelledby="closing-title">
+        <section className="closing closing-centered" aria-labelledby="closing-title">
           <h2 id="closing-title" className="closing-title">
             {profile.promise}
           </h2>

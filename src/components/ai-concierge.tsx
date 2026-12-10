@@ -29,7 +29,7 @@ function replyTo(input: string): Reply {
 
   if (/(single|multi|package|event card|mehndi|baraat|waleema)/.test(q)) {
     return {
-      text: "Single-event cards cover one celebration. Multi-event cards are one complete invitation with 2+ events — Aurora Safar includes Mehndi, Baraat, and Waleema as separate worlds.",
+      text: "Single-event cards cover one celebration. Multi-event cards are one complete invitation with 2+ events — Noor e Safar includes Mehndi, Baraat, and Waleema as separate worlds.",
       href: "/invitations?kind=multi",
       hrefLabel: "See multi-event cards",
     };
@@ -37,9 +37,9 @@ function replyTo(input: string): Reply {
 
   if (/(wedding|married|nikah)/.test(q)) {
     return {
-      text: "Based on what you've described, Aurora Safar would be a good starting point. Want to customize it?",
+      text: "Based on what you've described, Noor e Safar would be a good starting point. Want to customize it?",
       href: "/invitations/aurora-safar",
-      hrefLabel: "Open Aurora Safar",
+      hrefLabel: "Open Noor e Safar",
     };
   }
 
@@ -101,7 +101,7 @@ function replyTo(input: string): Reply {
 
   if (/(recommend|suggest|which|demo|flagship|started)/.test(q)) {
     return {
-      text: "Based on what you've described, Design Aurora Safar would be a good starting point. Want to customize it?",
+      text: "Based on what you've described, Design Noor e Safar would be a good starting point. Want to customize it?",
       href: "/invitations/aurora-safar/preview",
       hrefLabel: "Open live preview",
     };

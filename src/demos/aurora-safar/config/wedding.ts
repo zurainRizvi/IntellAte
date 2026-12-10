@@ -86,7 +86,7 @@ export const wedding = {
   rsvp: { deadline: '2026-12-20' },
   musicPath: '/demos/aurora-safar/audio/islamic-calm.mp3',
   social: {
-    title: 'Aurora Safar — Ayaan & Zara',
+    title: 'Noor e Safar — Ayaan & Zara',
     description: 'A journey illuminated by light. Lahore · January 2027.',
     image: '/demos/aurora-safar/social-preview.svg',
     themeColor: '#F7F1E8',

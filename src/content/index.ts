@@ -65,6 +65,7 @@ export function getVisibleDesigns(filters?: {
   kind?: DesignKind;
   occasion?: OccasionSlug;
   featured?: boolean;
+  showcase?: boolean;
 }): Design[] {
   return z
     .array(designSchema)
@@ -72,7 +73,8 @@ export function getVisibleDesigns(filters?: {
     .filter((d) => isVisible(d.meta.status))
     .filter((d) => (filters?.kind ? d.kind === filters.kind : true))
     .filter((d) => (filters?.occasion ? d.occasions.includes(filters.occasion) : true))
-    .filter((d) => (filters?.featured === undefined ? true : d.featured === filters.featured));
+    .filter((d) => (filters?.featured === undefined ? true : d.featured === filters.featured))
+    .filter((d) => (filters?.showcase === undefined ? true : d.showcase === filters.showcase));
 }
 
 export function getDesign(slug: string): Design | undefined {

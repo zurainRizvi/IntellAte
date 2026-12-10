@@ -59,6 +59,8 @@ export const designSchema = z.object({
   customizationNotes: z.string().min(1),
   startingPrice: z.string().min(1),
   featured: z.boolean(),
+  /** Appears one-by-one on the home galaxy scroll (max ~3). */
+  showcase: z.boolean(),
   flagship: z.boolean(),
   hasLivePreview: z.boolean(),
   /** Soft swatches used by catalogue phone thumbnails. */

@@ -1,15 +1,33 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from "react";
 import Link from "next/link";
 import { Maximize2, Minimize2, X } from "lucide-react";
 import type { Design } from "@/content/schema";
 import { getSingleEventTheme } from "@/demos/single-events/themes";
 
+const PREVIEW_ART: Record<string, string> = {
+  "aurora-safar": "/demos/aurora-safar/videos/opening-poster.jpg",
+};
+
 type Props = {
   design: Design;
   index?: number;
 };
+
+function useNearViewport(ref: RefObject<HTMLElement | null>) {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) setNear(true);
+    }, { rootMargin: "120px" });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [ref]);
+  return near;
+}
 
 export function DesignCard({ design, index }: Props) {
   const ordinal = index === undefined ? null : String(index + 1).padStart(2, "0");
@@ -22,10 +40,14 @@ export function DesignCard({ design, index }: Props) {
         soft: theme.colors.accentSoft,
       }
     : null);
+  const art = PREVIEW_ART[design.slug];
 
   const [open, setOpen] = useState(false);
   const [maximized, setMaximized] = useState(false);
+  const [thumbLive, setThumbLive] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  const near = useNearViewport(cardRef);
   const titleId = useId();
 
   const close = useCallback(() => {
@@ -62,12 +84,12 @@ export function DesignCard({ design, index }: Props) {
 
   return (
     <>
-      <article className="design-card">
+      <article ref={cardRef} className="design-card design-card-rich">
         {design.flagship && <p className="draft-badge">Flagship demo</p>}
         {swatch && (
           <button
             type="button"
-            className="design-thumb"
+            className="design-thumb design-thumb-rich"
             onClick={design.hasLivePreview ? openPreview : undefined}
             disabled={!design.hasLivePreview}
             aria-label={
@@ -86,12 +108,28 @@ export function DesignCard({ design, index }: Props) {
           >
             <span className="design-thumb-phone" aria-hidden="true">
               <span className="design-thumb-screen">
-                <span className="design-thumb-curtain" />
-                <span className="design-thumb-play" />
-                <span className="design-thumb-names">
-                  {theme?.names ?? design.title}
-                </span>
-                <span className="design-thumb-label">{design.eventLabels[0]}</span>
+                {art && !thumbLive && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={art} alt="" className="design-thumb-art" />
+                )}
+                {!art && !thumbLive && (
+                  <>
+                    <span className="design-thumb-curtain" />
+                    <span className="design-thumb-play" />
+                    <span className="design-thumb-names">{theme?.names ?? design.title}</span>
+                    <span className="design-thumb-label">{design.eventLabels[0]}</span>
+                  </>
+                )}
+                {near && design.hasLivePreview && (
+                  <iframe
+                    title=""
+                    tabIndex={-1}
+                    src={`/invitations/${design.slug}/preview?embed=1`}
+                    className={`design-thumb-iframe${thumbLive ? " is-ready" : ""}`}
+                    loading="lazy"
+                    onLoad={() => setThumbLive(true)}
+                  />
+                )}
               </span>
             </span>
             {design.hasLivePreview && (

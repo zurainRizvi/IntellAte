@@ -22,6 +22,8 @@ export type SingleEventTheme = {
   countdownLabel: string;
   /** ISO date for countdown target */
   targetDate: string;
+  /** Visual motif set for decorative SVG layers */
+  motif: "balloons" | "birds" | "nursery" | "laurel" | "doves";
   colors: {
     page: string;
     pageDeep: string;

@@ -49,15 +49,20 @@ export const motion = {
   /** Side approach into the hero framing on first paint. */
   arrivalSeconds: 3.4,
   /** Scroll length of the journey stage, in viewport heights. */
-  stageLengthVh: 320,
+  stageLengthVh: 560,
   /** Camera damping toward the scroll target (higher settles faster). */
   cameraDamping: 3.2,
   /** Idle galaxy rotation: seconds per outer-disc revolution. */
   outerRotationPeriod: 900,
   timeline: {
-    heroOut: [0.0, 0.18],
-    orbit: [0.0, 0.62],
-    branch: [0.56, 0.8],
-    card: [0.74, 0.9],
+    heroOut: [0.0, 0.1],
+    orbit: [0.0, 0.92],
+    branch: [0.1, 0.24],
+    /** Three showcase cards, one after another across the blank galaxy scroll. */
+    cards: [
+      [0.14, 0.26],
+      [0.34, 0.46],
+      [0.54, 0.68],
+    ] as const,
   },
 } as const;

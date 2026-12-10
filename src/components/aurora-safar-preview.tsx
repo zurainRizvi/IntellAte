@@ -16,7 +16,7 @@ const Invitation = dynamic(() => import('@/demos/aurora-safar/components/Invitat
   ssr: false,
   loading: () => (
     <div className="aurora-preview-loading" role="status">
-      Loading Aurora Safar…
+      Loading Noor e Safar…
     </div>
   ),
 });

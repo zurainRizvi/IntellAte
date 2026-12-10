@@ -267,7 +267,9 @@ html[data-scene="live"] .live-only {
 }
 .card-slot {
   margin-top: 5rem;
-  max-width: 23rem;
+  max-width: min(44rem, 100%);
+  display: grid;
+  gap: 1.25rem;
 }
 .project-card {
   padding: 1.6rem 1.6rem 1.4rem;
@@ -275,6 +277,189 @@ html[data-scene="live"] .live-only {
   border-radius: 1.1rem;
   background: rgb(8 7 6 / 0.82);
   backdrop-filter: blur(6px);
+}
+
+/* ---------- Galaxy showcase cards with live phone previews ---------- */
+.showcase-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: center;
+  padding: 1rem 1.15rem 1.05rem;
+  border: 1px solid rgb(242 233 216 / 0.16);
+  border-radius: 1.35rem;
+  background:
+    linear-gradient(145deg, rgb(18 16 14 / 0.92), rgb(8 7 6 / 0.78)),
+    rgb(8 7 6 / 0.82);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(242 233 216 / 0.08);
+  overflow: hidden;
+}
+.showcase-card:focus {
+  outline: none;
+}
+.showcase-card:focus-visible {
+  outline: 2px solid var(--color-gold);
+}
+.showcase-phone-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+}
+.showcase-phone {
+  position: relative;
+}
+.showcase-phone-bezel {
+  width: 8.6rem;
+  height: 16.2rem;
+  padding: 0.38rem;
+  border-radius: 1.2rem;
+  background:
+    linear-gradient(160deg, #3a342e 0%, #1a1714 45%, #0e0c0a 100%);
+  box-shadow:
+    0 18px 40px rgb(0 0 0 / 0.5),
+    inset 0 0 0 1px rgb(242 233 216 / 0.12);
+}
+.showcase-phone-notch {
+  position: absolute;
+  top: 0.7rem;
+  left: 50%;
+  z-index: 3;
+  width: 3.1rem;
+  height: 0.38rem;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #0a0908;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.showcase-phone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1.05rem;
+  background: var(--sc-bg, #f7f1e8);
+}
+.showcase-phone-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.showcase-phone-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.showcase-phone-wash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: end;
+  gap: 0.35rem;
+  padding: 0 0.6rem 1.1rem;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--sc-accent) 45%, white) 0%, transparent 40%),
+    linear-gradient(165deg, var(--sc-soft), var(--sc-accent));
+}
+.showcase-phone-names {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-style: italic;
+  color: #fffaf6;
+  text-align: center;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.3);
+}
+.showcase-phone-label {
+  font-size: 0.55rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(255 250 246 / 0.88);
+}
+.showcase-phone-veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.28));
+}
+.showcase-phone-play {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  background: rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
+}
+.showcase-phone-play::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.35rem 0 0.35rem 0.55rem;
+  border-color: transparent transparent transparent #fffaf6;
+  translate: -50% -50%;
+}
+.showcase-phone-play {
+  position: relative;
+}
+.showcase-iframe {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  background: var(--sc-bg, #f7f1e8);
+  pointer-events: none;
+}
+.showcase-iframe.is-ready {
+  opacity: 1;
+}
+.showcase-card.is-active .showcase-iframe {
+  pointer-events: auto;
+}
+.showcase-phone-caption {
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.showcase-copy {
+  min-width: 0;
+}
+.showcase-title {
+  margin-top: 0.45rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+.showcase-summary {
+  margin-top: 0.55rem;
+  color: #cfc6b7;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.showcase-actions {
+  margin-top: 1rem;
+  gap: 0.55rem;
+}
+.showcase-actions .btn {
+  padding: 0.55rem 0.95rem;
+  font-size: 0.78rem;
 }
 .project-card:focus {
   outline: none;
@@ -329,7 +514,7 @@ html[data-scene="live"] .live-only {
 
 /* ---------- Stage: live layout ---------- */
 html[data-scene="live"] .stage {
-  height: 320vh;
+  height: 560vh;
 }
 html[data-scene="live"] .stage-view {
   position: sticky;
@@ -343,6 +528,7 @@ html[data-scene="live"] .stage-backdrop {
 }
 html[data-scene="live"] .hero {
   position: absolute;
+  z-index: 4;
   left: clamp(1.25rem, 6vw, 5.5rem);
   top: 18svh;
   max-width: min(38rem, 46vw);
@@ -372,16 +558,21 @@ html[data-scene="live"] .stage-controls {
 }
 html[data-scene="live"] .card-slot {
   position: absolute;
+  z-index: 5;
   margin: 0;
-  left: clamp(1.25rem, 6vw, 5.5rem);
-  top: 0;
-  bottom: 0;
-  width: min(20rem, 28vw);
-  display: flex;
-  align-items: center;
+  left: clamp(1rem, 4vw, 4rem);
+  top: max(5.5rem, calc(env(safe-area-inset-top) + 4.5rem));
+  bottom: max(3.25rem, calc(env(safe-area-inset-bottom) + 2.75rem));
+  width: min(38rem, 54vw);
+  display: grid;
+  place-items: center;
   pointer-events: none;
 }
 html[data-scene="live"] .card-slot > * {
+  grid-area: 1 / 1;
+  position: relative;
+  width: min(100%, 38rem);
+  max-height: 100%;
   pointer-events: auto;
 }
 html[data-scene="live"] [data-card] {
@@ -407,11 +598,18 @@ html[data-scene="live"] [data-card] {
     max-width: 34rem;
   }
   html[data-scene="live"] .card-slot {
-    top: auto;
-    bottom: max(4.2rem, calc(env(safe-area-inset-bottom) + 3.4rem));
-    left: max(1.25rem, env(safe-area-inset-left));
-    right: max(1.25rem, env(safe-area-inset-right));
+    left: max(0.85rem, env(safe-area-inset-left));
+    right: max(0.85rem, env(safe-area-inset-right));
     width: auto;
+    top: auto;
+    bottom: max(3.6rem, calc(env(safe-area-inset-bottom) + 2.8rem));
+    height: auto;
+    max-height: min(72svh, 34rem);
+    place-items: end center;
+  }
+  html[data-scene="live"] .card-slot > * {
+    width: 100%;
+    max-height: min(72svh, 34rem);
   }
   html[data-scene="live"] .stage-controls {
     left: 50%;
@@ -438,6 +636,46 @@ html[data-scene="live"] [data-card] {
   }
   .card-title {
     font-size: clamp(1.7rem, 7vw, 2.1rem);
+  }
+  .showcase-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: stretch;
+    text-align: left;
+    gap: 0.75rem;
+    padding: 0.75rem 0.85rem 0.8rem;
+    max-height: none;
+    overflow: hidden;
+  }
+  .showcase-copy {
+    width: 100%;
+    min-width: 0;
+  }
+  .showcase-summary {
+    -webkit-line-clamp: 2;
+    font-size: 0.8rem;
+  }
+  .showcase-phone-bezel {
+    width: 5.6rem;
+    height: 10.6rem;
+  }
+  .showcase-phone-caption {
+    display: none;
+  }
+  .showcase-actions {
+    justify-content: flex-start;
+    margin-top: 0.65rem;
+  }
+  .showcase-actions .btn-ghost {
+    display: none;
+  }
+  .showcase-title {
+    font-size: clamp(1.2rem, 5vw, 1.55rem);
+  }
+  .showcase-card .draft-badge {
+    margin-bottom: 0.45rem;
+  }
+  .showcase-card .card-roles {
+    display: none;
   }
 }
 
@@ -504,7 +742,7 @@ html[data-scene="live"] [data-card] {
 .content-page,
 .content-section {
   position: relative;
-  max-width: 64rem;
+  max-width: 72rem;
   padding: 8rem clamp(1.25rem, 6vw, 5.5rem) 4rem;
 }
 .content-section {
@@ -515,6 +753,39 @@ html[data-scene="live"] [data-card] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: 1.25rem;
   margin-top: 2rem;
+}
+.design-grid-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 960px) {
+  .design-grid-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .design-grid-row {
+    grid-template-columns: 1fr;
+  }
+}
+.closing-centered {
+  max-width: none;
+  min-height: 78svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-left: clamp(1.25rem, 6vw, 5.5rem);
+  padding-right: clamp(1.25rem, 6vw, 5.5rem);
+}
+.closing-centered .closing-title,
+.closing-centered .closing-copy {
+  max-width: 36rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+.closing-centered .hero-actions {
+  justify-content: center;
 }
 .design-card {
   padding: 1.5rem 1.4rem 1.35rem;
@@ -874,6 +1145,53 @@ html[data-scene="live"] [data-card] {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-muted);
+}
+.design-card-rich {
+  display: flex;
+  flex-direction: column;
+}
+.design-thumb-rich {
+  margin-bottom: 1.25rem;
+  padding: 1rem 0.75rem 0.85rem;
+  background:
+    radial-gradient(ellipse at 40% 0%, color-mix(in srgb, var(--thumb-accent) 18%, transparent), transparent 58%),
+    radial-gradient(ellipse at 30% 0%, rgb(242 233 216 / 0.08), transparent 55%),
+    rgb(0 0 0 / 0.32);
+}
+.design-thumb-rich .design-thumb-phone {
+  width: 8.6rem;
+  height: 16rem;
+  padding: 0.5rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(160deg, #3a342e, #14110f);
+  box-shadow:
+    0 18px 36px rgb(0 0 0 / 0.4),
+    inset 0 0 0 1px rgb(242 233 216 / 0.1);
+}
+.design-thumb-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.design-thumb-iframe {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 200%;
+  height: 200%;
+  border: 0;
+  transform: scale(0.5);
+  transform-origin: top left;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  background: var(--thumb-bg, #f7f1e8);
+}
+.design-thumb-iframe.is-ready {
+  opacity: 1;
 }
 
 /* ---------- Preview maximize dialog ---------- */

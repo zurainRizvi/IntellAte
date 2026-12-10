@@ -7,19 +7,28 @@ import { motion } from "@/config/motion";
 import { sceneEvents, sceneState } from "@/lib/scene-state";
 
 /**
- * The one scroll timeline: orbit progress, hero exit, branch growth and card
- * reveal. Values the render loop needs are tweened on `sceneState`; DOM
- * properties are owned here and nowhere else.
+ * The one scroll timeline: orbit progress, hero exit, branch growth and
+ * sequential showcase cards across the blank galaxy pages.
  */
 export function JourneyTimeline() {
   useEffect(() => {
     if (window.__intellateBoot?.scene !== "live") return;
     gsap.registerPlugin(ScrollTrigger);
-    const { heroOut, orbit, branch, card } = motion.timeline;
+    const { heroOut, orbit, branch, cards } = motion.timeline;
     const span = ([a, b]: readonly [number, number]) => b - a;
+
+    const setActiveCard = (index: number | null) => {
+      document.querySelectorAll<HTMLElement>("[data-card]").forEach((el) => {
+        const i = Number(el.getAttribute("data-card"));
+        el.setAttribute("data-active", index !== null && i === index ? "true" : "false");
+      });
+    };
 
     let tl: gsap.core.Timeline | undefined;
     const ctx = gsap.context(() => {
+      const cardEls = gsap.utils.toArray<HTMLElement>("[data-card]");
+      gsap.set(cardEls, { autoAlpha: 0, y: 24, scale: 0.98 });
+
       tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
@@ -28,25 +37,57 @@ export function JourneyTimeline() {
           end: "bottom bottom",
           scrub: 0.8,
           invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const p = self.progress;
+            let active: number | null = null;
+            cards.forEach((window, index) => {
+              const fadeOutAt =
+                index < cards.length - 1 ? cards[index + 1]![0] - 0.02 : 1;
+              if (p >= window[0] && p < fadeOutAt) active = index;
+            });
+            setActiveCard(active);
+          },
         },
       });
+
       tl.to(sceneState, { orbit: 1, duration: span(orbit) }, orbit[0])
         .to("[data-hero]", { autoAlpha: 0, y: -28, duration: span(heroOut) }, heroOut[0])
         .to("[data-scroll-hint]", { autoAlpha: 0, duration: 0.05 }, 0)
-        .to(sceneState, { branch: 1, duration: span(branch) }, branch[0])
-        .fromTo(
-          "[data-card]",
-          { autoAlpha: 0, y: 22, scale: 0.985 },
-          { autoAlpha: 1, y: 0, scale: 1, duration: span(card), ease: "power2.out" },
-          card[0],
-        )
-        .to({}, { duration: 1 - card[1] }, card[1]);
+        .to(sceneState, { branch: 1, duration: span(branch) }, branch[0]);
+
+      cards.forEach((window, index) => {
+        const selector = `[data-card="${index}"]`;
+        const nextStart = cards[index + 1]?.[0];
+        const holdEnd = nextStart !== undefined ? nextStart - 0.02 : 0.92;
+        const inDur = span(window);
+
+        tl!.fromTo(
+          selector,
+          { autoAlpha: 0, y: 24, scale: 0.98 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: inDur, ease: "power2.out" },
+          window[0],
+        );
+
+        if (index < cards.length - 1) {
+          tl!.to(
+            selector,
+            { autoAlpha: 0, y: -16, scale: 0.99, duration: 0.05, ease: "power1.in" },
+            holdEnd,
+          );
+        } else {
+          // Keep the final card visible through the end of the journey.
+          tl!.to(selector, { autoAlpha: 1, duration: 0.01 }, holdEnd);
+        }
+      });
+
+      requestAnimationFrame(() => ScrollTrigger.refresh());
     });
 
     const revert = () => {
       ctx.revert();
       sceneState.orbit = 0;
       sceneState.branch = 0;
+      setActiveCard(null);
     };
 
     const onClick = (e: MouseEvent) => {
@@ -54,8 +95,8 @@ export function JourneyTimeline() {
       const st = tl?.scrollTrigger;
       if (!link || !st || document.documentElement.dataset.scene !== "live") return;
       e.preventDefault();
-      window.scrollTo({ top: st.start + (st.end - st.start) * 0.95, behavior: "smooth" });
-      document.querySelector<HTMLElement>("[data-card]")?.focus({ preventScroll: true });
+      window.scrollTo({ top: st.start + (st.end - st.start) * cards[0][0], behavior: "smooth" });
+      document.querySelector<HTMLElement>('[data-card="0"]')?.focus({ preventScroll: true });
     };
 
     document.addEventListener("click", onClick);

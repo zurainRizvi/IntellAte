@@ -17,6 +17,7 @@ export const singleEventThemes: Record<SingleEventId, SingleEventTheme> = {
     rsvpTitle: "Will you join us?",
     countdownLabel: "Until the celebration",
     targetDate: "2026-11-14T19:00:00+05:00",
+    motif: "balloons",
     colors: {
       page: "#FFF6F1",
       pageDeep: "#F7E4DA",
@@ -46,6 +47,7 @@ export const singleEventThemes: Record<SingleEventId, SingleEventTheme> = {
     rsvpTitle: "Share your reply",
     countdownLabel: "Until we celebrate",
     targetDate: "2026-10-09T18:30:00+05:00",
+    motif: "birds",
     colors: {
       page: "#FFF8FA",
       pageDeep: "#F5E4EA",
@@ -75,6 +77,7 @@ export const singleEventThemes: Record<SingleEventId, SingleEventTheme> = {
     rsvpTitle: "Will you visit?",
     countdownLabel: "Until we welcome you",
     targetDate: "2026-11-22T16:00:00+05:00",
+    motif: "nursery",
     colors: {
       page: "#F7FAFF",
       pageDeep: "#E4ECF7",
@@ -104,6 +107,7 @@ export const singleEventThemes: Record<SingleEventId, SingleEventTheme> = {
     rsvpTitle: "Confirm your seat",
     countdownLabel: "Until the evening",
     targetDate: "2026-12-03T17:30:00+05:00",
+    motif: "laurel",
     colors: {
       page: "#F6F8F3",
       pageDeep: "#E4EAD8",
@@ -133,6 +137,7 @@ export const singleEventThemes: Record<SingleEventId, SingleEventTheme> = {
     rsvpTitle: "Will you dine with us?",
     countdownLabel: "Until the dinner",
     targetDate: "2026-11-28T20:00:00+05:00",
+    motif: "doves",
     colors: {
       page: "#F8F5F0",
       pageDeep: "#E8E0D4",
