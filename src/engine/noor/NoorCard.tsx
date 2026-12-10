@@ -326,6 +326,49 @@ function NoorFlow() {
       });
   }, []);
 
+  /*
+   * One card sings at a time. When this card's music starts it tells every other
+   * card on the same site (other iframes, other tabs) to go quiet. The page that
+   * embeds it can also send `{ type: "intellate:silence" }` when the phone
+   * scrolls out of view, and a hidden tab goes quiet on its own.
+   */
+  useEffect(() => {
+    if (!music) return;
+    const el = audio.current;
+    if (!el) return;
+    const id = Math.random().toString(36).slice(2);
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("intellate-audio") : null;
+    const silence = () => {
+      wantMusic.current = false;
+      if (!el.paused) el.pause();
+      setPlaying(false);
+    };
+    const onPlay = () => {
+      channel?.postMessage({ type: "playing", id });
+      if (window.parent !== window) window.parent.postMessage({ type: "intellate:card-playing" }, window.location.origin);
+    };
+    const onChannel = (e: MessageEvent) => {
+      if (e.data?.type === "playing" && e.data.id !== id) silence();
+    };
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin === window.location.origin && e.data?.type === "intellate:silence") silence();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") silence();
+    };
+    el.addEventListener("play", onPlay);
+    channel?.addEventListener("message", onChannel);
+    window.addEventListener("message", onMessage);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      el.removeEventListener("play", onPlay);
+      channel?.removeEventListener("message", onChannel);
+      channel?.close();
+      window.removeEventListener("message", onMessage);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [music]);
+
   const toggleMusic = () => {
     const el = audio.current;
     if (!el) return;

@@ -348,7 +348,7 @@
   justify-content: flex-start;
 }
 
-.noor-card .nc-snap > :not(.nc-petals):not(.nc-climber):not(.nc-motif) {
+.noor-card .nc-snap > :not(.nc-petals):not(.nc-climber):not(.nc-motif):not(.nc-event-film-media):not(.nc-event-film-wash):not(.nc-event-film-skip) {
   position: relative;
   z-index: 2;
 }
@@ -1106,6 +1106,166 @@
   height: 100%;
 }
 
+/* Shaped reveals (src/engine/noor/scratch.ts): outline, effects layer and method cues. */
+.noor-card .nc-scratch-surface {
+  filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--nc-blush-deep, #000) 22%, transparent));
+}
+.noor-card .nc-scratch-surface.by-peel,
+.noor-card .nc-scratch-surface.by-slide,
+.noor-card .nc-scratch-surface.by-crack {
+  cursor: pointer;
+}
+.noor-card .nc-scratch-surface.by-crack {
+  /* Let shards fly past the seal's box. */
+  contain: layout;
+}
+.noor-card .nc-scratch-surface.by-scratch,
+.noor-card .nc-scratch-surface.by-rub,
+.noor-card .nc-scratch-surface.by-frost {
+  cursor: crosshair;
+}
+.noor-card .nc-scratch-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  z-index: 5;
+  pointer-events: none;
+}
+.noor-card .nc-scratch-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.noor-card .nc-peel-hint {
+  position: absolute;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+  animation: nc-peel-nudge 1.8s ease-in-out infinite;
+}
+.noor-card .nc-peel-hint svg {
+  display: block;
+}
+@keyframes nc-peel-nudge {
+  0%,
+  100% {
+    opacity: 0.75;
+    margin: 0;
+  }
+  50% {
+    opacity: 1;
+    margin: -8px 0 0 -8px;
+  }
+}
+.noor-card .nc-tap-ring {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.noor-card .nc-tap-ring i {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+  animation: nc-tap-ring 1.6s ease-out infinite;
+}
+.noor-card .nc-tap-ring i + i {
+  animation-delay: 0.8s;
+}
+@keyframes nc-tap-ring {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.noor-card .nc-door-handle {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 34px;
+  margin-top: -17px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(0, 0, 0, 0.25));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.noor-card .nc-slide-track {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 20px;
+  background: rgba(12, 10, 14, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.noor-card .nc-slide-label {
+  position: absolute;
+  inset: 0 12px 0 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 10px/1 var(--nc-body, "DM Sans"), sans-serif;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  color: #ffffff;
+  background: linear-gradient(100deg, #ffffff 40%, rgba(255, 255, 255, 0.55) 50%, #ffffff 60%) 0 0 / 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: nc-slide-glint 2.4s linear infinite;
+}
+.noor-card .nc-slide-track.is-rtl .nc-slide-label {
+  inset: 0 44px 0 12px;
+  font-family: var(--nc-rtl), serif;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+@keyframes nc-slide-glint {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+.noor-card .nc-slide-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+.noor-card .nc-slide-track.is-rtl .nc-slide-knob {
+  left: auto;
+  right: 3px;
+}
+
 @keyframes nc-swipe-lr {
   0%,
   100% {
@@ -1752,6 +1912,9 @@
   .noor-card .nc-bird-left,
   .noor-card .nc-foil-shimmer,
   .noor-card .nc-scratch-hint,
+  .noor-card .nc-peel-hint,
+  .noor-card .nc-tap-ring i,
+  .noor-card .nc-slide-label,
   .noor-card .nc-scroll-hint-chevron,
   .noor-card .nc-scroll-hint::before,
   .noor-card .nc-invite-host,
@@ -1789,4 +1952,59 @@ html:has(.noor-card.is-embed) {
 body:has(.noor-card) .skip-link,
 body:has(.noor-card) .concierge {
   display: none;
+}
+
+/* ---------- Event card: film first, then the wash and the details ---------- */
+
+.noor-card .nc-event-film-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+.noor-card .nc-event-film-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.05) 0%, rgb(0 0 0 / 0.25) 30%, color-mix(in srgb, var(--nc-film-stage) 82%, transparent) 58%, var(--nc-film-stage) 100%);
+  transition: opacity 1.1s ease;
+}
+.noor-card .nc-event-film.is-revealed .nc-event-film-wash {
+  opacity: 1;
+}
+.noor-card .nc-event-film .nc-event-panel {
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  transform: translate3d(0, 48px, 0);
+  transition:
+    opacity 0.8s ease 0.25s,
+    transform 1s cubic-bezier(0.22, 0.82, 0.28, 1) 0.25s;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
+}
+.noor-card .nc-event-film.is-revealed .nc-event-panel {
+  opacity: 1;
+  transform: none;
+}
+.noor-card .nc-event-film:not(.is-revealed) {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .noor-card .nc-event-film-wash,
+  .noor-card .nc-event-film .nc-event-panel {
+    transition: none;
+  }
+}
+.noor-card .nc-event-film-skip {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
 }

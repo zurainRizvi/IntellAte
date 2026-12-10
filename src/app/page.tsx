@@ -17,6 +17,7 @@ import { SceneMount } from "@/components/scene-mount";
 import { ShowcaseCard } from "@/components/showcase-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { CinematicFeature } from "@/components/store/cinematic-feature";
 import { HeroPhone } from "@/components/store/hero-phone";
 import { Comparison, FaqList, Features, Packages, SectionHead, Steps } from "@/components/store/sections";
 
@@ -26,7 +27,8 @@ export default function Home() {
   const heroPhone = getVisibleDesigns({ heroPhone: true });
   const categories = getCategories();
   const all = getVisibleDesigns();
-  const fresh = all.filter((d) => d.isNew && !d.showcase).slice(0, 6);
+  const fresh = all.filter((d) => d.isNew && !d.showcase && d.category !== "cinematic").slice(0, 6);
+  const cinematics = all.filter((d) => d.category === "cinematic");
 
   return (
     <>
@@ -79,10 +81,26 @@ export default function Home() {
             id="try-title"
             eyebrow="Try it on a phone"
             title="Open a real invitation"
-            lead="No screenshots. Every design below is the actual card your guests receive — tap the entrance, play the music, scratch the date."
+            lead="No screenshots. Every design below is the actual card your guests receive — press play, hear the music, scratch the date."
           />
           <HeroPhone designs={heroPhone} />
         </section>
+
+        {cinematics.length > 0 && (
+          <section id="cinematics" className="sf-section" aria-labelledby="cinematics-title">
+            <SectionHead
+              id="cinematics-title"
+              eyebrow="Cinematics"
+              title="Don't just send it. Let them walk in."
+              lead="Real-time 3D worlds your guests and clients explore themselves: a wedding told night by night, an office you can fly into. Built to order."
+            />
+            <div className="sf-cine-list">
+              {cinematics.map((d, i) => (
+                <CinematicFeature key={d.slug} design={d} index={i} />
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="sf-section" aria-labelledby="occasions-title">
           <SectionHead id="occasions-title" eyebrow="For every occasion" title="One studio, every celebration" />

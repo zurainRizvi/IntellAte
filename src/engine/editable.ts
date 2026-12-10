@@ -89,7 +89,6 @@ export const standardEditable: EditableFieldId[] = [
   "eventSchedule",
   "accent",
   "motif",
-  "entrance",
   "music",
   "bilingual",
   "scratch",

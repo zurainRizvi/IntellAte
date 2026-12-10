@@ -1667,3 +1667,106 @@
   color: var(--e-ink-soft);
   opacity: calc(1 - var(--p) * 2);
 }
+
+/* ================================================================== play */
+
+.ent-play {
+  cursor: pointer;
+  background: var(--e-page-deep);
+  overflow: hidden;
+}
+.ent-play__still,
+.ent-play__wash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ent-play__still {
+  transform: scale(1.04);
+  animation: ent-play-drift 14s ease-in-out infinite alternate;
+}
+.ent-play__wash {
+  background:
+    radial-gradient(90% 55% at 50% 35%, color-mix(in oklab, var(--e-gold) 22%, var(--e-page)), transparent 70%),
+    radial-gradient(120% 80% at 50% 100%, var(--e-blush-deep), var(--e-page-deep));
+}
+.ent-play__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.25) 0%, rgb(0 0 0 / 0.1) 35%, rgb(0 0 0 / 0.55) 70%, rgb(0 0 0 / 0.78) 100%);
+}
+.ent-play__content {
+  position: absolute;
+  inset: auto 0 11% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0 28px;
+  text-align: center;
+  color: #fff;
+}
+.ent-play__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--e-gold-soft) 70%, white);
+}
+.ent-play__names {
+  font-size: 34px;
+  line-height: 1.1;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.5);
+}
+.ent-play__amp {
+  color: color-mix(in oklab, var(--e-gold-soft) 70%, white);
+}
+.ent-play__button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  margin-top: 10px;
+  border-radius: 999px;
+  color: var(--e-page-deep);
+  background: color-mix(in oklab, var(--e-gold-soft) 55%, white);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  transition: transform 0.25s ease;
+}
+.ent-play__button svg {
+  margin-left: 4px;
+}
+.ent-play:hover .ent-play__button,
+.ent-play:focus-visible .ent-play__button {
+  transform: scale(1.07);
+}
+.ent-play__ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: inherit;
+  border: 1.5px solid color-mix(in oklab, var(--e-gold-soft) 60%, white);
+  animation: ent-play-pulse 2.2s ease-out infinite;
+}
+.ent-play__label {
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.9);
+}
+.ent-play[data-phase="open"] .ent-play__button {
+  transform: scale(0.9);
+}
+@keyframes ent-play-pulse {
+  from { transform: scale(0.92); opacity: 0.9; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+@keyframes ent-play-drift {
+  from { transform: scale(1.04) translateY(0); }
+  to { transform: scale(1.1) translateY(-1.5%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ent-play__still, .ent-play__ring { animation: none; }
+}

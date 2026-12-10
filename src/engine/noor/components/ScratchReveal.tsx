@@ -1,11 +1,36 @@
 "use client";
 
-import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCard } from "../context";
 import { alpha, blushTone, eventDate, localDigits, mix, monthName } from "../format";
-import { inkOn, scratchTablet } from "../legibility";
+import { scratchTablet } from "../legibility";
+import { DEFAULT_TEXTURE, SHAPES, SHIMMER_TEXTURES, coverPalette, type PaintOptions } from "../scratch";
+import type { UiKey } from "../i18n";
 import { Ornament, Panel, ScrollDownHint } from "./shared";
 import { Ambient } from "./motifs";
+import { CrackCover, EraseCover, PeelCover, SlideCover, type CoverProps } from "./scratch-covers";
+
+const COPY: Record<string, { title: UiKey; foil: UiKey; hint: UiKey }> = {
+  scratch: { title: "scratchTitle", foil: "scratchFoil", hint: "scratchFoilHint" },
+  rub: { title: "rubTitle", foil: "rubFoil", hint: "scratchFoilHint" },
+  frost: { title: "frostTitle", foil: "frostFoil", hint: "scratchFoilHint" },
+  peel: { title: "peelTitle", foil: "peelFoil", hint: "peelHint" },
+  crack: { title: "crackTitle", foil: "crackFoil", hint: "crackHint" },
+  slide: { title: "slideTitle", foil: "slideFoil", hint: "scratchFoilHint" },
+};
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener?.("change", sync);
+    return () => mq.removeEventListener?.("change", sync);
+  }, []);
+  return reduced;
+}
 
 export default function ScratchReveal() {
   const { config, locale, isRtl, t, text, scrollerRef } = useCard();
@@ -18,23 +43,28 @@ export default function ScratchReveal() {
     deep: colors.blushDeep,
     line: colors.blushLine,
   };
-  const foil = config.look.scratchFoil;
+  const foil = config.look.scratch.foil ?? config.look.scratchFoil;
   const clipId = `nc-scratch-clip-${useId().replace(/:/g, "")}`;
 
+  const scratch = config.look.scratch;
+  const method = scratch.method;
+  const shapeSpec = SHAPES[scratch.shape];
+  const texture = scratch.texture ?? DEFAULT_TEXTURE[method];
+  const copy =
+    method === "rub" && texture !== "petals"
+      ? ["brushed", "foil", "glitter"].includes(texture)
+        ? { title: "polishTitle" as UiKey, foil: "polishFoil" as UiKey, hint: "scratchFoilHint" as UiKey }
+        : { ...COPY.rub, foil: "rubFoilPlain" as UiKey }
+      : COPY[method];
+  const reduced = useReducedMotion();
+
   const cardRef = useRef<HTMLElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const surfaceRef = useRef<HTMLDivElement | null>(null);
-  const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
-  const rectRef = useRef<DOMRect | null>(null);
+  const fxRef = useRef<HTMLDivElement | null>(null);
   const [isRevealed, setIsRevealed] = useState(false);
   const [showHint, setShowHint] = useState(true);
-  const isDrawing = useRef(false);
   const hasTriggered = useRef(false);
   const revealedRef = useRef(false);
-  const lastPoint = useRef<{ x: number; y: number } | null>(null);
-  const lastSampleAt = useRef(0);
-  const samplePending = useRef(false);
-  const brushWidth = useRef(40);
   const lockedScrollTop = useRef(0);
   const unlockTimerRef = useRef<number | null>(null);
 
@@ -58,7 +88,6 @@ export default function ScratchReveal() {
     if (hasTriggered.current) return;
     hasTriggered.current = true;
     revealedRef.current = true;
-    isDrawing.current = false;
 
     const main = scrollerRef.current;
     const card = cardRef.current;
@@ -126,154 +155,6 @@ export default function ScratchReveal() {
     }
   }, [lockMainScroll, unlockMainScroll, scrollerRef, pink.main, pink.soft, pink.deep, foil, colors.goldSoft]);
 
-  const getCtx = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return null;
-    if (!ctxRef.current) ctxRef.current = canvas.getContext("2d", { willReadFrequently: true });
-    return ctxRef.current;
-  }, []);
-
-  const paintFoil = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || revealedRef.current || isDrawing.current) return;
-    const ctx = getCtx();
-    if (!ctx) return;
-    const width = Math.round(canvas.offsetWidth);
-    const height = Math.round(canvas.offsetHeight);
-    if (width < 2 || height < 2) return;
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
-    // Resolve color-mix() etc. through the browser so canvas gets plain colours.
-    const probe = (value: string) => {
-      const el = document.createElement("span");
-      el.style.color = value;
-      canvas.parentElement?.appendChild(el);
-      const out = getComputedStyle(el).color;
-      el.remove();
-      return out || value;
-    };
-    const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, probe(mix(foil, "#FFFFFF", 10)));
-    grad.addColorStop(0.32, probe(mix(foil, "#FFFFFF", 45)));
-    grad.addColorStop(0.68, probe(foil));
-    grad.addColorStop(1, probe(mix(foil, "#000000", 78)));
-    ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.fillStyle = "rgba(255,255,255,0.34)";
-    for (let i = 0; i < 34; i++) {
-      ctx.beginPath();
-      ctx.arc((i * 47) % width, (i * 73) % height, 1.2 + (i % 3), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.fillStyle = probe(inkOn([foil], [colors.ink, colors.cardSolid]));
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = isRtl ? "bold 13px Amiri, serif" : '600 11px "DM Sans", sans-serif';
-    ctx.fillText(t("scratchFoil"), width / 2, height / 2 - 4);
-    ctx.font = isRtl ? "12px Amiri, serif" : '500 10px "DM Sans", sans-serif';
-    ctx.globalAlpha = 0.72;
-    ctx.fillText(t("scratchFoilHint"), width / 2, height / 2 + 16);
-    ctx.globalAlpha = 1;
-    brushWidth.current = Math.max(40, Math.min(width, height) * 0.18);
-  }, [getCtx, isRtl, t, foil, colors.ink, colors.cardSolid]);
-
-  useEffect(() => {
-    paintFoil();
-    const canvas = canvasRef.current;
-    if (!canvas || typeof ResizeObserver === "undefined") return;
-    let lastW = canvas.offsetWidth;
-    let lastH = canvas.offsetHeight;
-    const observer = new ResizeObserver(() => {
-      if (isDrawing.current || revealedRef.current) return;
-      const nextW = canvas.offsetWidth;
-      const nextH = canvas.offsetHeight;
-      if (Math.abs(nextW - lastW) < 2 && Math.abs(nextH - lastH) < 2) return;
-      lastW = nextW;
-      lastH = nextH;
-      paintFoil();
-    });
-    observer.observe(canvas);
-    // Fonts may arrive after first paint; repaint the foil text once they do.
-    void document.fonts?.ready.then(() => paintFoil());
-    return () => observer.disconnect();
-  }, [paintFoil]);
-
-  const sampleReveal = useCallback(() => {
-    if (revealedRef.current) return;
-    const canvas = canvasRef.current;
-    const ctx = getCtx();
-    if (!canvas || !ctx || canvas.width < 2 || canvas.height < 2) return;
-    try {
-      const step = 8;
-      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      let clear = 0;
-      let total = 0;
-      for (let y = 0; y < canvas.height; y += step) {
-        for (let x = 0; x < canvas.width; x += step) {
-          total++;
-          if (data[(y * canvas.width + x) * 4 + 3] < 128) clear++;
-        }
-      }
-      if (total > 0 && (clear / total) * 100 > 26) void celebrate();
-    } catch {
-      // ignore
-    }
-  }, [celebrate, getCtx]);
-
-  const scheduleSample = useCallback(
-    (force = false) => {
-      if (revealedRef.current) return;
-      const now = performance.now();
-      if (!force && now - lastSampleAt.current < 160) return;
-      if (samplePending.current) return;
-      samplePending.current = true;
-      requestAnimationFrame(() => {
-        samplePending.current = false;
-        lastSampleAt.current = performance.now();
-        sampleReveal();
-      });
-    },
-    [sampleReveal],
-  );
-
-  const scratchAt = useCallback(
-    (clientX: number, clientY: number) => {
-      const canvas = canvasRef.current;
-      const ctx = getCtx();
-      if (!canvas || !ctx || revealedRef.current) return;
-      let rect = rectRef.current;
-      if (!rect || rect.width < 1 || rect.height < 1) {
-        rect = canvas.getBoundingClientRect();
-        rectRef.current = rect;
-      }
-      if (rect.width < 1 || rect.height < 1) return;
-      const x = ((clientX - rect.left) / rect.width) * canvas.width;
-      const y = ((clientY - rect.top) / rect.height) * canvas.height;
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = brushWidth.current;
-      const prev = lastPoint.current;
-      ctx.beginPath();
-      if (prev) {
-        ctx.moveTo(prev.x, prev.y);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-      } else {
-        ctx.arc(x, y, brushWidth.current / 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      lastPoint.current = { x, y };
-      scheduleSample(false);
-    },
-    [getCtx, scheduleSample],
-  );
-
   useEffect(
     () => () => {
       if (unlockTimerRef.current != null) window.clearTimeout(unlockTimerRef.current);
@@ -282,80 +163,52 @@ export default function ScratchReveal() {
     [unlockMainScroll],
   );
 
-  useEffect(() => {
-    const surface = surfaceRef.current;
-    if (!surface || isRevealed) return;
+  const paintOpts = useMemo<PaintOptions>(
+    () => ({
+      texture,
+      shape: scratch.shape,
+      palette: coverPalette(config.look),
+      label: t(copy.foil),
+      hint: t(copy.hint),
+      isRtl,
+    }),
+    [texture, scratch.shape, config.look, t, copy.foil, copy.hint, isRtl],
+  );
 
-    const beginStroke = (clientX: number, clientY: number) => {
-      const canvas = canvasRef.current;
-      if (!canvas || revealedRef.current) return;
-      isDrawing.current = true;
-      lastPoint.current = null;
-      rectRef.current = canvas.getBoundingClientRect();
-      brushWidth.current = Math.max(40, Math.min(canvas.width, canvas.height) * 0.18);
-      setShowHint(false);
-      lockMainScroll();
-      scratchAt(clientX, clientY);
-    };
-    const endStroke = () => {
-      if (!isDrawing.current) return;
-      isDrawing.current = false;
-      lastPoint.current = null;
-      rectRef.current = null;
-      scheduleSample(true);
-      if (!revealedRef.current) unlockMainScroll();
-    };
-    const onTouchStart = (event: TouchEvent) => {
-      if (event.cancelable) event.preventDefault();
-      const touch = event.changedTouches[0];
-      if (touch) beginStroke(touch.clientX, touch.clientY);
-    };
-    const onTouchMove = (event: TouchEvent) => {
-      if (!isDrawing.current) return;
-      if (event.cancelable) event.preventDefault();
-      const touch = event.changedTouches[0];
-      if (touch) scratchAt(touch.clientX, touch.clientY);
-    };
-    const onTouchEnd = () => endStroke();
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      event.preventDefault();
-      try {
-        surface.setPointerCapture(event.pointerId);
-      } catch {
-        // ignore
-      }
-      beginStroke(event.clientX, event.clientY);
-    };
-    const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch" || !isDrawing.current) return;
-      scratchAt(event.clientX, event.clientY);
-    };
-    const onPointerUp = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      endStroke();
-    };
+  const onCoverStart = useCallback(() => {
+    setShowHint(false);
+    lockMainScroll();
+  }, [lockMainScroll]);
+  const onCoverEnd = useCallback(() => {
+    if (!revealedRef.current) unlockMainScroll();
+  }, [unlockMainScroll]);
+  const onCoverDone = useCallback(() => void celebrate(), [celebrate]);
 
-    surface.addEventListener("touchstart", onTouchStart, { passive: false });
-    surface.addEventListener("touchmove", onTouchMove, { passive: false });
-    surface.addEventListener("touchend", onTouchEnd);
-    surface.addEventListener("touchcancel", onTouchEnd);
-    surface.addEventListener("pointerdown", onPointerDown);
-    surface.addEventListener("pointermove", onPointerMove);
-    surface.addEventListener("pointerup", onPointerUp);
-    surface.addEventListener("pointercancel", onPointerUp);
-    return () => {
-      if (!revealedRef.current) unlockMainScroll();
-      surface.removeEventListener("touchstart", onTouchStart);
-      surface.removeEventListener("touchmove", onTouchMove);
-      surface.removeEventListener("touchend", onTouchEnd);
-      surface.removeEventListener("touchcancel", onTouchEnd);
-      surface.removeEventListener("pointerdown", onPointerDown);
-      surface.removeEventListener("pointermove", onPointerMove);
-      surface.removeEventListener("pointerup", onPointerUp);
-      surface.removeEventListener("pointercancel", onPointerUp);
-    };
-  }, [isRevealed, lockMainScroll, scheduleSample, scratchAt, unlockMainScroll]);
+  const coverProps: CoverProps = {
+    surfaceRef,
+    fxRef,
+    shape: scratch.shape,
+    paint: paintOpts,
+    reduced,
+    isRtl,
+    onStart: onCoverStart,
+    onEnd: onCoverEnd,
+    onDone: onCoverDone,
+  };
+
+  const renderCover = () => {
+    switch (method) {
+      case "peel":
+        return <PeelCover {...coverProps} />;
+      case "crack":
+        return <CrackCover {...coverProps} />;
+      case "slide":
+        return <SlideCover {...coverProps} label={t(copy.foil)} />;
+      default:
+        return <EraseCover {...coverProps} method={method} />;
+    }
+  };
+  const erases = method === "scratch" || method === "rub" || method === "frost";
 
   const monthYear = text(config.monthYear);
   const many = events.length > 3;
@@ -531,7 +384,9 @@ export default function ScratchReveal() {
     </div>
   );
 
-  const tabletHeight = single ? "min(230px, 40vh)" : many ? "min(320px, 50vh)" : "min(280px, 46vh)";
+  const [boxW, boxH0] = single ? shapeSpec.size.single : shapeSpec.size.list;
+  const boxH = many ? `calc(${boxH0} + 40px)` : boxH0;
+  const outline = mix(colors.goldSoft, colors.gold, 55);
 
   return (
     <section
@@ -566,7 +421,7 @@ export default function ScratchReveal() {
       <svg width="0" height="0" aria-hidden style={{ position: "absolute" }}>
         <defs>
           <clipPath id={clipId} clipPathUnits="objectBoundingBox">
-            <path d="M0.08,0.26 C0.08,0.08 0.26,0.015 0.5,0.015 C0.74,0.015 0.92,0.08 0.92,0.26 L0.92,0.9 Q0.92,0.975 0.8,0.975 L0.2,0.975 Q0.08,0.975 0.08,0.9 Z" />
+            <path d={shapeSpec.path} />
           </clipPath>
         </defs>
       </svg>
@@ -596,7 +451,7 @@ export default function ScratchReveal() {
               fontSize: "clamp(24px, 7vw, 30px)",
             }}
           >
-            {t("scratchTitle")}
+            {t(copy.title)}
           </h2>
           <p className="nc-lede" style={{ color: pink.main, fontSize: 16 }}>
             {single ? t("scratchSubtitleOne") : t("scratchSubtitleMany")}
@@ -614,11 +469,11 @@ export default function ScratchReveal() {
           >
             <div
               ref={surfaceRef}
-              className="nc-scratch-surface"
+              className={`nc-scratch-surface is-${scratch.shape} by-${method}`}
               style={{
                 position: "relative",
-                width: single ? "min(236px, 70vw)" : "min(268px, 78vw)",
-                height: tabletHeight,
+                width: boxW,
+                height: boxH,
                 margin: "0 auto 10px",
                 flexShrink: 0,
                 zIndex: 3,
@@ -645,7 +500,7 @@ export default function ScratchReveal() {
                     flexDirection: "column",
                     alignItems: "center",
                     justifyContent: "center",
-                    padding: single ? "40px 24px 24px" : isRtl ? "36px 22px 28px" : "52px 28px 34px",
+                    padding: single ? shapeSpec.pad.single : shapeSpec.pad.list,
                   }}
                 >
                   <p
@@ -699,26 +554,12 @@ export default function ScratchReveal() {
                   </p>
                 </div>
 
-                {!isRevealed && (
-                  <canvas
-                    ref={canvasRef}
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      width: "100%",
-                      height: "100%",
-                      zIndex: 2,
-                      pointerEvents: "none",
-                      touchAction: "none",
-                      transform: "translateZ(0)",
-                    }}
-                  />
-                )}
+                {!isRevealed && renderCover()}
 
-                {showHint && !isRevealed && (
-                  <>
-                    <div className="nc-foil-shimmer" />
-                    <div className={`nc-scratch-hint${isRtl ? " is-rtl" : ""}`} aria-hidden>
+                {showHint && !isRevealed && SHIMMER_TEXTURES.includes(texture) && method !== "slide" ? <div className="nc-foil-shimmer" /> : null}
+                {showHint && !isRevealed && erases ? (
+                  <div className={`nc-scratch-hint${isRtl ? " is-rtl" : ""}`} aria-hidden style={{ top: `${shapeSpec.labelY * 100 - 8}%` }}>
+                    {method === "scratch" ? (
                       <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
                         <path d="M16.4 16.4 L48.6 48.6" stroke={mix(colors.gold, "#000000", 70)} strokeWidth="3.4" strokeLinecap="round" />
                         <path d="M16.4 16.4 L48.6 48.6" stroke={colors.goldSoft} strokeWidth="1.55" strokeLinecap="round" />
@@ -732,10 +573,29 @@ export default function ScratchReveal() {
                         />
                         <circle cx="14" cy="14.2" r="1.1" fill={colors.gold} />
                       </svg>
-                    </div>
-                  </>
-                )}
+                    ) : method === "rub" ? (
+                      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                        <path d="M40 14 L50 24 L30 44 L20 34 Z" fill="#FFF8EE" stroke={mix(colors.gold, "#000000", 70)} strokeWidth="1.6" strokeLinejoin="round" />
+                        <path d="M20 34 C14 36 12 42 10 50 C18 48 24 46 30 44" fill={colors.goldSoft} stroke={mix(colors.gold, "#000000", 70)} strokeWidth="1.6" strokeLinejoin="round" />
+                        <path d="M13 46 L17 42 M16 48 L20 44" stroke={mix(colors.gold, "#000000", 60)} strokeWidth="1.1" strokeLinecap="round" />
+                      </svg>
+                    ) : (
+                      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="13" fill="rgba(255,255,255,0.9)" stroke={mix(colors.ink, "#FFFFFF", 45)} strokeWidth="1.4" />
+                        <circle cx="32" cy="32" r="21" stroke="rgba(255,255,255,0.85)" strokeWidth="1.4" strokeDasharray="3 4" />
+                        <path d="M10 32 H18 M46 32 H54" stroke={mix(colors.ink, "#FFFFFF", 45)} strokeWidth="1.6" strokeLinecap="round" />
+                      </svg>
+                    )}
+                  </div>
+                ) : null}
               </div>
+              {/* Outline art sits outside the clip so the edge stays crisp. */}
+              <svg aria-hidden className="nc-scratch-outline" viewBox="0 0 1 1" preserveAspectRatio="none">
+                <path d={shapeSpec.path} stroke={outline} strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
+                {shapeSpec.extra ? <path d={shapeSpec.extra} stroke={outline} strokeWidth={0.8} opacity={0.55} vectorEffect="non-scaling-stroke" /> : null}
+                {shapeSpec.dashed ? <path d={shapeSpec.dashed} stroke={outline} strokeWidth={1} strokeDasharray="5 5" opacity={0.8} vectorEffect="non-scaling-stroke" /> : null}
+              </svg>
+              <div ref={fxRef} aria-hidden className="nc-scratch-fx" />
             </div>
 
             {!isRevealed ? (

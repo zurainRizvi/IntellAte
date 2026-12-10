@@ -32,6 +32,7 @@ export default function EventCard({ e, index }: { e: CardEvent; index: number })
   const hasVideo = Boolean(videoSrc) && !mediaFailed;
   const useScene = config.look.scene !== "video" && !hasVideo;
   const stage = eventStage(look);
+  const filmFirst = look.layout === "film-first" && hasVideo;
 
   const pageRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -43,6 +44,15 @@ export default function EventCard({ e, index }: { e: CardEvent; index: number })
     // eslint-disable-next-line react-hooks/set-state-in-effect -- matchMedia is client-only
     setReduced(prefersReducedMotion());
   }, []);
+
+  // Film-first: the footage plays alone, then the wash and the details arrive.
+  const [revealed, setRevealed] = useState(() => !filmFirst || session.current.playedIntros.has(e.id));
+  useEffect(() => {
+    if (!filmFirst || revealed || !inView) return;
+    const id = window.setTimeout(() => setRevealed(true), reduced ? 0 : look.filmHoldMs);
+    return () => window.clearTimeout(id);
+  }, [filmFirst, revealed, inView, reduced, look.filmHoldMs]);
+  const showDetails = !filmFirst || revealed;
 
   useEffect(() => {
     if (!inView || seen) return;
@@ -124,17 +134,21 @@ export default function EventCard({ e, index }: { e: CardEvent; index: number })
   return (
     <Page
       ref={pageRef}
-      className={`nc-event nc-event-${e.kind}${seen ? " is-in" : ""}`}
+      className={`nc-event nc-event-${e.kind}${seen && showDetails ? " is-in" : ""}${filmFirst ? " nc-event-film" : ""}${filmFirst && revealed ? " is-revealed" : ""}`}
       style={{
         background: stage,
         color: ink,
         padding: "max(64px, calc(env(safe-area-inset-top, 0px) + 56px)) 0 max(52px, calc(env(safe-area-inset-bottom, 0px) + 44px))",
-        justifyContent: "flex-start",
+        justifyContent: filmFirst ? "flex-end" : "flex-start",
         gap: 16,
         touchAction: "pan-y",
       }}
     >
-      <div className="nc-event-window nc-event-media" aria-hidden style={{ background: look.backdrop, border: `1px solid ${look.panelBorder}` }}>
+      <div
+        className={filmFirst ? "nc-event-film-media nc-event-media" : "nc-event-window nc-event-media"}
+        aria-hidden
+        style={filmFirst ? { background: look.backdrop } : { background: look.backdrop, border: `1px solid ${look.panelBorder}` }}
+      >
         <div style={mediaStyle}>
           {useScene && (
             <div className="nc-scene-layer">
@@ -161,6 +175,7 @@ export default function EventCard({ e, index }: { e: CardEvent; index: number })
               disablePictureInPicture
               onEnded={(ev) => {
                 ev.currentTarget.dataset.done = "1";
+                if (filmFirst) setRevealed(true);
                 if (!look.freezeLastFrame) ev.currentTarget.currentTime = 0;
               }}
               onError={() => setMediaFailed(true)}
@@ -169,6 +184,10 @@ export default function EventCard({ e, index }: { e: CardEvent; index: number })
           )}
         </div>
       </div>
+      {filmFirst && <div className="nc-event-film-wash" aria-hidden style={{ ["--nc-film-stage" as string]: stage }} />}
+      {filmFirst && !revealed && (
+        <button type="button" className="nc-event-film-skip" aria-label={text(e.name)} onClick={() => setRevealed(true)} />
+      )}
 
       <div
         className="nc-panel nc-event-panel"
@@ -242,7 +261,7 @@ export default function EventCard({ e, index }: { e: CardEvent; index: number })
         </div>
       </div>
 
-      {seen && <ScrollDownHint color={accent} glow={alpha(accent, 45)} />}
+      {seen && showDetails && <ScrollDownHint color={accent} glow={alpha(accent, 45)} />}
     </Page>
   );
 }

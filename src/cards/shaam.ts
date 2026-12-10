@@ -90,6 +90,7 @@ export const shaam = cardConfig.parse({
     farewellDeep: "#2E4229",
     countdownBg: "linear-gradient(180deg, #F4F2EA 0%, #E6E6D8 100%)",
     scratchBg: "radial-gradient(ellipse at 50% 40%, #FBF8EE 0%, #E2E8D8 100%)",
+    scratch: { shape: "hexagon", method: "frost", texture: "frost" },
     fonts: { display: "Gilda Display", body: "Mulish" },
     motif: "lanterns",
     blessingFlower: { primary: "#6F8A6A", secondary: "#F4F2EA", dark: "#3A5236" },

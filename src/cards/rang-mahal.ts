@@ -130,6 +130,7 @@ export const rangMahal = cardConfig.parse({
     farewellDeep: "#0E4030",
     countdownBg: "radial-gradient(circle at 50% 0%, #FFF0C4 0%, #FFF7E6 50%, #F7E6C2 100%)",
     scratchBg: "linear-gradient(160deg, #FFF7E6 0%, #F7E6C2 60%, #DDEEE3 100%)",
+    scratch: { shape: "scallop", method: "rub", texture: "petals" },
     fonts: { display: "Fraunces", body: "Bricolage Grotesque" },
     motif: "leaves",
     blessingFlower: { primary: "#E89B16", secondary: "#FFF7E6", dark: "#145C43" },

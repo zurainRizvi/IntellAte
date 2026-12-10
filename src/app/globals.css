@@ -171,8 +171,14 @@ html[data-scene="live"] .live-only {
     margin-left: 0;
   }
   .site-nav ul {
-    gap: 1.1rem;
+    gap: 1rem;
     font-size: 0.8rem;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .site-nav ul::-webkit-scrollbar {
+    display: none;
   }
   .header-cta {
     margin-left: auto;
@@ -1498,4 +1504,163 @@ body:has(.noor-card) .sf-wa { display: none; }
 @media (max-width: 560px) {
   .sf-custom-prices li { grid-template-columns: 7rem 1fr; }
   .sf-custom-prices li > span:last-child { grid-column: 2; }
+}
+
+/* ---------------------------------------------------------------- Cinematics */
+
+.sf-cine-list {
+  display: grid;
+  gap: clamp(28px, 4vw, 48px);
+}
+.sf-cine {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 3.5vw, 44px);
+}
+.sf-cine.is-flipped .sf-cine-screen {
+  order: 2;
+}
+.sf-cine-screen {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  padding: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--d-bg);
+  box-shadow: 0 30px 70px -34px rgb(0 0 0 / 0.55);
+  isolation: isolate;
+  color: var(--d-ink);
+}
+.sf-cine-screen:disabled {
+  cursor: default;
+}
+.sf-cine-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sf-cine-art,
+.sf-cine-art > span {
+  position: absolute;
+  inset: 0;
+}
+.sf-cine-sky {
+  background:
+    radial-gradient(60% 70% at 70% 18%, color-mix(in oklab, var(--d-accent) 38%, transparent), transparent 70%),
+    radial-gradient(90% 80% at 20% 0%, color-mix(in oklab, var(--d-soft) 45%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in oklab, var(--d-bg) 70%, black), var(--d-bg));
+}
+.sf-cine-horizon {
+  top: auto !important;
+  height: 46%;
+  background:
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--d-accent) 22%, transparent) 0 1px, transparent 1px 46px),
+    linear-gradient(180deg, transparent, color-mix(in oklab, var(--d-bg) 60%, black));
+  transform: perspective(380px) rotateX(58deg);
+  transform-origin: 50% 0;
+  animation: sf-cine-move 9s linear infinite;
+}
+.sf-cine-path {
+  top: auto !important;
+  left: 42% !important;
+  right: 42% !important;
+  height: 46%;
+  background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--d-accent) 55%, transparent));
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  opacity: 0.55;
+}
+.sf-cine-lights {
+  background-image:
+    radial-gradient(circle, var(--d-accent) 0 2px, transparent 3px),
+    radial-gradient(circle, color-mix(in oklab, var(--d-accent) 60%, white) 0 1.5px, transparent 2.5px);
+  background-size: 120px 80px, 70px 110px;
+  background-position: 10px 20px, 40px 0;
+  mask-image: linear-gradient(180deg, black 0 50%, transparent 62%);
+  opacity: 0.8;
+  animation: sf-cine-twinkle 4s ease-in-out infinite alternate;
+}
+.sf-cine-bars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.55) 0 7%, transparent 7% 93%, rgb(0 0 0 / 0.55) 93%);
+}
+.sf-cine-title {
+  position: absolute;
+  left: 6%;
+  bottom: 16%;
+  display: grid;
+  gap: 6px;
+  text-align: start;
+  font-family: var(--font-display, serif);
+  font-size: clamp(26px, 3.4vw, 44px);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 20px rgb(0 0 0 / 0.55);
+}
+.sf-cine-chapter {
+  font-family: var(--font-body, sans-serif);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--d-accent) 70%, white);
+}
+.sf-cine-play {
+  position: absolute;
+  right: 4%;
+  top: 11%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1510;
+  background: color-mix(in oklab, var(--d-accent) 70%, white);
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.5);
+  transition: transform 0.25s ease;
+}
+.sf-cine-screen:hover .sf-cine-play,
+.sf-cine-screen:focus-visible .sf-cine-play {
+  transform: translateY(-2px) scale(1.04);
+}
+.sf-cine-heading {
+  margin: 4px 0 8px;
+  font-family: var(--font-display, serif);
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.05;
+}
+@keyframes sf-cine-move {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 46px 0, 0 0; }
+}
+@keyframes sf-cine-twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 0.95; }
+}
+@media (max-width: 820px) {
+  .sf-cine {
+    grid-template-columns: 1fr;
+  }
+  .sf-cine.is-flipped .sf-cine-screen {
+    order: 0;
+  }
+  .sf-cine-play {
+    padding: 8px 13px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-cine-horizon,
+  .sf-cine-lights {
+    animation: none;
+  }
 }
