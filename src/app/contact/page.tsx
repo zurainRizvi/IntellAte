@@ -21,7 +21,7 @@ export default function ContactPage() {
           up — or reach us directly once channels are published.
         </p>
         <div className="hero-actions">
-          <Link href="/order" className="btn btn-primary">
+          <Link href="/invitations" className="btn btn-primary">
             Request This Design
           </Link>
           <Link href="/custom" className="btn btn-ghost">

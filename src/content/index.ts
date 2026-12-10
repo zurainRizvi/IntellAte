@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { contactSettings, designs, navigation, occasions, profile } from "./data";
+import { categories, comparison, contactSettings, designs, faqs, launchEnds, navigation, occasions, profile, steps, tiers } from "./data";
 import {
   contactSettingsSchema,
   designSchema,
@@ -7,8 +7,10 @@ import {
   occasionSchema,
   occasionSlug,
   profileSchema,
+  tierSchema,
+  type CategorySlug,
   type Design,
-  type DesignKind,
+  type TierSlug,
   type Occasion,
   type OccasionSlug,
   type PublicationStatus,
@@ -62,24 +64,41 @@ export function getOccasion(slug: string): Occasion | undefined {
 }
 
 export function getVisibleDesigns(filters?: {
-  kind?: DesignKind;
+  category?: CategorySlug;
   occasion?: OccasionSlug;
-  featured?: boolean;
+  tier?: TierSlug;
   showcase?: boolean;
+  heroPhone?: boolean;
 }): Design[] {
   return z
     .array(designSchema)
     .parse(designs)
     .filter((d) => isVisible(d.meta.status))
-    .filter((d) => (filters?.kind ? d.kind === filters.kind : true))
+    .filter((d) => (filters?.category ? d.category === filters.category : true))
     .filter((d) => (filters?.occasion ? d.occasions.includes(filters.occasion) : true))
-    .filter((d) => (filters?.featured === undefined ? true : d.featured === filters.featured))
-    .filter((d) => (filters?.showcase === undefined ? true : d.showcase === filters.showcase));
+    .filter((d) => (filters?.tier ? d.tier === filters.tier : true))
+    .filter((d) => (filters?.showcase === undefined ? true : d.showcase === filters.showcase))
+    .filter((d) => (filters?.heroPhone === undefined ? true : d.heroPhone === filters.heroPhone));
 }
 
 export function getDesign(slug: string): Design | undefined {
   return getVisibleDesigns().find((d) => d.slug === slug);
 }
+
+/** Categories that have at least one visible design. */
+export function getCategories() {
+  const visible = new Set(getVisibleDesigns().map((d) => d.category));
+  return categories.filter((c) => visible.has(c.slug));
+}
+
+export function getTiers() {
+  return z.array(tierSchema).parse(tiers);
+}
+
+export const getLaunchEnds = () => launchEnds;
+export const getFaqs = () => faqs;
+export const getSteps = () => steps;
+export const getComparison = () => comparison;
 
 export function getContactSettings() {
   const settings = contactSettingsSchema.parse(contactSettings);

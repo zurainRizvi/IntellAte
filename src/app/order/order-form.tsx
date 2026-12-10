@@ -3,23 +3,13 @@
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { submitOrderRequest, type OrderActionState } from "./actions";
-import type { Design, Occasion } from "@/content/schema";
+import type { Occasion } from "@/content/schema";
 
 const initialState: OrderActionState = null;
 
-export function OrderForm({
-  designs,
-  occasions,
-  defaultDesignSlug,
-  defaultOccasion,
-  source = "design",
-}: {
-  designs: Design[];
-  occasions: Occasion[];
-  defaultDesignSlug?: string;
-  defaultOccasion?: string;
-  source?: "design" | "custom";
-}) {
+/** Custom-brief form (catalogue designs use the order studio instead). */
+export function OrderForm({ occasions, defaultOccasion }: { occasions: Occasion[]; defaultOccasion?: string }) {
+  const source = "custom";
   const router = useRouter();
   const [state, formAction, pending] = useActionState(submitOrderRequest, initialState);
 
@@ -33,18 +23,7 @@ export function OrderForm({
     <form action={formAction} className="order-form">
       <input type="hidden" name="source" value={source} />
 
-      {source === "design" ? (
-        <label className="field">
-          <span>Design</span>
-          <select name="designSlug" defaultValue={defaultDesignSlug ?? designs[0]?.slug} required>
-            {designs.map((design) => (
-              <option key={design.slug} value={design.slug}>
-                {design.title} ({design.kind === "multi" ? "multi-event" : "single-event"})
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
+
 
       <label className="field">
         <span>Occasion</span>
@@ -59,7 +38,7 @@ export function OrderForm({
 
       <label className="field">
         <span>Number of events</span>
-        <input name="eventCount" type="number" min={1} max={12} defaultValue={source === "custom" ? 1 : 3} required />
+        <input name="eventCount" type="number" min={1} max={12} defaultValue={1} required />
       </label>
 
       <label className="field">
@@ -121,7 +100,7 @@ export function OrderForm({
       ) : null}
 
       <button type="submit" className="btn btn-primary" disabled={pending}>
-        {pending ? "Submitting…" : source === "custom" ? "Submit custom brief" : "Request This Design"}
+        {pending ? "Submitting…" : "Send my brief"}
       </button>
       <p className="fine-print">Order now — pay after confirmation. No payment is taken on this form.</p>
     </form>

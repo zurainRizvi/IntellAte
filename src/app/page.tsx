@@ -1,5 +1,15 @@
 import Link from "next/link";
-import { getNavigation, getProfile, getVisibleDesigns } from "@/content";
+import {
+  getCategories,
+  getComparison,
+  getFaqs,
+  getLaunchEnds,
+  getNavigation,
+  getProfile,
+  getSteps,
+  getTiers,
+  getVisibleDesigns,
+} from "@/content";
 import { DesignCard } from "@/components/design-card";
 import { JourneyTimeline } from "@/components/journey-timeline";
 import { BootAttributes, PauseMotionButton } from "@/components/motion-controls";
@@ -7,11 +17,16 @@ import { SceneMount } from "@/components/scene-mount";
 import { ShowcaseCard } from "@/components/showcase-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { HeroPhone } from "@/components/store/hero-phone";
+import { Comparison, FaqList, Features, Packages, SectionHead, Steps } from "@/components/store/sections";
 
 export default function Home() {
   const profile = getProfile();
-  const showcase = getVisibleDesigns({ showcase: true }).slice(0, 3);
-  const catalogue = getVisibleDesigns({ featured: true }).filter((d) => !d.showcase);
+  const showcase = getVisibleDesigns({ showcase: true }).slice(0, 4);
+  const heroPhone = getVisibleDesigns({ heroPhone: true });
+  const categories = getCategories();
+  const all = getVisibleDesigns();
+  const fresh = all.filter((d) => d.isNew && !d.showcase).slice(0, 6);
 
   return (
     <>
@@ -33,10 +48,10 @@ export default function Home() {
               <p className="hero-support">{profile.supporting}</p>
               <div className="hero-actions">
                 <Link href="/invitations" className="btn btn-primary">
-                  Choose a design
+                  Browse the collection
                 </Link>
-                <Link href="/custom" className="btn btn-ghost">
-                  Create your own
+                <Link href="#try" className="btn btn-ghost">
+                  Try one live
                 </Link>
               </div>
             </div>
@@ -50,7 +65,7 @@ export default function Home() {
             </div>
 
             {showcase.length > 0 && (
-              <div className="card-slot" aria-label="Top designs">
+              <div className="card-slot" aria-label="Signature work">
                 {showcase.map((design, index) => (
                   <ShowcaseCard key={design.slug} design={design} index={index} />
                 ))}
@@ -59,41 +74,88 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="content-section" aria-labelledby="featured-title">
-          <p className="eyebrow">Featured invitations</p>
-          <h2 id="featured-title" className="closing-title">
-            Choose a design or create your own
-          </h2>
-          <p className="closing-copy">{profile.promise}</p>
-          <div className="design-grid design-grid-row">
-            {catalogue.map((design, index) => (
-              <DesignCard key={design.slug} design={design} index={index} />
+        <section id="try" className="sf-section" aria-labelledby="try-title">
+          <SectionHead
+            id="try-title"
+            eyebrow="Try it on a phone"
+            title="Open a real invitation"
+            lead="No screenshots. Every design below is the actual card your guests receive — tap the entrance, play the music, scratch the date."
+          />
+          <HeroPhone designs={heroPhone} />
+        </section>
+
+        <section className="sf-section" aria-labelledby="occasions-title">
+          <SectionHead id="occasions-title" eyebrow="For every occasion" title="One studio, every celebration" />
+          <ul className="sf-cats">
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/invitations?category=${c.slug}`} className="sf-cat">
+                  <span className="sf-cat-title">{c.title}</span>
+                  <span className="sf-cat-blurb">{c.blurb}</span>
+                  <span className="sf-cat-count">{all.filter((d) => d.category === c.slug).length} designs →</span>
+                </Link>
+              </li>
             ))}
-          </div>
-          <div className="hero-actions" style={{ marginTop: "2rem" }}>
-            <Link href="/invitations" className="btn btn-ghost">
-              Browse all invitations
-            </Link>
-            <Link href="/occasions" className="btn btn-ghost">
-              Explore occasions
-            </Link>
-          </div>
+          </ul>
+        </section>
+
+        {fresh.length > 0 && (
+          <section className="sf-section" aria-labelledby="new-title">
+            <SectionHead id="new-title" eyebrow="New this season" title="Fresh from the studio" />
+            <div className="design-grid design-grid-row">
+              {fresh.map((d) => (
+                <DesignCard key={d.slug} design={d} />
+              ))}
+            </div>
+            <div className="hero-actions sf-center-row">
+              <Link href="/invitations" className="btn btn-ghost">
+                See all {all.length} designs
+              </Link>
+            </div>
+          </section>
+        )}
+
+        <section className="sf-section" aria-labelledby="compare-title">
+          <SectionHead
+            id="compare-title"
+            eyebrow="Why digital"
+            title="More than a card. Less than you think."
+            lead="Paper is beautiful and slow. A PDF is fast and forgettable. An IntellAte invitation is both beautiful and instant."
+          />
+          <Comparison data={getComparison()} />
+        </section>
+
+        <section className="sf-section" aria-labelledby="features-title">
+          <SectionHead id="features-title" eyebrow="Inside every card" title="Everything your guests need, in one link" />
+          <Features />
+        </section>
+
+        <section id="how" className="sf-section" aria-labelledby="how-title">
+          <SectionHead id="how-title" eyebrow="How it works" title="From first tap to WhatsApp in three steps" />
+          <Steps steps={getSteps()} />
+        </section>
+
+        <section id="packages" className="sf-section" aria-labelledby="packages-title">
+          <SectionHead id="packages-title" eyebrow="Packages" title="Pick the experience, not the paper" />
+          <Packages tiers={getTiers()} launchEnds={getLaunchEnds()} />
+        </section>
+
+        <section id="faq" className="sf-section sf-narrow" aria-labelledby="faq-title">
+          <SectionHead id="faq-title" eyebrow="Questions" title="Good to know" />
+          <FaqList faqs={getFaqs()} />
         </section>
 
         <section className="closing closing-centered" aria-labelledby="closing-title">
           <h2 id="closing-title" className="closing-title">
             {profile.promise}
           </h2>
-          <p className="closing-copy">
-            Template buyers get a quick path. People who want something nobody else has take the custom path —
-            designers refine the concept with you after you request it.
-          </p>
+          <p className="closing-copy">Start from any design and make it yours — or bring us an idea nobody has seen before.</p>
           <div className="hero-actions">
-            <Link href="/custom" className="btn btn-primary">
-              Start a custom design
+            <Link href="/invitations" className="btn btn-primary">
+              Choose a design
             </Link>
-            <Link href="/order" className="btn btn-ghost">
-              Request a design
+            <Link href="/custom" className="btn btn-ghost">
+              Start a custom design
             </Link>
           </div>
         </section>

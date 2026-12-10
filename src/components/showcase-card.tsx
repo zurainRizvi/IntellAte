@@ -3,11 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import Link from "next/link";
 import type { Design } from "@/content/schema";
-import { getSingleEventTheme } from "@/demos/single-events/themes";
-
-const PREVIEW_ART: Record<string, string> = {
-  "aurora-safar": "/demos/aurora-safar/videos/opening-poster.jpg",
-};
+import { demoUrl, Price, TierBadge } from "./store/primitives";
 
 type Props = {
   design: Design;
@@ -33,10 +29,12 @@ function useCardActive(ref: RefObject<HTMLElement | null>) {
     obs.observe(el, { attributes: true, attributeFilter: ["data-active"] });
 
     // Static / reduced-motion layout shows cards without the live scroll timeline.
-    if (document.documentElement.dataset.scene !== "live") {
-      setWasActive(true);
-      setActive(true);
-    }
+    const raf = requestAnimationFrame(() => {
+      if (document.documentElement.dataset.scene !== "live") {
+        setWasActive(true);
+        setActive(true);
+      }
+    });
 
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -49,6 +47,7 @@ function useCardActive(ref: RefObject<HTMLElement | null>) {
     io.observe(el);
 
     return () => {
+      cancelAnimationFrame(raf);
       obs.disconnect();
       io.disconnect();
     };
@@ -61,16 +60,17 @@ export function ShowcaseCard({ design, index }: Props) {
   const cardRef = useRef<HTMLElement>(null);
   const { active, wasActive } = useCardActive(cardRef);
   const [iframeReady, setIframeReady] = useState(false);
-  const theme = getSingleEventTheme(design.slug);
-  const swatch = design.previewSwatch;
-  const art = PREVIEW_ART[design.slug];
-  const loadLive = wasActive && design.hasLivePreview;
+  const swatch = design.palette;
+  const art = design.poster;
+  const src = demoUrl(design);
+  const loadLive = wasActive && Boolean(src);
+  const orderable = design.engine === "noor";
 
   const cssVars = {
-    "--sc-bg": swatch?.bg ?? "#F7F1E8",
-    "--sc-accent": swatch?.accent ?? "#C6A15B",
-    "--sc-ink": swatch?.ink ?? "#2C261F",
-    "--sc-soft": swatch?.soft ?? "#E0C075",
+    "--sc-bg": swatch.bg,
+    "--sc-accent": swatch.accent,
+    "--sc-ink": swatch.ink,
+    "--sc-soft": swatch.soft,
   } as CSSProperties;
 
   return (
@@ -96,7 +96,7 @@ export function ShowcaseCard({ design, index }: Props) {
                   ) : (
                     <div className="showcase-phone-wash">
                       <span className="showcase-phone-names">
-                        {theme?.names ?? design.title}
+                        {design.title}
                       </span>
                       <span className="showcase-phone-label">{design.eventLabels[0]}</span>
                     </div>
@@ -109,7 +109,7 @@ export function ShowcaseCard({ design, index }: Props) {
               {loadLive && (
                 <iframe
                   title={`${design.title} preview`}
-                  src={`/invitations/${design.slug}/preview?embed=1`}
+                  src={src ?? undefined}
                   className={`showcase-iframe${iframeReady ? " is-ready" : ""}`}
                   loading="lazy"
                   onLoad={() => setIframeReady(true)}
@@ -118,11 +118,11 @@ export function ShowcaseCard({ design, index }: Props) {
             </div>
           </div>
         </div>
-        <p className="showcase-phone-caption">Live preview</p>
+        <p className="showcase-phone-caption">{src ? "Live preview" : "Preview coming soon"}</p>
       </div>
 
       <div className="showcase-copy">
-        <p className="draft-badge">{design.flagship ? "Flagship" : `Top 0${index + 1}`}</p>
+        <TierBadge tier={design.tier} />
         <p className="eyebrow">
           {String(index + 1).padStart(2, "0")} / {design.eyebrow}
         </p>
@@ -135,12 +135,13 @@ export function ShowcaseCard({ design, index }: Props) {
             <li key={label}>{label}</li>
           ))}
         </ul>
+        <Price price={design.price} />
         <div className="hero-actions showcase-actions">
-          <Link href={`/invitations/${design.slug}/preview`} className="btn btn-primary">
-            Open live preview
+          <Link href={orderable ? `/order/${design.slug}` : `/invitations/${design.slug}`} className="btn btn-primary">
+            {orderable ? "Make it yours" : "See the experience"}
           </Link>
           <Link href={`/invitations/${design.slug}`} className="btn btn-ghost">
-            View design
+            Details
           </Link>
         </div>
       </div>

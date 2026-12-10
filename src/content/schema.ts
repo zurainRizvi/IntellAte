@@ -3,7 +3,7 @@ import { z } from "zod";
 export const publicationStatus = z.enum(["draft", "approved", "published"]);
 export type PublicationStatus = z.infer<typeof publicationStatus>;
 
-/** Every factual record carries its provenance so unverified claims never ship silently. */
+/** Every record carries its provenance so unverified claims never ship silently. */
 export const recordMeta = z.object({
   status: publicationStatus,
   evidenceRef: z.string().min(1),
@@ -14,7 +14,6 @@ export const recordMeta = z.object({
 export const profileSchema = z.object({
   meta: recordMeta,
   brand: z.string().min(1),
-  /** Short company tagline shown under the wordmark and as the hero eyebrow. */
   tagline: z.string().min(1),
   headline: z.string().min(1),
   supporting: z.string().min(1),
@@ -22,15 +21,28 @@ export const profileSchema = z.object({
 });
 export type Profile = z.infer<typeof profileSchema>;
 
+/* ------------------------------------------------------------ Catalogue */
+
+export const categorySlug = z.enum(["wedding", "life-events", "cinematic", "business", "websites"]);
+export type CategorySlug = z.infer<typeof categorySlug>;
+
+export const categorySchema = z.object({
+  slug: categorySlug,
+  title: z.string(),
+  blurb: z.string(),
+});
+export type Category = z.infer<typeof categorySchema>;
+
 export const occasionSlug = z.enum([
   "wedding",
-  "birthday",
-  "newborn",
-  "graduation",
-  "anniversary",
+  "nikah",
+  "dholki",
   "engagement",
+  "aqiqah",
+  "birthday",
+  "anniversary",
   "corporate",
-  "something-else",
+  "website",
 ]);
 export type OccasionSlug = z.infer<typeof occasionSlug>;
 
@@ -42,38 +54,68 @@ export const occasionSchema = z.object({
 });
 export type Occasion = z.infer<typeof occasionSchema>;
 
-export const designKind = z.enum(["single", "multi"]);
-export type DesignKind = z.infer<typeof designKind>;
+export const tierSlug = z.enum(["signature", "premium", "atelier"]);
+export type TierSlug = z.infer<typeof tierSlug>;
+
+/** Prices are whole PKR. `launch` is what the buyer pays during the launch window. */
+export const price = z.object({ regular: z.number().int().positive(), launch: z.number().int().positive() });
+export type Price = z.infer<typeof price>;
 
 export const designSchema = z.object({
   meta: recordMeta,
   slug: z.string().regex(/^[a-z0-9-]+$/),
   title: z.string().min(1),
+  /** One-line tagline shown on tiles. */
   eyebrow: z.string().min(1),
   summary: z.string().min(1),
+  category: categorySlug,
   occasions: z.array(occasionSlug).min(1),
-  kind: designKind,
-  eventCount: z.number().int().min(1),
+  tier: tierSlug,
+  price,
+  /**
+   * How the live demo is rendered:
+   * - `noor`: the IntellAte card engine, from a CardConfig in /src/cards.
+   * - `external`: a separately deployed experience embedded by URL (cinematic 3D).
+   * - `website`: a full website shown in laptop + phone mockups.
+   */
+  engine: z.enum(["noor", "external", "website"]),
+  /** For external/website engines. Absent until the deployment exists. */
+  liveUrl: z.url().optional(),
+  /** Plain-language description of the entrance gesture, e.g. "Break the wax seal". */
+  opens: z.string().min(1),
   eventLabels: z.array(z.string().min(1)).min(1),
-  features: z.array(z.string().min(1)).min(1),
-  customizationNotes: z.string().min(1),
-  startingPrice: z.string().min(1),
-  featured: z.boolean(),
-  /** Appears one-by-one on the home galaxy scroll (max ~3). */
-  showcase: z.boolean(),
-  flagship: z.boolean(),
-  hasLivePreview: z.boolean(),
-  /** Soft swatches used by catalogue phone thumbnails. */
-  previewSwatch: z
-    .object({
-      bg: z.string().min(1),
-      accent: z.string().min(1),
-      ink: z.string().min(1),
-      soft: z.string().min(1),
-    })
-    .optional(),
+  highlights: z.array(z.string().min(1)).min(1),
+  /** Colours for code-drawn thumbnails and tile accents. */
+  palette: z.object({ bg: z.string(), accent: z.string(), ink: z.string(), soft: z.string() }),
+  /** Optional still for the tile (a poster frame). */
+  poster: z.string().optional(),
+  isNew: z.boolean().default(false),
+  /** Appears one-by-one on the home galaxy scroll. */
+  showcase: z.boolean().default(false),
+  /** Rotates inside the hero phone. */
+  heroPhone: z.boolean().default(false),
+  /** Field ids from /src/engine/editable.ts that buyers may change. */
+  editable: z.array(z.string()).default([]),
 });
 export type Design = z.infer<typeof designSchema>;
+export type DesignInput = z.input<typeof designSchema>;
+
+/* ------------------------------------------------------------- Packages */
+
+export const tierSchema = z.object({
+  slug: tierSlug,
+  name: z.string(),
+  promise: z.string(),
+  price,
+  includes: z.array(z.string()),
+  /** Extra for a Personalised Edition (new creative brief) at this tier. */
+  personalisedExtra: z.number().int().nonnegative(),
+  popular: z.boolean().default(false),
+});
+export type Tier = z.infer<typeof tierSchema>;
+
+export const faqSchema = z.object({ q: z.string(), a: z.string() });
+export type Faq = z.infer<typeof faqSchema>;
 
 export const contactSettingsSchema = z.object({
   meta: recordMeta,
@@ -92,16 +134,22 @@ export const navItemSchema = z.object({
 });
 export type NavItem = z.infer<typeof navItemSchema>;
 
+/* ---------------------------------------------------------------- Orders */
+
 export const orderRequestSchema = z.object({
   source: z.enum(["design", "custom"]),
   designSlug: z.string().regex(/^[a-z0-9-]+$/).optional(),
+  tier: tierSlug.optional(),
+  edition: z.enum(["template", "personalised"]).default("template"),
   occasion: occasionSlug,
   eventCount: z.coerce.number().int().min(1).max(12),
   names: z.string().min(1).max(200),
   eventDate: z.string().min(1).max(80),
-  style: z.string().min(1).max(200),
-  colors: z.string().min(1).max(200),
+  style: z.string().max(200).default(""),
+  colors: z.string().max(200).default(""),
   notes: z.string().max(4000).optional(),
+  /** JSON of the buyer's edited CardConfig fields (from the live editor form). */
+  cardDraft: z.string().max(20000).optional(),
   contactName: z.string().min(1).max(120),
   contactEmail: z.email(),
   contactPhone: z.string().min(5).max(40),

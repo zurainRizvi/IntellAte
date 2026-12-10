@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getNavigation, getOccasions, getProfile, getVisibleDesigns } from "@/content";
+import { getNavigation, getOccasions, getProfile } from "@/content";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { OrderForm } from "@/app/order/order-form";
@@ -12,25 +12,19 @@ export default async function CustomPage({ searchParams }: { searchParams: Searc
   const profile = getProfile();
   const params = await searchParams;
   const occasions = getOccasions();
-  const designs = getVisibleDesigns();
-  const defaultOccasion = occasions.some((o) => o.slug === params.occasion) ? params.occasion : "something-else";
+  const defaultOccasion = occasions.some((o) => o.slug === params.occasion) ? params.occasion : "wedding";
 
   return (
     <>
-      <SiteHeader profile={profile} navigation={getNavigation()} ctaHref="/order" ctaLabel="Request a catalogue design" />
+      <SiteHeader profile={profile} navigation={getNavigation()} ctaHref="/invitations" ctaLabel="Browse designs" />
       <main id="main" className="content-page">
-        <p className="eyebrow">Custom design</p>
-        <h1 className="closing-title">Create yours</h1>
+        <p className="eyebrow">Personalised edition</p>
+        <h1 className="closing-title">Create something nobody else has</h1>
         <p className="closing-copy">
-          Explain the idea, choose occasion and events, share style and colours. Upload references later over WhatsApp if
-          you have them — designers refine the concept with you after this brief lands.
+          Invitations, business events or a full website — tell us the idea, the feeling and the colours. A designer
+          replies with a concept and a quote before anything is charged.
         </p>
-        <OrderForm
-          designs={designs}
-          occasions={occasions}
-          defaultOccasion={defaultOccasion}
-          source="custom"
-        />
+        <OrderForm occasions={occasions} defaultOccasion={defaultOccasion} />
       </main>
       <SiteFooter profile={profile} />
     </>
