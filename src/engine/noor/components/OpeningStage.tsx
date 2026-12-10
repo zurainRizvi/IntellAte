@@ -300,6 +300,23 @@ export default function OpeningStage({ reducedMotion, onBegin, onStoryReady }: P
     timersRef.current.push(window.setTimeout(finish, 900));
   };
 
+  /*
+   * `window.dispatchEvent(new Event("noor:open"))` opens the card as if the
+   * guest had finished the entrance. Used by the card lab, QA and previews.
+   */
+  const skipRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    skipRef.current = () => {
+      beginFromGesture();
+      onEntranceDone();
+    };
+  });
+  useEffect(() => {
+    const open = () => skipRef.current();
+    window.addEventListener("noor:open", open);
+    return () => window.removeEventListener("noor:open", open);
+  }, []);
+
   const hostLine = text(config.host.line);
   const ampAt = hostLine.indexOf(" & ");
   const families = text(config.host.families);

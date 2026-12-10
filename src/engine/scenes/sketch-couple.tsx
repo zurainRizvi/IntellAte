@@ -133,7 +133,7 @@ export default function SketchCouple({ config, slot, eventIndex = 0, playing, re
   const L = ev
     ? { couple: 0.62, y: 62, lx: 78, rx: 248, moon: { x: eventIndex % 2 ? 356 : 44, y: 42, r: 16 }, div: [40, 236] as [number, number] }
     : hero
-      ? { couple: 0.62, y: 640, lx: 70, rx: 245, moon: { x: 300, y: 110, r: 30 }, div: [620, 800] as [number, number] }
+      ? { couple: 0.8, y: 250, lx: 50, rx: 232, moon: { x: 312, y: 90, r: 28 }, div: [240, 470] as [number, number] }
       : { couple: 1.08, y: 452, lx: 30, rx: 228, moon: { x: 195, y: 160, r: 44 }, div: [290, 760] as [number, number] };
 
   const f0 = figures(false).hand;

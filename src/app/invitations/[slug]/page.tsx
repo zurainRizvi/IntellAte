@@ -8,7 +8,7 @@ import { getDesign, getNavigation, getProfile, getTiers } from "@/content";
 import { fieldsFor } from "@/engine/draft";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { DesignCover, PhoneFrame, Price, TierBadge, demoUrl, paletteVars } from "@/components/store/primitives";
+import { DesignCover, PhoneFrame, Price, TierBadge, demoUrl, isExternal, isQuote, paletteVars } from "@/components/store/primitives";
 import { ScaledFrame } from "@/components/store/scaled-frame";
 
 type Params = Promise<{ slug: string }>;
@@ -36,6 +36,7 @@ export default async function DesignPage({ params }: { params: Params }) {
   const tier = getTiers().find((t) => t.slug === design.tier);
   const src = demoUrl(design);
   const orderable = design.engine === "noor";
+  const external = isExternal(design) && Boolean(src?.startsWith("http"));
 
   // QR to open the full-screen demo on a phone (same host as this request).
   let qr: string | null = null;
@@ -69,12 +70,18 @@ export default async function DesignPage({ params }: { params: Params }) {
         <div className="sf-detail" style={paletteVars(design)}>
           <div className="sf-detail-phone">
             <PhoneFrame className="sf-phone-lg">
-              {src ? (
-                <ScaledFrame title={`${design.title} live demo`} src={src} />
-              ) : (
-                <DesignCover design={design} />
-              )}
+              {/* The cover sits under the live frame so the phone is never blank while it loads. */}
+              <DesignCover design={design} />
+              {src && <ScaledFrame title={`${design.title} live demo`} src={src} />}
             </PhoneFrame>
+            {external && src && (
+              <p className="sf-newtab">
+                <a href={src} target="_blank" rel="noopener noreferrer" className="text-link">
+                  Open in new tab ↗
+                </a>
+                <span>Best experienced full screen.</span>
+              </p>
+            )}
             {src && (
               <div className="sf-qr">
                 <span className="sf-qr-code" dangerouslySetInnerHTML={{ __html: qr ?? "" }} />
@@ -112,7 +119,8 @@ export default async function DesignPage({ params }: { params: Params }) {
                 </li>
               ))}
             </ul>
-            <Price price={design.price} size="lg" />
+            <Price price={design.price} quote={design.quote} size="lg" />
+            {isQuote(design) && <p className="fine-print">Every website is scoped to your business — we reply with a fixed quote.</p>}
             <div className="hero-actions">
               {orderable ? (
                 <Link href={`/order/${design.slug}`} className="btn btn-primary">
@@ -120,7 +128,7 @@ export default async function DesignPage({ params }: { params: Params }) {
                 </Link>
               ) : (
                 <Link href="/custom" className="btn btn-primary">
-                  Start a project like this
+                  {isQuote(design) ? "Request a quote" : "Start a project like this"}
                 </Link>
               )}
               {src && !src.startsWith("http") && (
@@ -130,7 +138,7 @@ export default async function DesignPage({ params }: { params: Params }) {
               )}
               {src?.startsWith("http") && (
                 <a href={src} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                  Open the live site ↗
+                  Open in new tab ↗
                 </a>
               )}
             </div>
@@ -154,7 +162,7 @@ export default async function DesignPage({ params }: { params: Params }) {
                     </div>
                   ))}
                 </div>
-                {tier && (
+                {tier && !isQuote(design) && (
                   <p className="fine-print">
                     Included with {tier.name}. Locked items unlock on a higher tier or a Personalised Edition.
                   </p>

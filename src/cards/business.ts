@@ -250,7 +250,7 @@ export const northbeamGala = cardConfig.parse({
         stage: "#0B0A08",
         cardAccent: "#E7CF94",
         backdrop:
-          "repeating-linear-gradient(90deg, #E7CF9414 0 1px, transparent 1px 28px), radial-gradient(ellipse at 50% 0%, #6B1A26 0%, #2A0A10 45%, #0B0A08 100%)",
+          "radial-gradient(circle at 50% 108%, #E7CF94 0 9%, #0B0A08 9.4% 11%, transparent 11.4%), repeating-conic-gradient(from 270deg at 50% 108%, #E7CF9459 0deg 1.2deg, transparent 1.2deg 7.5deg), radial-gradient(ellipse at 50% 100%, #6B1A26 0%, #2A0A10 55%, #0B0A08 100%)",
       }),
     },
   ],

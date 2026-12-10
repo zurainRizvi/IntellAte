@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import Link from "next/link";
 import type { Design } from "@/content/schema";
-import { demoUrl, Price, TierBadge } from "./store/primitives";
+import { Sparkles } from "lucide-react";
+import { DemoDialog } from "./store/demo-dialog";
+import { DesignCover, demoUrl, isExternal, Price, TierBadge } from "./store/primitives";
 import { ScaledFrame } from "./store/scaled-frame";
 
 type Props = {
@@ -64,8 +66,12 @@ export function ShowcaseCard({ design, index }: Props) {
   const swatch = design.palette;
   const art = design.poster;
   const src = demoUrl(design);
-  const loadLive = wasActive && Boolean(src);
+  const external = isExternal(design);
+  // External experiences (3D journeys, websites) only load when the visitor launches them.
+  const loadLive = wasActive && Boolean(src) && !external;
   const orderable = design.engine === "noor";
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
 
   const cssVars = {
     "--sc-bg": swatch.bg,
@@ -95,16 +101,17 @@ export function ShowcaseCard({ design, index }: Props) {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={art} alt="" className="showcase-phone-art" />
                   ) : (
-                    <div className="showcase-phone-wash">
-                      <span className="showcase-phone-names">
-                        {design.title}
-                      </span>
-                      <span className="showcase-phone-label">{design.eventLabels[0]}</span>
+                    <DesignCover design={design} />
+                  )}
+                  {external && src ? (
+                    <button type="button" className="showcase-phone-launch" onClick={() => setOpen(true)}>
+                      <Sparkles size={14} aria-hidden="true" /> Launch experience
+                    </button>
+                  ) : (
+                    <div className="showcase-phone-veil">
+                      <span className="showcase-phone-play" />
                     </div>
                   )}
-                  <div className="showcase-phone-veil">
-                    <span className="showcase-phone-play" />
-                  </div>
                 </div>
               )}
               {loadLive && src && (
@@ -118,7 +125,7 @@ export function ShowcaseCard({ design, index }: Props) {
             </div>
           </div>
         </div>
-        <p className="showcase-phone-caption">{src ? "Live preview" : "Preview coming soon"}</p>
+        <p className="showcase-phone-caption">{external && src ? "Opens the live experience" : src ? "Live preview" : "Preview coming soon"}</p>
       </div>
 
       <div className="showcase-copy">
@@ -135,16 +142,23 @@ export function ShowcaseCard({ design, index }: Props) {
             <li key={label}>{label}</li>
           ))}
         </ul>
-        <Price price={design.price} />
+        <Price price={design.price} quote={design.quote} />
         <div className="hero-actions showcase-actions">
-          <Link href={orderable ? `/order/${design.slug}` : `/invitations/${design.slug}`} className="btn btn-primary">
-            {orderable ? "Make it yours" : "See the experience"}
-          </Link>
+          {external && src ? (
+            <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>
+              Launch experience
+            </button>
+          ) : (
+            <Link href={orderable ? `/order/${design.slug}` : `/invitations/${design.slug}`} className="btn btn-primary">
+              {orderable ? "Make it yours" : "See the experience"}
+            </Link>
+          )}
           <Link href={`/invitations/${design.slug}`} className="btn btn-ghost">
             Details
           </Link>
         </div>
       </div>
+      {external && src && <DemoDialog open={open} onClose={close} title={design.title} src={src} slug={design.slug} orderable={orderable} />}
     </article>
   );
 }

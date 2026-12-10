@@ -58,11 +58,12 @@ export const motion = {
     heroOut: [0.0, 0.1],
     orbit: [0.0, 0.92],
     branch: [0.1, 0.24],
-    /** Three showcase cards, one after another across the blank galaxy scroll. */
+    /** Four showcase cards, one after another across the blank galaxy scroll. */
     cards: [
-      [0.14, 0.26],
-      [0.34, 0.46],
-      [0.54, 0.68],
+      [0.13, 0.24],
+      [0.3, 0.41],
+      [0.47, 0.58],
+      [0.64, 0.76],
     ] as const,
   },
 } as const;

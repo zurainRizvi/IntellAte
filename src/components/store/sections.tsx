@@ -99,12 +99,13 @@ export function Steps({ steps }: { steps: { title: string; body: string }[] }) {
 
 export function Packages({ tiers, launchEnds }: { tiers: Tier[]; launchEnds: string }) {
   const ends = new Date(`${launchEnds}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const discounted = tiers.some((t) => t.price.launch < t.price.regular);
   return (
     <>
       <div className="sf-packages">
         {tiers.map((t) => (
           <article key={t.slug} className={`sf-package${t.popular ? " is-popular" : ""}`}>
-            {t.popular && <p className="sf-package-flag">Most chosen</p>}
+            {t.popular && <p className="sf-package-flag">Most popular</p>}
             <h3 className="sf-package-name">{t.name}</h3>
             <p className="sf-package-promise">{t.promise}</p>
             <Price price={t.price} size="lg" />
@@ -123,7 +124,15 @@ export function Packages({ tiers, launchEnds }: { tiers: Tier[]; launchEnds: str
         ))}
       </div>
       <p className="fine-print sf-center">
-        Launch prices until {ends}. A <strong>Personalised Edition</strong> is a new design made from your brief instead of a template.
+        {discounted && <>Launch prices until {ends}. </>}One flat price per invitation, paid after we confirm. A <strong>Personalised Edition</strong> is a new
+        design made from your brief instead of a template.
+      </p>
+      <p className="fine-print sf-center">
+        Need a full business website? Websites are <strong>quoted per project</strong> —{" "}
+        <Link href="/custom" className="text-link">
+          tell us about yours
+        </Link>
+        .
       </p>
     </>
   );

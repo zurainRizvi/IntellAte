@@ -3,11 +3,12 @@ import type { Design, Price as PriceT, TierSlug } from "@/content/schema";
 
 export const formatPKR = (n: number) => `PKR ${new Intl.NumberFormat("en-PK").format(n)}`;
 
-export function Price({ price, size = "md" }: { price?: PriceT; size?: "md" | "lg" }) {
-  if (!price)
+/** A design's price, or "Quote on request" for quote-only work (websites). */
+export function Price({ price, quote = false, size = "md" }: { price?: PriceT; quote?: boolean; size?: "md" | "lg" }) {
+  if (quote || !price)
     return (
       <p className={`sf-price sf-price-${size}`}>
-        <span className="sf-price-now">Quote on request</span>
+        <span className="sf-price-now sf-price-quote">Quote on request</span>
       </p>
     );
   const off = Math.round((1 - price.launch / price.regular) * 100);
@@ -30,6 +31,12 @@ const tierLabel: Record<TierSlug, string> = { essential: "Essential", classic: "
 export function TierBadge({ tier }: { tier: TierSlug }) {
   return <span className={`sf-tier sf-tier-${tier}`}>{tierLabel[tier]}</span>;
 }
+
+/** Designs hosted on their own deployment (3D journeys, websites). */
+export const isExternal = (design: Design) => design.engine === "external" || design.engine === "website";
+
+/** True when a design is priced per project instead of a fixed tier price. */
+export const isQuote = (design: Design) => design.quote || !design.price;
 
 /** Live-demo URL for a design, or null when there is nothing to show yet. */
 export function demoUrl(design: Design): string | null {
@@ -65,11 +72,14 @@ export function DesignCover({ design }: { design: Design }) {
         <img src={design.poster} alt="" className="sf-cover-img" loading="lazy" />
       ) : (
         <div className="sf-cover-art" aria-hidden="true">
+          <span className="sf-cover-glow" />
           <span className="sf-cover-arch" />
+          <span className="sf-cover-orn" />
           <span className="sf-cover-eyebrow">{design.eventLabels.join(" · ")}</span>
           <span className="sf-cover-title">{design.title}</span>
           <span className="sf-cover-rule" />
           <span className="sf-cover-opens">{design.opens}</span>
+          <span className="sf-cover-tag">{design.engine === "website" ? "Live website" : isExternal(design) ? "Live experience" : "Animated scene"}</span>
         </div>
       )}
     </div>

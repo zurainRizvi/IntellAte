@@ -48,7 +48,7 @@ const en = {
   guestCount: "NUMBER OF GUESTS",
   whichEvents: "WHICH EVENTS?",
   note: "A NOTE FOR THE HOSTS",
-  notePlaceholder: "Optional dua or wishes...",
+  notePlaceholder: "A message or good wishes (optional)",
   replyNote: "Your reply will be saved once you confirm.",
   confirm: "Confirm RSVP",
   savedBody: "Your response has been saved on this device. We look forward to the pleasure of your company.",

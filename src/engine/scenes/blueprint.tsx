@@ -208,7 +208,7 @@ export default function Blueprint({ config, slot, eventIndex = 0, playing, reduc
   const place = ev
     ? `translate(${[200, 140, 260, 200][eventIndex % 4]} 128) scale(0.5) translate(-195 -520)`
     : hero
-      ? "translate(195 700) scale(0.62) translate(-195 -520)"
+      ? "translate(195 330) scale(0.7) translate(-195 -520)"
       : "translate(0 0)";
   const tLines = ev ? 0.3 : 0.4;
   const tFill = ev ? 4.4 : 5.8;
