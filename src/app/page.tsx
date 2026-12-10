@@ -14,7 +14,7 @@ import { DesignCard } from "@/components/design-card";
 import { JourneyTimeline } from "@/components/journey-timeline";
 import { BootAttributes, PauseMotionButton } from "@/components/motion-controls";
 import { SceneMount } from "@/components/scene-mount";
-import { ShowcaseCard } from "@/components/showcase-card";
+import { OrbitStory } from "@/components/orbit-story";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CinematicFeature } from "@/components/store/cinematic-feature";
@@ -23,7 +23,6 @@ import { Comparison, FaqList, Features, Packages, SectionHead, Steps } from "@/c
 
 export default function Home() {
   const profile = getProfile();
-  const showcase = getVisibleDesigns({ showcase: true }).slice(0, 4);
   const heroPhone = getVisibleDesigns({ heroPhone: true });
   const categories = getCategories();
   const all = getVisibleDesigns();
@@ -66,13 +65,9 @@ export default function Home() {
               <PauseMotionButton className="text-control" />
             </div>
 
-            {showcase.length > 0 && (
-              <div className="card-slot" aria-label="Signature work">
-                {showcase.map((design, index) => (
-                  <ShowcaseCard key={design.slug} design={design} index={index} />
-                ))}
-              </div>
-            )}
+            <div className="card-slot" aria-label="Why IntellAte">
+              <OrbitStory />
+            </div>
           </div>
         </section>
 

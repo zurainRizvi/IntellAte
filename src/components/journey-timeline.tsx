@@ -59,7 +59,7 @@ export function JourneyTimeline() {
         const selector = `[data-card="${index}"]`;
         const nextStart = cards[index + 1]?.[0];
         const holdEnd = nextStart !== undefined ? nextStart - 0.02 : 0.92;
-        const inDur = span(window);
+        const inDur = span(window) * 0.35;
 
         tl!.fromTo(
           selector,
