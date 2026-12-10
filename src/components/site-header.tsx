@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { NavItem, Profile } from "@/content/schema";
+import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader({
   profile,
@@ -27,6 +28,7 @@ export function SiteHeader({
           ))}
         </ul>
       </nav>
+      <ThemeToggle />
       <Link href={ctaHref} className="btn btn-primary header-cta">
         {ctaLabel}
       </Link>

@@ -17,8 +17,15 @@ declare global {
  *
  * Test overrides: ?motion=reduce, ?webgl=off, ?scene=static.
  */
+export const THEME_KEY = "intellate-theme";
+export type Theme = "light" | "dark";
+
 export const bootScript = `(function(){
 var d=document.documentElement,q=new URLSearchParams(location.search);
+var t=null;try{t=localStorage.getItem('${THEME_KEY}');}catch(e){}
+if(q.get('theme')==='light'||q.get('theme')==='dark')t=q.get('theme');
+if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+d.setAttribute('data-theme',t);
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches||q.get('motion')==='reduce';
 var gl=false;
 if(q.get('webgl')!=='off'){try{var c=document.createElement('canvas');var x=c.getContext('webgl2')||c.getContext('webgl');gl=!!x;var l=x&&x.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(e){}}
