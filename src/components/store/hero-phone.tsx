@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Design } from "@/content/schema";
 import { PhoneFrame, Price, TierBadge, paletteVars } from "./primitives";
+import { ScaledFrame } from "./scaled-frame";
 
 /**
  * A real, running invitation in a phone. Guests can tap through it; the
@@ -36,14 +37,7 @@ export function HeroPhone({ designs }: { designs: Design[] }) {
             design.poster ? <img src={design.poster} alt="" className="sf-cover-img" /> : <div className="sf-cover" />
           )}
           {near && (
-            <iframe
-              key={design.slug}
-              title={`${design.title}, running live`}
-              src={src}
-              className={`sf-try-iframe${loaded === design.slug ? " is-ready" : ""}`}
-              onLoad={() => setLoaded(design.slug)}
-              allow="autoplay"
-            />
+            <ScaledFrame key={design.slug} title={`${design.title}, running live`} src={src} onLoad={() => setLoaded(design.slug)} />
           )}
         </PhoneFrame>
         <p className="sf-try-hint">This is the real invitation — tap it.</p>

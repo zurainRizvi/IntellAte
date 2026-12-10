@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Maximize2, Minimize2, X } from "lucide-react";
+import { ExternalLink, Maximize2, Minimize2, X } from "lucide-react";
+import { ScaledFrame } from "./scaled-frame";
 
 /** Opens a live demo in a phone-sized dialog. Controlled by `open`. */
 export function DemoDialog({
@@ -49,6 +50,11 @@ export function DemoDialog({
           <button type="button" className="preview-icon-btn" onClick={() => setMax((v) => !v)} aria-label={max ? "Exit full screen" : "Full screen"}>
             {max ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
           </button>
+          {src.startsWith("http") && (
+            <a href={src} target="_blank" rel="noopener noreferrer" className="preview-dialog-link">
+              New tab <ExternalLink size={11} aria-hidden="true" />
+            </a>
+          )}
           <Link href={`/invitations/${slug}`} className="preview-dialog-link">
             Details
           </Link>
@@ -64,7 +70,12 @@ export function DemoDialog({
       </div>
       <div className={`preview-stage${max ? " is-max" : ""}`}>
         <div className={`preview-phone${max ? " is-max" : ""}`}>
-          {open && <iframe title={`${title} live demo`} src={src} className="preview-iframe" allow="autoplay; fullscreen" />}
+          {open &&
+            (max ? (
+              <iframe title={`${title} live demo`} src={src} className="preview-iframe" allow="autoplay; fullscreen" />
+            ) : (
+              <ScaledFrame title={`${title} live demo`} src={src} />
+            ))}
         </div>
       </div>
     </dialog>

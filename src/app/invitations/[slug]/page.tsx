@@ -9,6 +9,7 @@ import { fieldsFor } from "@/engine/draft";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { DesignCover, PhoneFrame, Price, TierBadge, demoUrl, paletteVars } from "@/components/store/primitives";
+import { ScaledFrame } from "@/components/store/scaled-frame";
 
 type Params = Promise<{ slug: string }>;
 
@@ -69,7 +70,7 @@ export default async function DesignPage({ params }: { params: Params }) {
           <div className="sf-detail-phone">
             <PhoneFrame className="sf-phone-lg">
               {src ? (
-                <iframe title={`${design.title} live demo`} src={src} className="sf-try-iframe is-ready" allow="autoplay" />
+                <ScaledFrame title={`${design.title} live demo`} src={src} />
               ) : (
                 <DesignCover design={design} />
               )}

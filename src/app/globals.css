@@ -365,10 +365,10 @@ html[data-scene="live"] .live-only {
   position: relative;
 }
 .showcase-phone-bezel {
-  width: 8.6rem;
-  height: 16.2rem;
-  padding: 0.38rem;
-  border-radius: 1.2rem;
+  width: 10.6rem;
+  height: 22.9rem;
+  padding: 0.42rem;
+  border-radius: 1.7rem;
   background:
     linear-gradient(160deg, #3a342e 0%, #1a1714 45%, #0e0c0a 100%);
   box-shadow:
@@ -392,7 +392,7 @@ html[data-scene="live"] .live-only {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: 1.05rem;
+  border-radius: 1.35rem;
   background: var(--sc-bg, #f7f1e8);
 }
 .showcase-phone-poster {
@@ -708,8 +708,9 @@ html[data-scene="live"] [data-card] {
     font-size: 0.8rem;
   }
   .showcase-phone-bezel {
-    width: 5.6rem;
-    height: 10.6rem;
+    width: 7.2rem;
+    height: 15.6rem;
+    border-radius: 1.2rem;
   }
   .showcase-phone-caption {
     display: none;
@@ -1429,3 +1430,18 @@ html[data-scene="live"] [data-card] {
   background: #25d366; color: #fff; box-shadow: 0 12px 30px -10px rgb(var(--shadow-rgb) / 0.6);
 }
 body:has(.noor-card) .sf-wa { display: none; }
+
+/* Real-phone viewport, scaled to fit (ScaledFrame) */
+.sf-scaled { position: absolute; inset: 0; overflow: hidden; }
+.sf-scaled-iframe {
+  position: absolute; top: 50%; left: 50%;
+  width: 390px; height: 844px; border: 0;
+  transform-origin: center center;
+  opacity: 0; transition: opacity 400ms ease; background: transparent;
+}
+.sf-scaled-iframe.is-ready { opacity: 1; }
+.sf-scaled-iframe.is-inert { pointer-events: none; }
+.showcase-iframe .sf-scaled-iframe { pointer-events: none; }
+.showcase-card.is-active .showcase-iframe .sf-scaled-iframe { pointer-events: auto; }
+.preview-phone { position: relative; aspect-ratio: 390 / 844; height: 100%; width: auto; max-width: 100%; }
+.preview-phone.is-max { aspect-ratio: auto; width: 100%; height: 100%; }

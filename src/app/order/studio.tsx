@@ -9,6 +9,7 @@ import type { EditableField } from "@/engine/editable";
 import { cardConfig, type CardConfig, type Text } from "@/engine/schema";
 import { LIVE_MESSAGE } from "@/components/live-card";
 import { PhoneFrame, formatPKR } from "@/components/store/primitives";
+import { ScaledFrame } from "@/components/store/scaled-frame";
 import { submitOrderRequest, type OrderActionState } from "./actions";
 
 const tierOrder: TierSlug[] = ["signature", "premium", "atelier"];
@@ -155,14 +156,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
       <div className="sf-studio-phone">
         <div className="sf-studio-sticky">
           <PhoneFrame className="sf-phone-lg">
-            <iframe
-              ref={frameRef}
-              title={`${design.title} — your preview`}
-              src={`/invitations/${design.slug}/preview?embed=1&live=1`}
-              className="sf-try-iframe is-ready"
-              onLoad={post}
-              allow="autoplay"
-            />
+            <ScaledFrame frameRef={frameRef} title={`${design.title} — your preview`} src={`/invitations/${design.slug}/preview?embed=1&live=1`} onLoad={post} />
           </PhoneFrame>
           <p className="sf-try-hint">Live preview — updates as you type.</p>
         </div>

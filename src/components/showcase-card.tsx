@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import Link from "next/link";
 import type { Design } from "@/content/schema";
 import { demoUrl, Price, TierBadge } from "./store/primitives";
+import { ScaledFrame } from "./store/scaled-frame";
 
 type Props = {
   design: Design;
@@ -106,12 +107,11 @@ export function ShowcaseCard({ design, index }: Props) {
                   </div>
                 </div>
               )}
-              {loadLive && (
-                <iframe
+              {loadLive && src && (
+                <ScaledFrame
                   title={`${design.title} preview`}
-                  src={src ?? undefined}
+                  src={src}
                   className={`showcase-iframe${iframeReady ? " is-ready" : ""}`}
-                  loading="lazy"
                   onLoad={() => setIframeReady(true)}
                 />
               )}
