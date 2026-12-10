@@ -362,7 +362,7 @@ export const designs: DesignInput[] = [
   },
   // -------------------------------------------------------------- Cinematic
   {
-    meta: draft("Separate 3D deployment (Lantern Journey) — publish once its anonymised URL is live."),
+    meta: published("Separate fictional deployment at https://lantern-journey.vercel.app."),
     slug: "lantern-journey",
     title: "Lantern Journey",
     eyebrow: "Walk through your wedding in 3D",
@@ -373,6 +373,7 @@ export const designs: DesignInput[] = [
     tier: "atelier",
     price: { regular: 75000, launch: 60000 },
     engine: "external",
+    liveUrl: "https://lantern-journey.vercel.app",
     opens: "Scroll to walk in",
     eventLabels: ["Mehndi", "Baraat", "Walima"],
     highlights: ["Real-time 3D", "Characters & venues", "Ambient sound", "Lanterns form your names"],
@@ -438,7 +439,7 @@ export const designs: DesignInput[] = [
   },
   // --------------------------------------------------------------- Websites
   {
-    meta: draft("Northbeam classic site — publish once the anonymised deployment URL is live."),
+    meta: published("Separate fictional deployment at https://northbeam-classic.vercel.app."),
     slug: "northbeam-classic",
     title: "Northbeam — Classic",
     eyebrow: "Business website",
@@ -448,6 +449,7 @@ export const designs: DesignInput[] = [
     tier: "atelier",
     price: { regular: 150000, launch: 120000 },
     engine: "website",
+    liveUrl: "https://northbeam-classic.vercel.app",
     opens: "Browse the live site",
     eventLabels: ["Website"],
     highlights: ["Static, fast", "Project gallery", "Plan explorer", "Lead forms"],
@@ -455,7 +457,7 @@ export const designs: DesignInput[] = [
     editable: [],
   },
   {
-    meta: draft("Northbeam Viking site — publish once the anonymised deployment URL is live."),
+    meta: published("Separate fictional deployment at https://northbeam-viking.vercel.app."),
     slug: "northbeam-viking",
     title: "Northbeam — Bold",
     eyebrow: "Business website",
@@ -465,6 +467,7 @@ export const designs: DesignInput[] = [
     tier: "atelier",
     price: { regular: 180000, launch: 145000 },
     engine: "website",
+    liveUrl: "https://northbeam-viking.vercel.app",
     opens: "Browse the live site",
     eventLabels: ["Website"],
     highlights: ["GSAP motion", "Hero video", "Smooth scroll", "Editorial type"],
@@ -472,7 +475,7 @@ export const designs: DesignInput[] = [
     editable: [],
   },
   {
-    meta: draft("Northbeam cinematic 3D site — publish once the anonymised deployment URL is live."),
+    meta: published("Separate fictional deployment at https://northbeam-cinematic.vercel.app."),
     slug: "northbeam-cinematic",
     title: "Northbeam — Cinematic",
     eyebrow: "Business website",
@@ -482,6 +485,7 @@ export const designs: DesignInput[] = [
     tier: "atelier",
     price: { regular: 300000, launch: 250000 },
     engine: "website",
+    liveUrl: "https://northbeam-cinematic.vercel.app",
     opens: "Fly into the 3D world",
     eventLabels: ["Website"],
     highlights: ["Three.js world", "Day to night", "Characters", "Voice lines"],

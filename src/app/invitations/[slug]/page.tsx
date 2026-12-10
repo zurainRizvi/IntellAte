@@ -127,6 +127,11 @@ export default async function DesignPage({ params }: { params: Params }) {
                   Open full screen
                 </Link>
               )}
+              {src?.startsWith("http") && (
+                <a href={src} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                  Open the live site ↗
+                </a>
+              )}
             </div>
 
             {groups.length > 0 && (
