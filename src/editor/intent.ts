@@ -92,6 +92,30 @@ export function parseCity(s: string): string | null {
   return CITIES.find((c) => new RegExp(`\\b${c}\\b`, "i").test(s)) ?? null;
 }
 
+const VENUE_SUFFIX =
+  "Hall|Halls|Banquet|Banquets|Marquee|Marquees|Garden|Gardens|Lawn|Lawns|Hotel|Club|Courtyard|House|Farm|Farmhouse|Centre|Center|Restaurant|Rooftop|Terrace|Palace|Pavilion|Grounds|Arena|Auditorium|Lounge|Cafe|Café|Inn|Resort|Masjid|Mosque|Studio|Gallery|Mall|Plaza|Manor|Villa|Residence|Haveli|Gymkhana";
+const NOT_VENUE = /^(Jumu'?ah|Maghrib|Isha|Asr|Zuhr|Fajr|Noon|Midnight|Sunset|Home|Our|My|The|Night|Mehndi|Baraat|Barat|Walima|Waleema|Nikah|Dholki)$/i;
+
+/** A venue name: "at Pearl Garden Hall", "venue: The Orchard", or a capitalised phrase ending in Hall, Marquee, Hotel… */
+export function parseVenue(s: string): string | null {
+  const clean = (v: string) => {
+    let words = v.trim().split(/\s+/);
+    while (words.length && (parseCity(words[words.length - 1]) || /^(on|in|at|for|from|and)$/i.test(words[words.length - 1]))) words = words.slice(0, -1);
+    const out = words.join(" ").replace(/^the\s+/i, "");
+    if (!out || NOT_VENUE.test(out) || /^(January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/i.test(out)) return null;
+    if (parseCity(out)?.toLowerCase() === out.toLowerCase()) return null;
+    return out.slice(0, 120);
+  };
+  const cap = "(?:\\p{Lu}[\\p{L}'&.-]*|of|the|e|ul)";
+  const explicit = new RegExp(`\\b(?:[Vv]enue(?:\\s+is)?:?|[Hh]eld at|[Ll]ocation:?|at)\\s+(?:the\\s+)?(\\p{Lu}[\\p{L}'&.-]*(?:\\s+${cap}){0,5})`, "gu");
+  for (const m of s.matchAll(explicit)) {
+    const v = clean(m[1]);
+    if (v && (/^(venue|held at|location)/i.test(m[0]) || new RegExp(`\\b(${VENUE_SUFFIX})\\b`, "i").test(v) || v.split(" ").length >= 2)) return v;
+  }
+  const suffixed = new RegExp(`((?:\\p{Lu}[\\p{L}'&.-]*\\s+){0,4}(?:${VENUE_SUFFIX}))\\b`, "u").exec(s);
+  return suffixed ? clean(suffixed[1]) : null;
+}
+
 const STOP = new Set([
   "A", "An", "The", "And", "For", "Of", "In", "On", "At", "With", "Our", "My", "We", "I", "Me", "Make", "Please", "Mehndi", "Baraat", "Barat", "Walima", "Waleema",
   "Nikah", "Wedding", "Shaadi", "Dholki", "Engagement", "Aqiqah", "Birthday", "Anniversary", "Grand", "Opening", "Gala", "Handover", "Baby", "Son", "Daughter",
@@ -235,8 +259,25 @@ export function recipeFromSentence(s: string, today = new Date()): Understanding
     understood.push(time);
   }
 
+  const venue = parseVenue(s);
+  if (venue) {
+    r = { ...r, events: r.events.map((e, i) => (i === 0 ? { ...e, venue } : e)) };
+    understood.push(venue);
+  } else missing.push("the venue");
+
   const tone = parseTone(s) ?? "warm";
   r = applyWording({ ...r, tone }, tone);
+  // "turning 30", "30th birthday", "25th anniversary" → the number goes into the invitation line.
+  const age = /\bturning\s+(\d{1,3})\b|\b(\d{1,3})(?:st|nd|rd|th)\s+(?:birthday|anniversary)\b/i.exec(s);
+  const n = age ? Number(age[1] ?? age[2]) : 0;
+  if (n > 0 && n < 150 && (occasion === "birthday" || occasion === "anniversary")) {
+    const word = occasion === "birthday" ? "birthday" : "anniversary";
+    const ord = `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+    const withAge = (t: { en: string; ur?: string }) => (new RegExp(`\\b${word}\\b`, "i").test(t.en) && !/\d/.test(t.en) ? { ...t, en: t.en.replace(new RegExp(`\\b${word}\\b`, "i"), `${ord} ${word}`) } : t);
+    const line = r.host.subline ? withAge(r.host.subline) : undefined;
+    r = line && line !== r.host.subline ? { ...r, host: { ...r.host, subline: line } } : { ...r, headline: withAge(r.headline) };
+    understood.push(`${ord} ${word}`);
+  }
   if (/\burdu\b/i.test(s)) r = { ...r, locale: { default: /urdu first|in urdu/i.test(s) ? "ur" : "en", bilingual: true } };
   if (/\bno music\b/i.test(s)) r = { ...r, music: "off" };
 

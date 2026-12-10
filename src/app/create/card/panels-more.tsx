@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, FileText, Film, ImageIcon, RotateCcw, Shuffle, Trash2, Upload } from "lucide-react";
 import type { EditorAction } from "@/editor/actions";
-import { fontPairs, motifs, entrances, type Mood } from "@/editor/catalog";
+import { directions, entrances, fontPairs, motifs, type Mood } from "@/editor/catalog";
 import { oklchToHex } from "@/editor/color";
 import { mediaLibrary } from "@/editor/media";
 import { colourEntries, textEntries, type TextEntry } from "@/editor/paths";
@@ -141,27 +141,53 @@ export function EveryColour({ recipe, config, act }: { recipe: Recipe; config: C
 
 /* ------------------------------------------------------- theme generator */
 
-const THEME_MOODS: Mood[] = ["elegant", "royal", "dreamy", "playful", "modern", "romantic", "calm", "festive"];
+const BRIGHT: Mood[] = ["festive", "playful", "bold", "modern"];
+const SOFT: Mood[] = ["calm", "elegant", "minimal", "spiritual"];
+const MOTIFS_BY_MOOD: Partial<Record<Mood, string[]>> = {
+  festive: ["confetti", "stars", "lanterns"],
+  playful: ["confetti", "stars", "birds"],
+  bold: ["confetti", "stars", "none"],
+  modern: ["none", "stars", "confetti"],
+  corporate: ["none", "stars"],
+  minimal: ["none", "leaves"],
+  calm: ["leaves", "birds", "fireflies"],
+  romantic: ["petals", "fireflies", "birds"],
+  dreamy: ["fireflies", "stars", "petals"],
+  elegant: ["petals", "stars", "lanterns"],
+  royal: ["lanterns", "petals", "stars"],
+  traditional: ["lanterns", "petals"],
+  spiritual: ["stars", "lanterns", "leaves"],
+  warm: ["lanterns", "fireflies", "petals"],
+};
+const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
 
-/** A whole new theme from one press: harmonious colour, matching type, motif and opening. */
-export function ThemeGenerator({ act }: { act: Act }) {
+/**
+ * A fresh colour, type, motif and opening that suit the design's mood: a party
+ * stays bright and saturated, a nikah stays calm. Each press is a new variation.
+ */
+export function ThemeGenerator({ recipe, act }: { recipe: Recipe; act: Act }) {
   const [last, setLast] = useState<string | null>(null);
   const generate = () => {
-    const mood = THEME_MOODS[Math.floor(Math.random() * THEME_MOODS.length)];
-    const dark = Math.random() < 0.45;
+    const d = directions.find((x) => x.slug === recipe.base);
+    const mood = pick<Mood>(d?.moods.length ? d.moods : ["elegant"]);
+    const bright = BRIGHT.includes(mood);
+    const soft = SOFT.includes(mood);
+    const dark = Math.random() < (bright ? 0.6 : d?.tone === "dark" ? 0.7 : 0.35);
     const hue = Math.floor(Math.random() * 360);
-    const color = oklchToHex({ l: dark ? 0.34 : 0.55, c: 0.09 + Math.random() * 0.08, h: hue });
-    const fonts = fontPairs.filter((p) => p.moods.includes(mood));
-    const pair = (fonts.length ? fonts : fontPairs)[Math.floor(Math.random() * (fonts.length || fontPairs.length))];
-    const motif = motifs[Math.floor(Math.random() * motifs.length)].id;
-    const entrance = entrances[Math.floor(Math.random() * entrances.length)].id;
+    const chroma = bright ? 0.16 + Math.random() * 0.05 : soft ? 0.06 + Math.random() * 0.05 : 0.09 + Math.random() * 0.06;
+    const color = oklchToHex({ l: dark ? 0.36 : bright ? 0.6 : 0.55, c: chroma, h: hue });
+    const fonts = fontPairs.filter((p) => p.moods.includes(mood) && p.display !== recipe.fonts?.display);
+    const pair = pick(fonts.length ? fonts : fontPairs);
+    const motifIds = MOTIFS_BY_MOOD[mood] ?? motifs.map((m) => m.id);
+    const motif = pick(motifs.filter((m) => motifIds.includes(m.id))).id;
+    const entrance = pick(entrances).id;
     act([
       { type: "setPalette", palette: { kind: "custom", color, mode: dark ? "dark" : "light" } },
       { type: "setFonts", pair: pair.id },
       { type: "setMotif", motif },
       { type: "setEntrance", entrance },
     ]);
-    setLast(`${mood}, ${dark ? "dark" : "light"} ${color}, ${pair.display}`);
+    setLast(`${mood}, ${dark ? "dark" : "light"} ${color}, ${pair.display}, ${motif === "none" ? "no motif" : motif}`);
   };
   return (
     <Group title="Generate a theme" hint="Press for a fresh colour, type, motif and opening that work together. Undo brings back the last one.">

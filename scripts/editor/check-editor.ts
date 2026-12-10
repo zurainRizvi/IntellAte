@@ -15,6 +15,7 @@ import { cardConfigs } from "@/cards";
 import { applyAll } from "@/editor/actions";
 import { mediaLibrary } from "@/editor/media";
 import { composeCard, recipeFromCard, starterRecipe, type PaletteChoice, type Recipe } from "@/editor/recipe";
+import { respondWithRules } from "@/editor/assistant/rules";
 import { recipeFromSentence } from "@/editor/intent";
 
 const failures: string[] = [];
@@ -93,6 +94,22 @@ for (const slug of Object.keys(cardConfigs)) {
   const c2 = composeCard(edited).config;
   if (c2.entrance.tapLabel.en !== "Tap to open" || c2.layout.schedules !== "together" || c2.media.opening?.video !== mediaLibrary[0].video || !c2.events[0].look.backdrop.includes("/uploads/abc123-test"))
     failures.push(`${slug}: an exact edit didn't reach the card`);
+}
+
+// Assistant regressions found in browser testing (2026-12-11).
+{
+  const today = new Date("2027-01-01T12:00:00");
+  const nikah = recipeFromSentence("A calm navy and silver nikah for Amal and Hadi in Lahore on 16 October 2027 at 4 pm, at Pearl Garden Hall", today).recipe;
+  if (nikah.events[0].venue !== "Pearl Garden Hall") failures.push(`venue from a sentence: got "${nikah.events[0].venue}"`);
+  const bday = recipeFromSentence("Birthday party for Daniya turning 30 on 17 July 2027, rooftop at Skyline Terrace, Karachi", today).recipe;
+  if (bday.events[0].venue !== "Skyline Terrace" || !/30th birthday/.test(bday.host.subline?.en ?? "")) failures.push("birthday venue or age missing");
+  const rm = recipeFromCard("rang-mahal")!;
+  const moved = respondWithRules("move the mehndi to 12 November 2027", rm);
+  if (moved.replace || !moved.actions.some((x) => x.type === "setEvent")) failures.push("an edit request rebuilt the card");
+  const head = respondWithRules("make the headline: Two hearts, one promise", rm);
+  if (!head.actions.some((x) => x.type === "setText" && x.field === "headline")) failures.push("headline request not understood");
+  const tone = respondWithRules("change the message to more formal", rm);
+  if (!tone.actions.some((x) => x.type === "setTone")) failures.push("tone request taken as exact text");
 }
 
 console.log(`${count} compositions checked.`);

@@ -243,7 +243,7 @@ export function LookPanel({ recipe, act, config }: P & { config: CardConfig }) {
   const currentDisplay = recipe.fonts?.display ?? cardConfigs[recipe.base]?.look.fonts.display;
   return (
     <>
-      <ThemeGenerator act={act} />
+      <ThemeGenerator recipe={recipe} act={act} />
       <Group title="Palette" hint="Every palette is checked for readability. Text colours are tuned automatically when needed.">
         <div className="cx-swatches">
           <button type="button" className="cx-swatch-btn" aria-pressed={recipe.palette.kind === "base"} onClick={() => act([{ type: "setPalette", palette: { kind: "base" } }])}>

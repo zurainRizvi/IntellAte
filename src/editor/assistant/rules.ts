@@ -2,7 +2,7 @@ import type { EntranceKind } from "@/engine/schema";
 import { directions, entrances, fontPairs, motifs, musicTracks, occasions, scenes, type Mood } from "../catalog";
 import { hexToOklch } from "../color";
 import type { EditorAction } from "../actions";
-import { darkWanted, parseCity, parseColours, parseDates, parseKind, parseMoods, parseNames, parseOccasion, parseTime, parseTone, rankDirections, recipeFromSentence } from "../intent";
+import { darkWanted, parseCity, parseColours, parseDates, parseKind, parseMoods, parseNames, parseOccasion, parseTime, parseTone, parseVenue, rankDirections, recipeFromSentence } from "../intent";
 import { type Recipe } from "../recipe";
 import type { AssistantReply } from "./types";
 
@@ -73,7 +73,8 @@ export function respondWithRules(message: string, recipe: Recipe, opts: { first?
 
   // 1. A description of the whole event → rebuild the card from it.
   const describes = parseOccasion(s) && (parseDates(s).length > 0 || parseNames(s, parseOccasion(s)) !== null || s.split(/\s+/).length > 7);
-  if (opts.first || (describes && !/\b(add|another|also|change|instead|remove)\b/i.test(s))) {
+  const editing = /\b(add|another|also|change|instead|remove|move|moved|reschedule|shift|postpone|push|bring forward|update|edit|fix|correct|rename|set)\b/i.test(s);
+  if (opts.first || (describes && !editing)) {
     const u = recipeFromSentence(s);
     const top = u.ranked.slice(0, 3);
     const got = u.understood.length ? `Got it: ${u.understood.join(", ")}.` : "Here's a first draft.";
@@ -85,6 +86,28 @@ export function respondWithRules(message: string, recipe: Recipe, opts: { first?
       replace: u.recipe,
       directions: top.map((d) => d.slug),
       suggestions: ["Make it more elegant", "Use a dark palette", "Formal wording", "Open with a wax seal"],
+    };
+  }
+
+  // 1b. Exact wording for one line: "make the headline: Two hearts, one promise".
+  const line = /\b(headline|heading|title|tagline|greeting|invitation line|main message|message|farewell(?: title)?|whatsapp message|share message)\b\s*(?:to|:|=|should be|should say|says?|as|reads?)\s*["“'‘]?(.{2,200}?)["”'’]?\s*$/i.exec(s);
+  if (line && !(parseTone(line[2]) && line[2].trim().split(/\s+/).length <= 3)) {
+    const which = line[1].toLowerCase();
+    const field =
+      /headline|heading|title|tagline/.test(which) && !/farewell/.test(which)
+        ? "headline"
+        : /greeting|invitation line/.test(which)
+          ? "wording.greeting"
+          : /farewell/.test(which)
+            ? "farewell.title"
+            : /whatsapp|share/.test(which)
+              ? "share.message"
+              : "wording.body";
+    const value = line[2].trim();
+    return {
+      reply: `Done: the ${which} now reads “${value}”. Add the Urdu version in the Words tab if you'd like both languages.`,
+      actions: [{ type: "setText", field, value: { en: value } }],
+      suggestions: ["Formal wording", "Show me other styles"],
     };
   }
 
@@ -150,11 +173,18 @@ export function respondWithRules(message: string, recipe: Recipe, opts: { first?
     const patch: Record<string, string> = {};
     if (dates[0] && !/\b(rsvp|reply by)\b/i.test(s)) patch.date = dates[0];
     if (time) patch.time = time;
-    const venue = /\b(?:venue|hall|at|held at|location)\s+(?:is\s+)?((?:\p{Lu}[\p{L}'&-]*\s?){1,5}(?:Hall|Banquet|Marquee|Garden|Lawn|Hotel|Club|Courtyard|House|Farm|Centre|Center|Restaurant|Rooftop)?)/u.exec(s);
-    if (venue && !parseCity(venue[1]) && /\b(venue|hall|banquet|marquee|garden|lawn|hotel|club|farm|restaurant|rooftop|held at)\b/i.test(s)) patch.venue = venue[1].trim();
+    const venue = parseVenue(s);
+    if (venue) patch.venue = venue;
     if (Object.keys(patch).length && recipe.events[i]) {
       actions.push({ type: "setEvent", index: i, patch });
       said.push(`Updated the ${recipe.events[i].name.en}${patch.date ? " date" : ""}${patch.time ? " time" : ""}${patch.venue ? " venue" : ""}.`);
+      if (patch.date) {
+        const fmt = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+        const before = recipe.events.slice(0, i).find((e) => e.date > patch.date);
+        const after = recipe.events.slice(i + 1).find((e) => e.date < patch.date);
+        const clash = before ?? after;
+        if (clash) said.push(`Heads up: the ${clash.name.en} is on ${fmt(clash.date)}, so the order looks off. Tell me its new date too, e.g. "move the ${clash.name.en.toLowerCase()} to …".`);
+      }
     }
   }
   const rsvpDate = /\b(rsvp|reply by)\b/i.test(s) ? dates[0] : undefined;
@@ -334,6 +364,11 @@ export function respondToDocument(name: string, text: string, recipe: Recipe, op
   if (city && city !== recipe.city) {
     actions.push({ type: "setCity", city });
     found.push(city);
+  }
+  const venue = parseVenue(clean);
+  if (venue) {
+    actions.push({ type: "setEvent", index: 0, patch: { venue } });
+    found.push(venue);
   }
   if (!actions.length)
     return {
