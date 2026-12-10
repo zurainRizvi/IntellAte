@@ -1,0 +1,145 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { useCard } from "../context";
+
+export function Ornament({ color }: { color?: string }) {
+  const { config } = useCard();
+  const c = color ?? config.look.colors.gold;
+  return (
+    <div className="nc-ornament" style={{ color: c }} aria-hidden>
+      <span className="nc-ornament-line" />
+      <span className="nc-ornament-diamond">◇</span>
+      <span className="nc-ornament-line" />
+    </div>
+  );
+}
+
+/** One snap page. The shell never animates; décor lives on child elements. */
+export function Page({
+  className = "",
+  id,
+  style,
+  children,
+}: {
+  className?: string;
+  id?: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      style={{ width: "100%", margin: 0, borderRadius: 0, transform: "none", ...style }}
+      className={`nc-page nc-snap ${className}`}
+    >
+      {children}
+    </section>
+  );
+}
+
+/** Scroll the card one snap-page down from the page containing `from`. */
+export function scrollCardDown(scroller: HTMLElement | null, from?: HTMLElement | null) {
+  if (!scroller) return;
+  const pages = Array.from(scroller.querySelectorAll<HTMLElement>(".nc-snap"));
+  const current = from?.closest(".nc-snap") as HTMLElement | null;
+  const idx = current ? pages.indexOf(current) : -1;
+  const next = idx >= 0 ? pages[idx + 1] : null;
+  if (next) {
+    const top = scroller.scrollTop + next.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scroller.scrollTo({ top, behavior: "smooth" });
+    return;
+  }
+  scroller.scrollBy({ top: scroller.clientHeight, behavior: "smooth" });
+}
+
+export function ScrollDownHint({
+  color = "rgba(255, 248, 232, 0.95)",
+  glow = "rgba(224, 192, 117, 0.85)",
+  placement = "footer",
+  style,
+}: {
+  color?: string;
+  glow?: string;
+  /** `footer` pins to the bottom of a one-viewport page; `afterContent` flows under content. */
+  placement?: "footer" | "afterContent";
+  style?: React.CSSProperties;
+}) {
+  const { t, isRtl, scrollerRef } = useCard();
+  const ref = useRef<HTMLButtonElement>(null);
+  const isFlow = placement === "afterContent";
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={`nc-scroll-hint${isRtl ? " is-rtl" : ""}`}
+      aria-label={t("scrollDownAria")}
+      onClick={() => scrollCardDown(scrollerRef.current, ref.current)}
+      style={
+        {
+          "--scroll-hint-color": color,
+          "--scroll-hint-glow": glow,
+          position: isFlow ? "relative" : "absolute",
+          left: isFlow ? undefined : 0,
+          right: isFlow ? undefined : 0,
+          bottom: isFlow ? undefined : "max(10px, calc(env(safe-area-inset-bottom, 0px) + 6px))",
+          zIndex: 6,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 3,
+          width: isFlow ? "100%" : undefined,
+          margin: isFlow ? "8px auto 0" : 0,
+          padding: isFlow ? "6px 12px 10px" : "6px 12px",
+          border: "none",
+          background: "transparent",
+          cursor: "pointer",
+          WebkitTapHighlightColor: "transparent",
+          pointerEvents: "auto",
+          touchAction: "manipulation",
+          ...style,
+        } as React.CSSProperties
+      }
+    >
+      <span className="nc-scroll-hint-label">{t("scrollDown")}</span>
+      <span className="nc-scroll-hint-chevron" aria-hidden />
+    </button>
+  );
+}
+
+/**
+ * Mounts children only when the guest approaches this slot, keeping a
+ * full-viewport snap placeholder so scroll rhythm stays stable.
+ */
+export function LazySnap({ children, rootMargin = "220% 0px" }: { children: React.ReactNode; rootMargin?: string }) {
+  const { scrollerRef } = useCard();
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
+
+  useEffect(() => {
+    if (active) return;
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setActive(true);
+          observer.disconnect();
+        }
+      },
+      { root: scrollerRef.current, rootMargin, threshold: 0.01 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [active, rootMargin, scrollerRef]);
+
+  if (active) return <>{children}</>;
+  return (
+    <div
+      ref={ref}
+      className="nc-snap nc-lazy-placeholder"
+      aria-hidden
+      style={{ width: "100%", flexShrink: 0, pointerEvents: "none", background: "transparent" }}
+    />
+  );
+}

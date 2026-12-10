@@ -1,0 +1,146 @@
+/* Entrance lab (dev tool). Self-contained; ignores the site theme. */
+.ent-lab {
+  min-height: 100dvh;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 20px 60px;
+  background: #1b1917;
+  color: #efe9df;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+.ent-lab--bare {
+  padding: 0;
+  gap: 0;
+  display: block;
+  background: #000;
+}
+.ent-lab-panel {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.ent-lab-panel h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.ent-lab-note,
+.ent-lab-status {
+  margin: 0;
+  font-size: 13px;
+  color: #b8afa2;
+}
+.ent-lab-status { min-height: 2.6em; }
+.ent-lab-panel fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ent-lab-panel legend {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8f877c;
+  margin-bottom: 8px;
+}
+.ent-lab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ent-lab-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #3d3832;
+  background: #26231f;
+  color: #efe9df;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+.ent-lab-chips button[aria-pressed="true"] {
+  background: #efe9df;
+  color: #1b1917;
+  border-color: #efe9df;
+}
+.ent-lab-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+.ent-lab-link {
+  color: #d9c08a;
+  font-size: 13px;
+}
+.ent-lab-frame {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 40px;
+  box-shadow: 0 0 0 10px #0d0c0b, 0 0 0 11px #3a352f, 0 30px 80px rgb(0 0 0 / 0.5);
+  background: #000;
+}
+.ent-lab-frame--bare {
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ent-lab-opened {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+.ent-lab-opened h2 {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.ent-lab-opened p {
+  margin: 0;
+  font-size: 18px;
+}
+.ent-lab-opened__date {
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-size: 14px !important;
+}
+.ent-lab-replay {
+  position: absolute;
+  left: 50%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 0;
+  background: #1b1917;
+  color: #efe9df;
+  font: 500 14px system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+}
+/* The site-wide concierge floats over the phone frame; hide it on the lab page only. */
+body:has(.ent-lab) .concierge {
+  display: none;
+}
