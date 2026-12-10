@@ -1,6 +1,24 @@
 # "Create your own" editor: plan
 
-Status: **draft for the owner's approval** (11 Dec 2026). Nothing below is built yet.
+Status: **approved with changes** (11 Dec 2026). The owner's decisions below override anything later in this document.
+
+## 0. Owner decisions (11 Dec 2026)
+1. **Contact details stay hidden.** The site never shows the owner's email or phone, and they are never committed to code. Visitors submit a request; the owner reaches out. Requests are delivered by a server-side inbox:
+   - a Google Apps Script web app in the owner's own Google account (free): it appends a row to a Sheet and emails the owner;
+   - its URL lives only in the `REQUEST_INBOX_URL` env var;
+   - in development, requests are also written to `.data/requests/`.
+
+   The WhatsApp/email "send it yourself" hand-off is removed from the editor.
+2. **The LLM is free: the owner's existing setup.** The "personal LLM" is the IntellAte assistant in `~/LLM`. It writes with free **Groq** models first (gpt-oss-120b, qwen3.8-27b, gpt-oss-20b), then free **Cloudflare Workers AI** (gpt-oss-120b/20b), then Gemini, with Qwen on the Mac as a last resort. Both Groq and Cloudflare expose OpenAI-compatible endpoints, so the website uses the same chain: `GROQ_API_KEY`, then `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`, then the rule-based assistant. Optionally `INTELLATE_LLM_BASE_URL` points at any other OpenAI-compatible endpoint, e.g. the Mac's Qwen through a free Cloudflare Tunnel.
+
+   Gemini is **not** used on the website: its free tier may use prompts for training, and visitors' names and dates should not go there.
+3. **Custom designs are quote only.** The editor shows "Quote on request", not a price. The request carries an internal tier estimate for the owner.
+4. **Anything the editor can't make** (or that is very hard) is captured as a wish. The assistant adds it to the request notes, the visitor submits, and the owner follows up.
+5. **Footage-led looks:** do the best the editor can. The preview shows the direction's own film. The request flags "new film needed" so the studio can make a fresh one; code-scene looks need nothing extra.
+
+---
+
+Original draft follows (superseded where §0 says otherwise).
 
 The editor is where a visitor makes an invitation to their own taste, sees it live on a real phone, and orders it. An assistant helps them. It runs on the same Noor engine and design rules as the 15 catalogue cards, so whatever a visitor makes is something the studio can deliver.
 

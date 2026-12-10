@@ -36,6 +36,7 @@ export default async function DesignPage({ params }: { params: Params }) {
   const tier = getTiers().find((t) => t.slug === design.tier);
   const src = demoUrl(design);
   const orderable = design.engine === "noor";
+  const studioBrief = design.category === "websites" ? "/create/website" : design.category === "cinematic" ? "/create/cinematic" : "/create";
 
   // QR to open the full-screen demo on a phone (same host as this request).
   let qr: string | null = null;
@@ -59,7 +60,7 @@ export default async function DesignPage({ params }: { params: Params }) {
       <SiteHeader
         profile={profile}
         navigation={getNavigation()}
-        ctaHref={orderable ? `/order/${design.slug}` : "/custom"}
+        ctaHref={orderable ? `/order/${design.slug}` : studioBrief}
         ctaLabel={orderable ? "Make it yours" : "Start a project"}
       />
       <main id="main" className="content-page sf-page">
@@ -119,7 +120,7 @@ export default async function DesignPage({ params }: { params: Params }) {
                   Make it yours
                 </Link>
               ) : (
-                <Link href="/custom" className="btn btn-primary">
+                <Link href={studioBrief} className="btn btn-primary">
                   Start a project like this
                 </Link>
               )}

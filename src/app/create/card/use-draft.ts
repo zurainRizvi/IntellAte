@@ -1,0 +1,108 @@
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { applyAll, type EditorAction } from "@/editor/actions";
+import { composeCard, parseRecipe, starterRecipe, type Recipe } from "@/editor/recipe";
+import { decodeRecipe } from "@/editor/share";
+
+const STORAGE = "intellate-create:v1";
+
+const composes = (r: Recipe) => {
+  try {
+    composeCard(r);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * The editor's state: one Recipe with undo/redo. Every change is a commit;
+ * consecutive commits with the same `key` (typing in one field) merge into one
+ * undo step. Restores from a share link (#d=…) first, then this device.
+ */
+export function useDraft() {
+  const [stack, setStack] = useState<{ items: Recipe[]; at: number; key: string | null }>(() => ({ items: [starterRecipe("nikah")], at: 0, key: null }));
+  const [ready, setReady] = useState(false);
+  const [fromLink, setFromLink] = useState(false);
+  const recipe = stack.items[stack.at];
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const hash = window.location.hash.match(/#d=([A-Za-z0-9_-]+)/)?.[1];
+      let restored: Recipe | null = null;
+      if (hash) {
+        restored = await decodeRecipe(hash);
+        if (restored && !cancelled) setFromLink(true);
+      }
+      if (!restored) {
+        try {
+          restored = parseRecipe(JSON.parse(localStorage.getItem(STORAGE) ?? "null"));
+        } catch {}
+      }
+      if (cancelled) return;
+      if (restored && composes(restored)) setStack({ items: [restored], at: 0, key: null });
+      setReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem(STORAGE, JSON.stringify(recipe));
+    } catch {}
+  }, [recipe, ready]);
+
+  const commit = useCallback((next: Recipe | ((r: Recipe) => Recipe), key: string | null = null) => {
+    setStack((s) => {
+      const cur = s.items[s.at];
+      const value = typeof next === "function" ? next(cur) : next;
+      if (value === cur || !composes(value)) return s; // a change that can't make a valid card is dropped
+      const base = s.items.slice(0, s.at + 1);
+      if (key && key === s.key) base[base.length - 1] = value;
+      else base.push(value);
+      const items = base.slice(-60);
+      return { items, at: items.length - 1, key };
+    });
+  }, []);
+
+  // Actions apply to the latest recipe (a ref, so several in one tick chain correctly).
+  const latest = useRef(recipe);
+  useLayoutEffect(() => {
+    latest.current = recipe;
+  }, [recipe]);
+  const act = useCallback(
+    (actions: EditorAction[], key: string | null = null) => {
+      const res = applyAll(latest.current, actions);
+      latest.current = res.recipe;
+      commit(res.recipe, key);
+      return { notes: res.notes, errors: res.errors };
+    },
+    [commit],
+  );
+
+  const undo = useCallback(() => setStack((s) => ({ ...s, at: Math.max(0, s.at - 1), key: null })), []);
+  const redo = useCallback(() => setStack((s) => ({ ...s, at: Math.min(s.items.length - 1, s.at + 1), key: null })), []);
+
+  // Every recipe in the stack is known to compose (see commit), so this never throws.
+  const composed = useMemo(() => composeCard(recipe), [recipe]);
+
+  return {
+    recipe,
+    ready,
+    fromLink,
+    commit,
+    act,
+    undo,
+    redo,
+    canUndo: stack.at > 0,
+    canRedo: stack.at < stack.items.length - 1,
+    config: composed.config,
+    report: composed.report,
+    needsFilm: composed.needsFilm,
+  };
+}

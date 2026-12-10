@@ -5,7 +5,7 @@ import { ThemeToggle } from "./theme-toggle";
 export function SiteHeader({
   profile,
   navigation,
-  ctaHref = "/custom",
+  ctaHref = "/create",
   ctaLabel = "Create your own",
 }: {
   profile: Profile;

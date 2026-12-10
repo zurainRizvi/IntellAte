@@ -1,0 +1,103 @@
+"use server";
+
+import { z } from "zod";
+import { directionBySlug } from "@/editor/catalog";
+import { estimateTier } from "@/editor/estimate";
+import { composeCard, parseRecipe } from "@/editor/recipe";
+import { deliver, inboxConfigured } from "@/lib/inbox";
+import { allow, clientKey } from "@/lib/rate-limit";
+import { headers } from "next/headers";
+
+export type CreateState = { ok: true; id: string } | { ok: false; error: string } | null;
+
+const contact = z.object({
+  contactName: z.string().trim().min(1, "Please tell us your name").max(120),
+  contactPhone: z.string().trim().min(7, "Please add a WhatsApp or phone number").max(40).regex(/^[+\d\s()-]+$/, "Numbers only, please"),
+  contactEmail: z.union([z.literal(""), z.email("That email doesn't look right")]).default(""),
+  preferredChannel: z.enum(["whatsapp", "call", "email"]),
+  notes: z.string().max(4000).default(""),
+});
+
+const brief = z.record(z.string().max(60), z.union([z.string().max(2000), z.array(z.string().max(200)).max(24)]));
+
+const str = (fd: FormData, k: string) => {
+  const v = fd.get(k);
+  return typeof v === "string" ? v : "";
+};
+
+/**
+ * One server action for everything the Create pages send: an editor card
+ * (recipe + share link) or a cinematic/website brief. The request goes to the
+ * owner's private inbox; the owner contacts the visitor. Nothing is charged.
+ */
+export async function submitCreation(_prev: CreateState, fd: FormData): Promise<CreateState> {
+  const h = await headers();
+  if (!allow(`create:${clientKey(h)}`, 4, 30)) return { ok: false, error: "That's a lot of requests in a short time. Please wait a minute and try again." };
+  if (str(fd, "website")) return { ok: true, id: "IA-THANKS" }; // honeypot: bots fill hidden fields
+
+  const c = contact.safeParse({
+    contactName: str(fd, "contactName"),
+    contactPhone: str(fd, "contactPhone"),
+    contactEmail: str(fd, "contactEmail"),
+    preferredChannel: str(fd, "preferredChannel") || "whatsapp",
+    notes: str(fd, "notes"),
+  });
+  if (!c.success) return { ok: false, error: c.error.issues[0]?.message ?? "Please check the form." };
+  if (c.data.preferredChannel === "email" && !c.data.contactEmail) return { ok: false, error: "Add an email, or choose WhatsApp." };
+
+  const kind = str(fd, "kind");
+  const id = `IA-${Date.now().toString(36).toUpperCase()}`;
+  const base = { id, receivedAt: new Date().toISOString(), kind, contact: c.data };
+  let payload: Record<string, unknown>;
+
+  if (kind === "card") {
+    let recipeJson: unknown = null;
+    try {
+      recipeJson = JSON.parse(str(fd, "recipe"));
+    } catch {}
+    const recipe = parseRecipe(recipeJson);
+    if (!recipe) return { ok: false, error: "Your design didn't come through. Please try again." };
+    const { needsFilm, report } = composeCard(recipe);
+    const est = estimateTier(recipe);
+    const link = str(fd, "draftLink");
+    const names = [recipe.people.primary.en, recipe.people.secondary?.en].filter(Boolean).join(" & ");
+    payload = {
+      ...base,
+      title: `${names} · ${recipe.occasion} · ${directionBySlug(recipe.base)?.title ?? recipe.base}`,
+      summary: [
+        `Occasion: ${recipe.occasion} (${recipe.tone} wording)`,
+        `Names: ${names}`,
+        ...recipe.events.map((e) => `${e.name.en}: ${e.date} ${e.time}, ${e.venue}, ${e.city}`),
+        `Style: ${directionBySlug(recipe.base)?.title ?? recipe.base}${recipe.palette.kind === "custom" ? `, custom ${recipe.palette.mode} palette from ${recipe.palette.color}` : ""}`,
+        needsFilm ? "Needs a new film from the studio" : "Code scene / backdrop (no filming)",
+        `Quote guide: ${est.tier} (${est.reasons.join("; ") || "base features"})`,
+        ...recipe.wishes.map((w) => `Wish: ${w}`),
+        report.fixed.length ? `Legibility auto-fixes: ${report.fixed.length}` : "",
+      ].filter(Boolean),
+      draftLink: /^https?:\/\/[^\s]+#d=[A-Za-z0-9_-]+$/.test(link) ? link : "",
+      recipe,
+    };
+  } else if (kind === "cinematic" || kind === "website") {
+    let b: unknown = null;
+    try {
+      b = JSON.parse(str(fd, "brief"));
+    } catch {}
+    const parsed = brief.safeParse(b);
+    if (!parsed.success) return { ok: false, error: "Your brief didn't come through. Please try again." };
+    payload = {
+      ...base,
+      title: `${kind === "website" ? "Website" : "Cinematic 3D"} · ${String(parsed.data.name ?? parsed.data.business ?? "brief")}`,
+      summary: Object.entries(parsed.data).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`),
+      brief: parsed.data,
+    };
+  } else {
+    return { ok: false, error: "Unknown request type." };
+  }
+
+  const result = await deliver(id, payload);
+  if (!result.delivered && !result.stored) {
+    console.error(`[create] request ${id} not delivered${inboxConfigured() ? "" : ": REQUEST_INBOX_URL is not set"}`);
+    return { ok: false, error: "We couldn't send your request just now. Please try again in a few minutes." };
+  }
+  return { ok: true, id };
+}
