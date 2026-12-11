@@ -83,6 +83,37 @@ export function Features() {
   );
 }
 
+const imagine = [
+  { tag: "Photos", title: "Your photo story", body: "Engagement shots, childhood pictures, the family album — as a gallery guests swipe through." },
+  { tag: "Video", title: "Video moments", body: "A pre-wedding film, a message from abroad or a highlight reel, playing right inside the card." },
+  { tag: "GIF", title: "GIFs & stickers", body: "A looping \u201cQubool hai!\u201d, dancing dholaks, your own inside jokes — animated." },
+  { tag: "Audio", title: "Voice notes", body: "A dua from Nani, a welcome from the parents, or the song you walked in to." },
+  { tag: "Story", title: "How it all began", body: "Your love story or the family's journey as a short timeline, chapter by chapter." },
+  { tag: "Family", title: "Who's who", body: "Introduce both families so every guest knows the faces before they arrive." },
+  { tag: "Live", title: "Live for those far away", body: "A stream link for relatives abroad, shown when the event begins." },
+  { tag: "Yours", title: "Anything you imagine", body: "A quiz, a dress-code moodboard, a menu, a 3D world. Describe it, and our studio builds it in." },
+];
+
+/** What customers can add to a card: photos, video, GIFs, voice notes and more. */
+export function Imagine() {
+  return (
+    <>
+      <ul className="sf-features sf-imagine">
+        {imagine.map((f) => (
+          <li key={f.title} className="sf-feature">
+            <span className="sf-imagine-tag">{f.tag}</span>
+            <h3>{f.title}</h3>
+            <p>{f.body}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="sf-imagine-cta">
+        Included with every card: send us the files, or simply describe the idea. <Link href="/custom">Tell us what you imagine</Link>
+      </p>
+    </>
+  );
+}
+
 export function Steps({ steps }: { steps: { title: string; body: string }[] }) {
   return (
     <ol className="sf-steps">

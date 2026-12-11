@@ -1348,6 +1348,12 @@ html[data-scene="live"] [data-card] {
 .sf-feature { padding: 1.6rem; background: var(--color-space); }
 .sf-feature-n, .sf-step-n { font-size: 0.72rem; color: var(--accent-ink); letter-spacing: 0.12em; }
 .sf-feature h3, .sf-step h3 { font-family: var(--font-serif); font-size: 1.35rem; margin: 0.6rem 0 0.4rem; }
+.sf-imagine { grid-template-columns: 1fr; }
+@media (min-width: 36rem) { .sf-imagine { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 60rem) { .sf-imagine { grid-template-columns: repeat(4, 1fr); } }
+.sf-imagine-tag { display: inline-block; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink); border: 1px solid rgb(var(--ink-rgb) / 0.18); border-radius: 99px; padding: 0.2rem 0.6rem; }
+.sf-imagine-cta { margin-top: 1.4rem; text-align: center; color: var(--ink-soft); font-size: 0.95rem; }
+.sf-imagine-cta a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; margin-left: 0.3rem; }
 .sf-feature p, .sf-step p { color: var(--ink-soft); font-size: 0.9rem; line-height: 1.55; }
 .sf-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; counter-reset: none; }
 .sf-step { padding: 1.6rem; border-radius: 1.2rem; border: 1px solid rgb(var(--ink-rgb) / 0.12); }

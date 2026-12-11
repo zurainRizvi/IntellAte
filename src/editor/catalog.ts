@@ -54,21 +54,21 @@ export type Direction = {
 };
 
 export const directions: Direction[] = [
-  { slug: "noor-e-safar", title: "Noor e Safar", blurb: "Mughal miniature films, ivory and vermilion", occasions: ["wedding"], moods: ["royal", "traditional", "elegant"], footage: true, tone: "light", hue: 30 },
-  { slug: "sehra", title: "Sehra", blurb: "A night procession in crimson and old gold", occasions: ["wedding", "nikah"], moods: ["royal", "traditional", "romantic"], footage: true, tone: "dark", hue: 10 },
-  { slug: "rang-mahal", title: "Rang Mahal", blurb: "Claymation marigolds, emerald and cream", occasions: ["wedding", "mehndi", "dholki"], moods: ["festive", "playful", "warm"], footage: true, tone: "light", hue: 75 },
-  { slug: "sitara", title: "Sitara", blurb: "Hand-drawn night sky, midnight and silver", occasions: ["wedding", "nikah", "engagement"], moods: ["dreamy", "elegant", "calm"], footage: true, tone: "dark", hue: 255 },
-  { slug: "gulnar", title: "Gulnar", blurb: "Watercolour pomegranate blossoms", occasions: ["wedding", "engagement"], moods: ["romantic", "warm", "elegant"], footage: true, tone: "light", hue: 5 },
-  { slug: "shaam", title: "Shaam", blurb: "Paper-cut lantern courtyard, sage and amber", occasions: ["wedding", "nikah", "anniversary"], moods: ["calm", "warm", "minimal"], footage: true, tone: "light", hue: 130 },
-  { slug: "mehr", title: "Mehr", blurb: "Gold-ink arch that draws itself", occasions: ["nikah", "wedding"], moods: ["spiritual", "elegant", "minimal", "calm"], footage: false, tone: "light", hue: 75 },
-  { slug: "dholak-raat", title: "Dholak Raat", blurb: "Mirror-work kaleidoscope and truck art", occasions: ["dholki", "mehndi", "birthday"], moods: ["festive", "playful", "bold"], footage: false, tone: "light", hue: 350 },
-  { slug: "kangan", title: "Kangan", blurb: "Rose-gold rings and bangles sketching in", occasions: ["engagement", "anniversary", "nikah"], moods: ["romantic", "elegant"], footage: false, tone: "light", hue: 25 },
-  { slug: "pehli-kiran", title: "Pehli Kiran", blurb: "Paper-cut crib mobile at dawn", occasions: ["aqiqah", "birthday"], moods: ["calm", "playful", "warm"], footage: false, tone: "light", hue: 220 },
-  { slug: "jashn", title: "Jashn", blurb: "Neon fireworks over a skyline", occasions: ["birthday", "corporate", "dholki"], moods: ["bold", "festive", "modern", "playful"], footage: false, tone: "dark", hue: 320 },
-  { slug: "chandi-saal", title: "Chandi Saal", blurb: "Silver pencil sketch, then and now", occasions: ["anniversary", "engagement"], moods: ["romantic", "elegant", "calm"], footage: false, tone: "light", hue: 190 },
+  { slug: "noor-e-safar", title: "Royal Miniature", blurb: "Mughal miniature films, ivory and vermilion", occasions: ["wedding"], moods: ["royal", "traditional", "elegant"], footage: true, tone: "light", hue: 30 },
+  { slug: "sehra", title: "Crimson Procession", blurb: "A night procession in crimson and old gold", occasions: ["wedding", "nikah"], moods: ["royal", "traditional", "romantic"], footage: true, tone: "dark", hue: 10 },
+  { slug: "rang-mahal", title: "Marigold Palace", blurb: "Claymation marigolds, emerald and cream", occasions: ["wedding", "mehndi", "dholki"], moods: ["festive", "playful", "warm"], footage: true, tone: "light", hue: 75 },
+  { slug: "sitara", title: "Starlit Nights", blurb: "Hand-drawn night sky, midnight and silver", occasions: ["wedding", "nikah", "engagement"], moods: ["dreamy", "elegant", "calm"], footage: true, tone: "dark", hue: 255 },
+  { slug: "gulnar", title: "Pomegranate Bloom", blurb: "Watercolour pomegranate blossoms", occasions: ["wedding", "engagement"], moods: ["romantic", "warm", "elegant"], footage: true, tone: "light", hue: 5 },
+  { slug: "shaam", title: "Lantern Courtyard", blurb: "Paper-cut lantern courtyard, sage and amber", occasions: ["wedding", "nikah", "anniversary"], moods: ["calm", "warm", "minimal"], footage: true, tone: "light", hue: 130 },
+  { slug: "mehr", title: "Golden Arch", blurb: "Gold-ink arch that draws itself", occasions: ["nikah", "wedding"], moods: ["spiritual", "elegant", "minimal", "calm"], footage: false, tone: "light", hue: 75 },
+  { slug: "dholak-raat", title: "Mirror Work", blurb: "Mirror-work kaleidoscope and truck art", occasions: ["dholki", "mehndi", "birthday"], moods: ["festive", "playful", "bold"], footage: false, tone: "light", hue: 350 },
+  { slug: "kangan", title: "Rose Gold", blurb: "Rose-gold rings and bangles sketching in", occasions: ["engagement", "anniversary", "nikah"], moods: ["romantic", "elegant"], footage: false, tone: "light", hue: 25 },
+  { slug: "pehli-kiran", title: "First Light", blurb: "Paper-cut crib mobile at dawn", occasions: ["aqiqah", "birthday"], moods: ["calm", "playful", "warm"], footage: false, tone: "light", hue: 220 },
+  { slug: "jashn", title: "Neon Skyline", blurb: "Neon fireworks over a skyline", occasions: ["birthday", "corporate", "dholki"], moods: ["bold", "festive", "modern", "playful"], footage: false, tone: "dark", hue: 320 },
+  { slug: "chandi-saal", title: "Silver Jubilee", blurb: "Silver pencil sketch, then and now", occasions: ["anniversary", "engagement"], moods: ["romantic", "elegant", "calm"], footage: false, tone: "light", hue: 190 },
   { slug: "northbeam-opening", title: "Blueprint", blurb: "A blueprint that draws itself", occasions: ["corporate"], moods: ["corporate", "modern", "minimal"], footage: false, tone: "light", hue: 225 },
-  { slug: "northbeam-handover", title: "Blocks", blurb: "A house that builds itself block by block", occasions: ["corporate", "birthday"], moods: ["corporate", "modern", "bold", "playful"], footage: false, tone: "light", hue: 30 },
-  { slug: "northbeam-gala", title: "Deco Gala", blurb: "Art Deco gold stage and curtain", occasions: ["corporate", "anniversary", "birthday"], moods: ["corporate", "royal", "elegant", "bold"], footage: true, tone: "dark", hue: 50 },
+  { slug: "northbeam-handover", title: "Building Blocks", blurb: "A house that builds itself block by block", occasions: ["corporate", "birthday"], moods: ["corporate", "modern", "bold", "playful"], footage: false, tone: "light", hue: 30 },
+  { slug: "northbeam-gala", title: "Art Deco Gala", blurb: "Art Deco gold stage and curtain", occasions: ["corporate", "anniversary", "birthday"], moods: ["corporate", "royal", "elegant", "bold"], footage: true, tone: "dark", hue: 50 },
 ];
 
 export const directionBySlug = (slug: string) => directions.find((d) => d.slug === slug);

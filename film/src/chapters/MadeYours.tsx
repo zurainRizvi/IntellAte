@@ -1,15 +1,15 @@
 import React from "react";
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
 import { C, Em, Headline, Kicker, Stage, Steps, appear, easeOut, p, serif } from "./kit";
 
 /**
  * Chapter 4 · Made yours. Edit a design or describe one to the assistant,
- * order it, and we deliver a live link with a private RSVP list.
- * 18 s at 30 fps.
+ * add anything (photos, video, GIFs, a voice note), order it, and we deliver
+ * a live link with a private RSVP list. 23 s at 30 fps.
  */
 
-const S = [0, 135, 270, 375];
-const END = 540;
+const S = [0, 135, 270, 420, 525];
+const END = 690;
 const WIN = { x: 600, y: 40, w: 640, h: 640 };
 const ZOOM = 1.12;
 
@@ -63,7 +63,7 @@ const Editor: React.FC = () => {
   const navy = easeOut(p(f, 78, 92));
   const music = f >= 104;
   return (
-    <Window title="Editor · Sitara">
+    <Window title="Editor · Starlit Nights">
       <div style={{ position: "absolute", left: 28, top: 32 }}>
         <MiniCard names={names || "Your names"} navy={navy} />
       </div>
@@ -140,6 +140,74 @@ const Assistant: React.FC<{ at: number }> = ({ at }) => {
   );
 };
 
+/** Add anything: photos, a video, a GIF and a voice note drop into the card. */
+const AddAnything: React.FC<{ at: number }> = ({ at }) => {
+  const f = useCurrentFrame();
+  const t = f - at;
+  const tile = (k: number) => {
+    const e = easeOut(p(f, at + 14 + k * 16, at + 30 + k * 16));
+    return { opacity: e, transform: `translateY(${(1 - e) * 26}px) scale(${0.94 + 0.06 * e})` };
+  };
+  const label = (text: string, badge: string) => (
+    <div style={{ position: "absolute", left: 10, bottom: 10, right: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <span style={{ fontSize: 14, fontWeight: 600, textShadow: "0 1px 6px rgba(0,0,0,0.7)" }}>{text}</span>
+      <span style={{ fontSize: 10, letterSpacing: "0.14em", fontWeight: 700, background: "rgba(0,0,0,0.55)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 6, padding: "3px 6px" }}>{badge}</span>
+    </div>
+  );
+  const box: React.CSSProperties = { position: "relative", borderRadius: 14, overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)", background: "#1a1920" };
+  const zoom = 1.04 + 0.08 * p(f, at, at + 150);
+  const hearts = Array.from({ length: 9 }, (_, i) => {
+    const y = ((t * (1.6 + (i % 3) * 0.5) + i * 23) % 120) - 10;
+    return { x: 8 + ((i * 37) % 84), y: 100 - y, s: 12 + (i % 3) * 6, o: Math.max(0, Math.min(1, (110 - y) / 40)) };
+  });
+  const prog = easeOut(p(f, at + 84, at + 122));
+  return (
+    <Window title="Add anything · Amal & Hadi">
+      <div style={{ position: "absolute", inset: "18px 20px", display: "grid", gridTemplateColumns: "1fr 1fr", gridTemplateRows: "1fr 1fr auto", gap: 12 }}>
+        <div style={{ ...box, ...tile(0) }}>
+          <Img src={staticFile("media/sitara-mehndi.jpg")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: `scale(${zoom})` }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.65))" }} />
+          {label("Your photo story", "PHOTOS")}
+        </div>
+        <div style={{ ...box, ...tile(1) }}>
+          <OffthreadVideo src={staticFile("media/sitara-opening.mp4")} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.65))" }} />
+          <div style={{ position: "absolute", left: "50%", top: "42%", width: 40, height: 40, marginLeft: -20, marginTop: -20, borderRadius: 99, background: "rgba(0,0,0,0.45)", border: "1px solid rgba(255,255,255,0.35)", display: "grid", placeItems: "center", fontSize: 14 }}>▶</div>
+          {label("A video moment", "VIDEO")}
+        </div>
+        <div style={{ ...box, ...tile(2), background: "radial-gradient(circle at 50% 40%, #4a2a3a, #1a1218 75%)" }}>
+          {hearts.map((h, i) => (
+            <span key={i} style={{ position: "absolute", left: `${h.x}%`, top: `${h.y}%`, fontSize: h.s, color: i % 2 ? "#ff8fa8" : C.gold, opacity: h.o, transform: `rotate(${Math.sin((t + i * 9) / 8) * 14}deg)` }}>{i % 3 === 0 ? "✦" : "♥"}</span>
+          ))}
+          <div style={{ position: "absolute", left: 0, right: 0, top: "30%", textAlign: "center", fontFamily: serif, fontSize: 34, transform: `scale(${1 + Math.sin(t / 5) * 0.05})` }}>Qubool hai!</div>
+          {label("A GIF that loops", "GIF")}
+        </div>
+        <div style={{ ...box, ...tile(3), display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 16px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 34, height: 34, borderRadius: 99, background: C.gold, color: "#111", display: "grid", placeItems: "center", fontSize: 12 }}>▶</div>
+            <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 3, height: 40 }}>
+              {Array.from({ length: 22 }, (_, i) => (
+                <span key={i} style={{ flex: 1, borderRadius: 2, background: i < (t / 4) % 22 ? C.gold : "rgba(243,236,223,0.3)", height: `${25 + Math.abs(Math.sin(i * 1.7 + t / 6)) * 70}%` }} />
+              ))}
+            </div>
+          </div>
+          <div style={{ fontSize: 13, color: C.muted, marginTop: 10 }}>0:12 · A dua from Nani</div>
+          {label("A voice note", "AUDIO")}
+        </div>
+        <div style={{ gridColumn: "1 / span 2", borderRadius: 14, border: `1.5px dashed ${C.gold}`, padding: "14px 16px", ...appear(f, at + 80) }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15 }}>
+            <span>+ Anything you imagine</span>
+            <span style={{ color: prog >= 1 ? C.green : C.muted }}>{prog >= 1 ? "Added to your card ✓" : `Uploading ${Math.round(prog * 100)}%`}</span>
+          </div>
+          <div style={{ marginTop: 10, height: 5, borderRadius: 9, background: "rgba(255,255,255,0.08)" }}>
+            <div style={{ width: `${prog * 100}%`, height: "100%", borderRadius: 9, background: prog >= 1 ? C.green : C.gold }} />
+          </div>
+        </div>
+      </div>
+    </Window>
+  );
+};
+
 const Order: React.FC<{ at: number }> = ({ at }) => {
   const f = useCurrentFrame();
   const placed = f >= at + 60;
@@ -149,8 +217,8 @@ const Order: React.FC<{ at: number }> = ({ at }) => {
       <div style={{ position: "absolute", inset: "28px 30px" }}>
         <div style={{ fontSize: 13, letterSpacing: "0.16em", color: C.faint }}>PACKAGE</div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 8 }}>
-          <div style={{ fontFamily: serif, fontSize: 40 }}>Classic</div>
-          <div style={{ fontSize: 20 }}>PKR 12,000</div>
+          <div style={{ fontFamily: serif, fontSize: 40 }}>Three Events</div>
+          <div style={{ fontSize: 20 }}>PKR 30,000</div>
         </div>
         <div style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 13 }}>
           {["Your design, finished by our team", "Your own invitation link", "RSVP with a private response list", "Countdown, map and calendar built in"].map((t, i) => (
@@ -224,12 +292,13 @@ export const MadeYoursFilm: React.FC = () => {
   const beats = [
     { kicker: "Made yours · 1", title: <>Start from a design. <Em>Make it yours.</Em></>, line: "Names, date, colours, music and events. Change anything." },
     { kicker: "Made yours · 2", title: <>Or just <Em>describe it.</Em></>, line: "Our assistant drafts a card from one sentence." },
-    { kicker: "Made yours · 3", title: <>Order it <Em>in a minute.</Em></>, line: "Pick a package. We finish every detail." },
-    { kicker: "Made yours · 4", title: <>Just send <Em>the link.</Em></>, line: "We deliver it live, with your private RSVP list. Nothing else to worry about." },
+    { kicker: "Made yours · 3", title: <>Add <Em>anything.</Em></>, line: "Photos, a video, GIFs, a voice note. If you can imagine it, we build it in." },
+    { kicker: "Made yours · 4", title: <>Order it <Em>in a minute.</Em></>, line: "Pick a package. We finish every detail." },
+    { kicker: "Made yours · 5", title: <>Just send <Em>the link.</Em></>, line: "We deliver it live, with your private RSVP list. Nothing else to worry about." },
   ];
   const i = S.reduce((acc, s, j) => (f >= s ? j : acc), 0);
   const from = S[i];
-  const until = i < 3 ? S[i + 1] : END + 20;
+  const until = i < S.length - 1 ? S[i + 1] : END + 20;
   const swap = (at: number) => ({ opacity: easeOut(p(f, at, at + 12)), transform: `translateY(${(1 - easeOut(p(f, at, at + 12))) * 16}px)` });
   return (
     <Stage>
@@ -241,10 +310,11 @@ export const MadeYoursFilm: React.FC = () => {
       <AbsoluteFill style={swap(from)}>
         {i === 0 && <Editor />}
         {i === 1 && <Assistant at={S[1]} />}
-        {i === 2 && <Order at={S[2]} />}
-        {i === 3 && <Delivered at={S[3]} />}
+        {i === 2 && <AddAnything at={S[2]} />}
+        {i === 3 && <Order at={S[3]} />}
+        {i === 4 && <Delivered at={S[4]} />}
       </AbsoluteFill>
-      <Steps labels={["Edit", "Describe", "Order", "Send"]} marks={S} />
+      <Steps labels={["Edit", "Describe", "Add", "Order", "Send"]} marks={S} gap={18} size={16} />
     </Stage>
   );
 };

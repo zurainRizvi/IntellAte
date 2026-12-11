@@ -41,7 +41,7 @@ export function DesignCard({ design }: { design: Design }) {
         )}
       </button>
       <div className="sf-tile-badges">
-        <TierBadge tier={design.tier} />
+        <TierBadge tier={design.tier} quote={design.quote} />
         {design.isNew && <span className="sf-new">New</span>}
       </div>
       <p className="eyebrow">{design.eyebrow}</p>

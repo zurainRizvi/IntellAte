@@ -135,15 +135,15 @@ export const Tap: React.FC<{ x: number; y: number; at: number }> = ({ x, y, at }
 };
 
 /** Progress pips along the bottom of a chapter film. */
-export const Steps: React.FC<{ labels: string[]; marks: number[]; x?: number; y?: number }> = ({ labels, marks, x = 64, y = 650 }) => {
+export const Steps: React.FC<{ labels: string[]; marks: number[]; x?: number; y?: number; gap?: number; size?: number }> = ({ labels, marks, x = 64, y = 650, gap = 26, size = 18 }) => {
   const f = useCurrentFrame();
   const current = marks.reduce((acc, m, i) => (f >= m ? i : acc), 0);
   return (
-    <div style={{ position: "absolute", left: x, top: y, display: "flex", gap: 26, alignItems: "center" }}>
+    <div style={{ position: "absolute", left: x, top: y, display: "flex", gap, alignItems: "center" }}>
       {labels.map((l, i) => (
         <div key={l} style={{ display: "flex", alignItems: "center", gap: 10, opacity: i === current ? 1 : 0.42 }}>
           <span style={{ width: i === current ? 34 : 10, height: 4, borderRadius: 3, background: i === current ? C.gold : C.ivory }} />
-          <span style={{ fontSize: 18, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500 }}>{brand(l)}</span>
+          <span style={{ fontSize: size, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500 }}>{brand(l)}</span>
         </div>
       ))}
     </div>

@@ -12,17 +12,21 @@ import Link from "next/link";
 
 function useChapterActive(ref: RefObject<HTMLElement | null>) {
   const [active, setActive] = useState(false);
+  const [playing, setPlaying] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     // Live scene: the journey timeline marks one chapter active at a time.
     // Static scene: every chapter is on the page, so a chapter is active while it is on screen.
     let onScreen = false;
-    const read = () =>
-      setActive(document.documentElement.dataset.scene === "live" ? el.getAttribute("data-active") === "true" : onScreen);
+    const read = () => {
+      const live = document.documentElement.dataset.scene === "live";
+      setActive(live ? el.getAttribute("data-active") === "true" : onScreen);
+      setPlaying(live ? el.getAttribute("data-play") === "true" : onScreen);
+    };
     const raf = requestAnimationFrame(read);
     const obs = new MutationObserver(read);
-    obs.observe(el, { attributes: true, attributeFilter: ["data-active"] });
+    obs.observe(el, { attributes: true, attributeFilter: ["data-active", "data-play"] });
     const io = new IntersectionObserver(
       ([entry]) => {
         onScreen = entry.isIntersecting;
@@ -37,7 +41,7 @@ function useChapterActive(ref: RefObject<HTMLElement | null>) {
       io.disconnect();
     };
   }, [ref]);
-  return active;
+  return { active, playing };
 }
 
 function Chapter({
@@ -52,11 +56,11 @@ function Chapter({
   eyebrow: string;
   title: ReactNode;
   lead: ReactNode;
-  children: (active: boolean) => ReactNode;
+  children: (playing: boolean) => ReactNode;
   footer?: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
-  const active = useChapterActive(ref);
+  const { active, playing } = useChapterActive(ref);
   return (
     <article
       ref={ref}
@@ -75,7 +79,7 @@ function Chapter({
         {title}
       </h2>
       <p className="orbit-lead">{lead}</p>
-      <div className="orbit-visual">{children(active)}</div>
+      <div className="orbit-visual">{children(playing)}</div>
       {footer}
       <ol className="orbit-dots" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
@@ -250,7 +254,7 @@ export function OrbitStory() {
             Make it yours. <em>Just send the link.</em>
           </>
         }
-        lead="Edit any design or describe your day to our assistant, then order. We deliver it live with a private RSVP list."
+        lead="Edit any design or describe your day to our assistant. Add your photos, videos, GIFs or a voice note — anything you imagine. We deliver it live with a private RSVP list."
         footer={
           <div className="orbit-actions">
             <a href="#try" className="btn btn-primary">
@@ -262,7 +266,7 @@ export function OrbitStory() {
           </div>
         }
       >
-        {(active) => <ChapterFilm name="made-yours" active={active} label="Editing a design or describing one to the assistant, placing an order, and receiving a live link with a private RSVP list." />}
+        {(active) => <ChapterFilm name="made-yours" active={active} label="Editing a design or describing one to the assistant, adding photos, a video, a GIF and a voice note, placing an order, and receiving a live link with a private RSVP list." />}
       </Chapter>
     </>
   );

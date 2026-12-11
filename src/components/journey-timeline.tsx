@@ -34,10 +34,11 @@ function start(gsap: typeof Gsap, ScrollTrigger: typeof import("gsap/ScrollTrigg
     const { heroOut, orbit, branch, cards } = motion.timeline;
     const span = ([a, b]: readonly [number, number]) => b - a;
 
-    const setActiveCard = (index: number | null) => {
+    const setActiveCard = (index: number | null, playing: number[] = []) => {
       document.querySelectorAll<HTMLElement>("[data-card]").forEach((el) => {
         const i = Number(el.getAttribute("data-card"));
         el.setAttribute("data-active", index !== null && i === index ? "true" : "false");
+        el.setAttribute("data-play", playing.includes(i) ? "true" : "false");
       });
     };
 
@@ -62,7 +63,15 @@ function start(gsap: typeof Gsap, ScrollTrigger: typeof import("gsap/ScrollTrigg
                 index < cards.length - 1 ? cards[index + 1]![0] - 0.02 : 1;
               if (p >= window[0] && p < fadeOutAt) active = index;
             });
-            setActiveCard(active);
+            // A chapter's film keeps playing through the turn and stops only once
+            // the next chapter has fully arrived.
+            const playing: number[] = [];
+            cards.forEach((window, index) => {
+              const next = cards[index + 1];
+              const playUntil = next ? next[0] + span(next) * 0.6 : 1;
+              if (p >= window[0] && p < playUntil) playing.push(index);
+            });
+            setActiveCard(active, playing);
           },
         },
       });

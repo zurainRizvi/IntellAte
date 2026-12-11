@@ -97,7 +97,7 @@ export default async function DesignPage({ params }: { params: Params }) {
 
           <div className="sf-detail-copy">
             <div className="sf-tile-badges">
-              <TierBadge tier={design.tier} />
+              <TierBadge tier={design.tier} quote={design.quote} />
               {design.isNew && <span className="sf-new">New</span>}
             </div>
             <p className="eyebrow">{design.eyebrow}</p>

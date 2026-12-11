@@ -8,7 +8,7 @@ const films = [
   ["Ch1Glance", "glance", 300],
   ["Ch2Cinematics", "cinematics", 140],
   ["Ch3Features", "features", 100],
-  ["Ch4MadeYours", "made-yours", 240],
+  ["Ch4MadeYours", "made-yours", 380],
 ];
 const only = process.argv[2];
 for (const [id, name, posterFrame] of films) {

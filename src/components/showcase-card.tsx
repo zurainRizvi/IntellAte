@@ -129,7 +129,7 @@ export function ShowcaseCard({ design, index }: Props) {
       </div>
 
       <div className="showcase-copy">
-        <TierBadge tier={design.tier} />
+        <TierBadge tier={design.tier} quote={design.quote} />
         <p className="eyebrow">
           {String(index + 1).padStart(2, "0")} / {design.eyebrow}
         </p>

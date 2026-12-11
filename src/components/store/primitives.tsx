@@ -28,9 +28,9 @@ export function Price({ price, quote = false, size = "md" }: { price?: PriceT; q
   );
 }
 
-const tierLabel: Record<TierSlug, string> = { essential: "Essential", classic: "Classic", signature: "Signature", premium: "Premium" };
-export function TierBadge({ tier }: { tier: TierSlug }) {
-  return <span className={`sf-tier sf-tier-${tier}`}>{tierLabel[tier]}</span>;
+const tierLabel: Record<TierSlug, string> = { essential: "One event", classic: "Two events", signature: "Three events", premium: "Cinematic 3D" };
+export function TierBadge({ tier, quote = false }: { tier: TierSlug; quote?: boolean }) {
+  return <span className={`sf-tier sf-tier-${tier}`}>{quote ? "On quote" : tierLabel[tier]}</span>;
 }
 
 /** Designs hosted on their own deployment (3D journeys, websites). */

@@ -21,7 +21,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CinematicFeature } from "@/components/store/cinematic-feature";
 import { HeroPhone } from "@/components/store/hero-phone";
-import { Comparison, FaqList, Features, Packages, SectionHead, Steps } from "@/components/store/sections";
+import { Comparison, FaqList, Features, Imagine, Packages, SectionHead, Steps } from "@/components/store/sections";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -147,6 +147,16 @@ export default function Home() {
         <section className="sf-section" aria-labelledby="features-title">
           <SectionHead id="features-title" eyebrow="Inside every card" title="Everything your guests need, in one link" />
           <Features />
+        </section>
+
+        <section id="imagine" className="sf-section" aria-labelledby="imagine-title">
+          <SectionHead
+            id="imagine-title"
+            eyebrow="Add anything"
+            title="If you can imagine it, it can be in your card"
+            lead="Photos, videos, GIFs, voice notes and more. Bring your own memories, and we build them into the invitation."
+          />
+          <Imagine />
         </section>
 
         <section id="how" className="sf-section" aria-labelledby="how-title">

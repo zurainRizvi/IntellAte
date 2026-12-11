@@ -5,11 +5,11 @@ import type { Category, CategorySlug, Design, TierSlug } from "@/content/schema"
 import { DesignCard } from "../design-card";
 
 const tiers: { slug: TierSlug | "all"; label: string }[] = [
-  { slug: "all", label: "All tiers" },
-  { slug: "essential", label: "Essential · 5k" },
-  { slug: "classic", label: "Classic · 12k" },
-  { slug: "signature", label: "Signature · 20k" },
-  { slug: "premium", label: "Premium · 30k" },
+  { slug: "all", label: "All prices" },
+  { slug: "essential", label: "One event · 10k" },
+  { slug: "classic", label: "Two events · 20k" },
+  { slug: "signature", label: "Three events · 30k" },
+  { slug: "premium", label: "Cinematic 3D · 25k" },
 ];
 
 /** Filterable grid. Initial filter can come from `?category=`. */
