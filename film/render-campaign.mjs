@@ -8,9 +8,17 @@ const media = new URL("./public/campaign/", import.meta.url).pathname;
 const out = new URL("./out/campaign/", import.meta.url).pathname;
 mkdirSync(media, { recursive: true });
 mkdirSync(out, { recursive: true });
-for (const f of ["sitara/opening.mp4", "noor-e-safar/baraat.mp4", "rang-mahal/mehndi.mp4", "sehra/opening.mp4"]) copyFileSync(site + f, media + f.replace("/", "-"));
+const clips = {
+  sitara: ["opening", "mehndi", "baraat", "waleema", "closing"],
+  "noor-e-safar": ["opening", "baraat", "mehndi"],
+  "rang-mahal": ["mehndi", "opening"],
+  gulnar: ["opening"],
+  sehra: ["opening"],
+};
+for (const [card, names] of Object.entries(clips)) for (const n of names) copyFileSync(`${site}${card}/${n}.mp4`, `${media}${card}-${n}.mp4`);
 for (const c of ["sitara", "rang-mahal", "gulnar", "noor-e-safar", "shaam"]) copyFileSync(`${site}${c}/music.m4a`, `${media}${c}-music.m4a`);
-for (const c of ["sitara", "rang-mahal", "gulnar", "sehra", "shaam", "noor-e-safar"]) copyFileSync(`${site}${c}/opening-poster.jpg`, `${media}${c}-opening-poster.jpg`);
+const posters = { sitara: ["opening", "mehndi", "baraat", "waleema"], "rang-mahal": ["opening", "mehndi"], gulnar: ["opening"], sehra: ["opening"], shaam: ["opening"], "noor-e-safar": ["opening"] };
+for (const [card, names] of Object.entries(posters)) for (const n of names) copyFileSync(`${site}${card}/${n}-poster.jpg`, `${media}${card}-${n}-poster.jpg`);
 copyFileSync(new URL("./public/media/lantern-journey.mp4", import.meta.url).pathname, media + "lantern-journey.mp4");
 
 const only = process.argv[2];
