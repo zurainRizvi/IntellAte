@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { lazy, Suspense, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /**
  * The "Ask Noor" button on every page. The chat itself is only downloaded when
@@ -21,6 +21,14 @@ const inFrame = () => {
     return true;
   }
 };
+/** A card to show when the chat first loads (asked for before it was downloaded). */
+export const PENDING = "ask:card";
+
+/** Opens Noor from anywhere on the site, optionally with a support card. */
+export function openNoor(card?: "callback" | "report") {
+  window.dispatchEvent(new CustomEvent("noor:open", { detail: { card } }));
+}
+
 /** Left open on the previous page (this visit only). */
 const wasOpen = () => sessionStorage.getItem("ask:open") === "1";
 
@@ -37,6 +45,23 @@ export function AskLauncher() {
     if (value) setUsed(true);
     sessionStorage.setItem("ask:open", value ? "1" : "0");
   };
+
+  const usedRef = useRef(used);
+  useEffect(() => {
+    usedRef.current = used;
+  }, [used]);
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const card = (e as CustomEvent<{ card?: string }>).detail?.card;
+      // Once the chat is loaded it adds the card itself; before that, it picks it up when it loads.
+      if (card && !usedRef.current) sessionStorage.setItem(PENDING, card);
+      setChoice(true);
+      setUsed(true);
+      sessionStorage.setItem("ask:open", "1");
+    };
+    window.addEventListener("noor:open", onOpen);
+    return () => window.removeEventListener("noor:open", onOpen);
+  }, []);
 
   if (embedded || HIDDEN.some((r) => r.test(pathname))) return null;
 

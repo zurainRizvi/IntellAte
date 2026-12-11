@@ -2,9 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CardWidget } from "@/lib/ask/knowledge";
+import { ProblemReport } from "@/components/support/problem-report";
+import { Icon } from "@/components/support/icon";
+import { WidgetBoundary } from "@/components/support/widget-boundary";
+import { looksLikePath, pageName } from "@/lib/support/pages";
+import { PENDING } from "./ask-launcher";
 import { CallRequest, type CallDone } from "./call-request";
+
+/** The cards Noor can put in the chat, and the line she introduces each with. */
+type Widget = "callback" | "report";
+const WIDGETS: Record<Widget, { intro: string; href: string; label: string }> = {
+  callback: { intro: "Of course! A designer can call you at a time that suits you. Pick a slot below.", href: "/schedule", label: "Schedule a call" },
+  report: { intro: "Sorry about that. Tell me what went wrong and it goes straight to the studio.", href: "/report", label: "Report a problem" },
+};
+const MARK = /\[\[(callback|report)(?:-done:([^\]]*))?\]\]/;
+const ANY_MARK = /\[\[(?:callback|report|support)[^\]]*\]\]/g; // [[support]] was the old help card: dropped
+
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -29,11 +44,17 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
   const pathname = usePathname();
   // Only ever rendered in the browser (after the visitor opens the chat), so storage is safe to read here.
   const [messages, setMessages] = useState<Msg[]>(() => {
+    let list: Msg[] = [GREETING];
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null");
-      if (Array.isArray(saved) && saved.length) return saved as Msg[];
+      if (Array.isArray(saved) && saved.length && saved.every((m) => m && typeof m.content === "string")) list = saved as Msg[];
+      const pending = sessionStorage.getItem(PENDING) as Widget | null;
+      sessionStorage.removeItem(PENDING);
+      if (pending && pending in WIDGETS && !list.some((m) => m.content.includes(`[[${pending}]]`))) {
+        list = [...list, { role: "assistant", content: `${WIDGETS[pending].intro}\n[[${pending}]]` }];
+      }
     } catch {}
-    return [GREETING];
+    return list;
   });
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -106,30 +127,42 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  /** Adds Noor's call card without asking the model (the header button). */
-  // Only one call card is ever open: the latest unsent one. Older unsent ones are hidden.
-  const liveCall = messages.findLastIndex((m) => m.role === "assistant" && m.content.includes("[[callback]]"));
+  // One open card of each kind: the latest unsent one. Older unsent ones are hidden.
+  const live = useMemo<Record<Widget, number>>(() => {
+    const last = (w: Widget) => messages.findLastIndex((m) => m.role === "assistant" && m.content.includes(`[[${w}]]`));
+    return { callback: last("callback"), report: last("report") };
+  }, [messages]);
+  const shown = (m: Msg, i: number) =>
+    (Object.keys(live) as Widget[]).reduce((text, w) => (i === live[w] ? text : text.replaceAll(`[[${w}]]`, "")), m.content);
 
-  const offerCall = () => {
-    if (busy) return;
-    if (liveCall >= 0) {
-      // Already open: bring it into view instead of adding another.
-      const card = listRef.current?.querySelector<HTMLElement>(".call-card:not(.call-done)");
-      card?.scrollIntoView({ behavior: "smooth", block: "center" });
-      card?.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true });
-      return;
-    }
-    setMessages((list) => [
-      ...list,
-      { role: "assistant", content: "Of course! A designer can call you at a time that suits you. Pick a slot below.\n[[callback]]" },
-    ]);
-  };
+  /** Puts a card in the chat without asking the model (the action bar), or brings the open one into view. */
+  const offer = useCallback(
+    (w: Widget) => {
+      if (busy) return;
+      if (live[w] >= 0) {
+        const card = listRef.current?.querySelector<HTMLElement>(`[data-widget="${w}"]`);
+        card?.scrollIntoView({ behavior: "smooth", block: "center" });
+        card?.querySelector<HTMLElement>("button:not([disabled]), input, textarea")?.focus({ preventScroll: true });
+        return;
+      }
+      setMessages((list) => [...list, { role: "assistant", content: `${WIDGETS[w].intro}\n[[${w}]]` }]);
+    },
+    [busy, live],
+  );
 
-  /** Swap a call card for its confirmation, so it stays confirmed after a reload. */
-  const callDone = (index: number, d: CallDone) =>
-    setMessages((list) =>
-      list.map((m, i) => (i === index ? { ...m, content: m.content.replace("[[callback]]", `[[callback-done:${d.id}|${d.when}|${d.how}]]`) } : m)),
-    );
+  // Other parts of the site (the help page) can ask the open chat for a card.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const w = (e as CustomEvent<{ card?: Widget }>).detail?.card;
+      if (w && w in WIDGETS) offer(w);
+    };
+    window.addEventListener("noor:open", onOpen);
+    return () => window.removeEventListener("noor:open", onOpen);
+  }, [offer]);
+
+  /** Swap a card for its confirmation, so it stays confirmed after a reload. */
+  const markDone = (index: number, w: Widget, detail: string) =>
+    setMessages((list) => list.map((m, i) => (i === index ? { ...m, content: m.content.replace(`[[${w}]]`, `[[${w}-done:${detail.replace(/[\]\n]/g, " ")}]]`) } : m)));
 
   const userQuestions = messages.filter((m) => m.role === "user").map((m) => m.content.slice(0, 300)).slice(-4);
 
@@ -155,15 +188,6 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
           <strong>Noor</strong>
           <span>Your IntellAte guide</span>
         </div>
-        <button type="button" className="ask-call" onClick={offerCall} disabled={busy} aria-label="Request a call from the studio">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
-            />
-          </svg>
-          <span>Call me</span>
-        </button>
         <button type="button" className="ask-icon" onClick={restart} aria-label="Start a new chat" title="New chat">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />
@@ -175,6 +199,16 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
           </svg>
         </button>
       </header>
+      <nav className="ask-actions" aria-label="Support">
+        <button type="button" onClick={() => offer("callback")} disabled={busy}>
+          <Icon fill d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" />
+          <span>Schedule a call</span>
+        </button>
+        <button type="button" onClick={() => offer("report")} disabled={busy}>
+          <Icon d="M12 3 2 20h20L12 3zm0 6v5m0 3v.5" />
+          <span>Report a problem</span>
+        </button>
+      </nav>
 
       <div className="ask-list" ref={listRef} role="log" aria-live="polite" aria-busy={busy}>
         {messages.map((m, i) => (
@@ -182,18 +216,32 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
             {m.role === "assistant" ? (
               m.content ? (
                 <Answer
-                  text={i === liveCall ? m.content : m.content.replaceAll("[[callback]]", "")}
+                  text={shown(m, i)}
                   cards={cards}
                   streaming={busy && i === messages.length - 1}
                   onFollow={onFollow}
-                  call={(done) => (
-                    <CallRequest
-                      topic={userQuestions.at(-1) ?? ""}
-                      context={userQuestions}
-                      page={pathname ?? ""}
-                      done={done}
-                      onDone={(d) => callDone(i, d)}
-                    />
+                  widget={(w, done) => (
+                    <WidgetBoundary href={WIDGETS[w].href} label={`Open ${WIDGETS[w].label}`}>
+                      <div data-widget={done === null ? w : undefined}>
+                        {w === "callback" ? (
+                          <CallRequest
+                            topic={userQuestions.at(-1) ?? ""}
+                            context={userQuestions}
+                            page={pathname ?? ""}
+                            done={done ? callDoneOf(done) : null}
+                            onDone={(d) => markDone(i, "callback", `${d.id}|${d.when}|${d.how}`)}
+                          />
+                        ) : (
+                          <ProblemReport
+                            page={pathname ?? ""}
+                            place={pageName(pathname ?? "/", (slug) => cards.get(slug)?.title)}
+                            context={userQuestions}
+                            done={done ? { id: done } : null}
+                            onDone={(d) => markDone(i, "report", d.id)}
+                          />
+                        )}
+                      </div>
+                    </WidgetBoundary>
                   )}
                 />
               ) : (
@@ -269,22 +317,27 @@ function Answer({
   cards,
   streaming,
   onFollow,
-  call,
+  widget,
 }: {
   text: string;
   cards: Map<string, CardWidget>;
   streaming: boolean;
   onFollow: () => void;
-  call: (done: CallDone | null) => ReactNode;
+  widget: (w: Widget, done: string | null) => ReactNode;
 }) {
   // Hide a card marker that's still being written.
-  let clean = streaming ? text.replace(/\[\[[^\]\n]*\]?$/, "") : text;
+  let clean = (streaming ? text.replace(/\[\[[^\]\n]*\]?$/, "") : text)
+    // Internal words never reach the visitor: "(slug: sitara)", "(id: …)", "slug".
+    .replace(/\s*\((?:slug|id|route|path)\s*[:=][^)]*\)/gi, "")
+    .replace(/\bslugs?\b/gi, "design name")
+    // The model sometimes spaces a marker out: "[[card: sitara]]" → "[[card:sitara]]".
+    .replace(/\[\[\s*([a-z-]+)\s*(?::\s*([^\]]*?))?\s*\]\]/gi, (_, k: string, v?: string) => (v ? `[[${k.toLowerCase()}:${v}]]` : `[[${k.toLowerCase()}]]`));
   // The model sometimes writes the call card as a link: [book a call](/callback). Show the card instead.
   if (/\]\((?:\/|#)?callback\)/.test(clean)) {
     clean = clean.replace(/\[([^\]]+)\]\((?:\/|#)?callback\)/g, "$1");
     if (!clean.includes("[[callback")) clean += "\n[[callback]]";
   }
-  type Block = { kind: "text"; lines: string[] } | { kind: "cards"; slugs: string[] } | { kind: "call"; done: CallDone | null };
+  type Block = { kind: "text"; lines: string[] } | { kind: "cards"; slugs: string[] } | { kind: "widget"; widget: Widget; done: string | null };
   const blocks: Block[] = [];
   const addText = (line: string) => {
     const last = blocks.at(-1);
@@ -292,17 +345,17 @@ function Answer({
     else if (line) blocks.push({ kind: "text", lines: [line] });
   };
   for (const raw of clean.split("\n")) {
-    // A call card: [[callback]], or [[callback-done:ID|when|how]] once sent. Only one per answer.
-    const callMark = raw.match(/\[\[callback(?:-done:([^|\]]+)\|([^|\]]+)\|([^\]]+))?\]\]/);
+    // A support card ([[callback]], [[report]]) or its confirmation ([[report-done:…]]). One per answer.
+    const mark = raw.match(MARK);
     let line = raw;
-    if (callMark && callMark.index !== undefined) {
-      if (!streaming && !blocks.some((b) => b.kind === "call")) {
-        const before = raw.slice(0, callMark.index).trim();
+    if (mark && mark.index !== undefined) {
+      if (!streaming && !blocks.some((b) => b.kind === "widget")) {
+        const before = raw.slice(0, mark.index).trim();
         if (before) addText(before);
-        blocks.push({ kind: "call", done: callMark[1] ? { id: callMark[1], when: callMark[2], how: callMark[3] } : null });
-        line = raw.slice(callMark.index + callMark[0].length);
+        blocks.push({ kind: "widget", widget: mark[1] as Widget, done: mark[2] ?? null });
+        line = raw.slice(mark.index + mark[0].length);
       }
-      line = line.replace(/\[\[callback[^\]]*\]\]/g, "");
+      line = line.replace(ANY_MARK, "");
       if (!line.trim()) continue;
     }
     const slugs = [...line.matchAll(/\[\[card:([a-z0-9-]+)\]\]/g)].map((m) => m[1]);
@@ -322,7 +375,7 @@ function Answer({
   return (
     <>
       {blocks.map((b, i) => {
-        if (b.kind === "call") return <div key={i}>{call(b.done)}</div>;
+        if (b.kind === "widget") return <Fragment key={i}>{widget(b.widget, b.done)}</Fragment>;
         if (b.kind === "cards") {
           const tiles = [...new Set(b.slugs)].map((s) => cards.get(s)).filter((c): c is CardWidget => Boolean(c));
           return tiles.length ? (
@@ -344,8 +397,8 @@ function Answer({
               .split("\n")
               .map((l, j) =>
                 l ? (
-                  <p key={j} className={/^[-•*]\s/.test(l) ? "ask-li" : /^\d+[.)]\s/.test(l) ? "ask-li" : undefined}>
-                    {inline(l.replace(/^[-•*]\s+/, "").replace(/^\d+[.)]\s+/, "").replace(/^#+\s*/, ""), onFollow)}
+                  <p key={j} className={/^[-•*]\s/.test(l) ? "ask-li" : /^\d+[.)]\s/.test(l) ? "ask-step" : undefined}>
+                    {inline(l.replace(/^[-•*]\s+/, "").replace(/^#+\s*/, ""), onFollow, (slug) => cards.get(slug)?.title)}
                   </p>
                 ) : (
                   <span key={j} className="ask-gap" aria-hidden="true" />
@@ -358,22 +411,29 @@ function Answer({
   );
 }
 
-/** **bold** and [label](/internal/path). Anything else stays plain text. */
-function inline(line: string, onFollow: () => void): ReactNode[] {
+/**
+ * **bold** and [label](/internal/path). Anything else stays plain text. A path
+ * that slipped into the words ("go to /contact") becomes a link with a human
+ * name, and so does a link whose label is just its path.
+ */
+function inline(line: string, onFollow: () => void, titleOf: (slug: string) => string | undefined): ReactNode[] {
   const out: ReactNode[] = [];
-  const re = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|(?<![\w/.])(\/(?:[a-z#][\w\-/?=&#.]*)?)(?=$|[\s.,!?;:)])/g;
   let at = 0;
   let m: RegExpExecArray | null;
+  const link = (href: string, label: string, key: number) => (
+    <Link key={key} href={href} className="ask-link" onClick={onFollow}>
+      {looksLikePath(label) ? pageName(href, titleOf) : label}
+    </Link>
+  );
   while ((m = re.exec(line))) {
     if (m.index > at) out.push(line.slice(at, m.index));
-    if (m[1]) out.push(<strong key={m.index}>{m[1]}</strong>);
-    else if (/^\/(?!\/)|^#/.test(m[3])) {
-      out.push(
-        <Link key={m.index} href={m[3]} className="ask-link" onClick={onFollow}>
-          {m[2]}
-        </Link>,
-      );
-    } else out.push(<Fragment key={m.index}>{m[2]}</Fragment>);
+    // `code`: a design's internal name shows as its real name; anything else as plain words.
+    if (m[1]) out.push(<Fragment key={m.index}>{titleOf(m[1].trim()) ?? m[1]}</Fragment>);
+    else if (m[2]) out.push(<strong key={m.index}>{m[2]}</strong>);
+    else if (m[5]) out.push(link(m[5].replace(/[.]+$/, ""), m[5], m.index));
+    else if (/^\/(?!\/)|^#/.test(m[4])) out.push(link(m[4], m[3], m.index));
+    else out.push(<Fragment key={m.index}>{m[3]}</Fragment>);
     at = m.index + m[0].length;
   }
   if (at < line.length) out.push(line.slice(at));
@@ -415,4 +475,10 @@ function CardTile({ card, onFollow }: { card: CardWidget; onFollow: () => void }
       </div>
     </article>
   );
+}
+
+/** "ID|when|how", as saved in the chat once a call request is sent. */
+function callDoneOf(done: string): CallDone {
+  const [id = "", when = "", how = ""] = done.split("|");
+  return { id, when, how };
 }

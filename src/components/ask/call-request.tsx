@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { CALL_WINDOWS, type CallWindow } from "@/lib/ask/callback";
+import { newKey, postForm } from "@/lib/support/post";
 
 export type CallDone = { id: string; when: string; how: string };
 
@@ -61,6 +62,7 @@ export function CallRequest({
   const [company, setCompany] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [key] = useState(newKey);
 
   const windowOpen = (w: CallWindow) => w === "asap" || day !== today || hour < ENDS[w] - 1;
 
@@ -72,7 +74,7 @@ export function CallRequest({
             <path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M5 12.5 10 17l9-10" />
           </svg>
         </span>
-        <strong>Request received</strong>
+        <strong>Call requested</strong>
         <dl>
           <div>
             <dt>When</dt>
@@ -97,25 +99,16 @@ export function CallRequest({
     if (!name.trim()) return setError("Please tell us your name.");
     if (phone.replace(/\D/g, "").length < 10) return setError("Please add a full WhatsApp or phone number.");
     setSending(true);
-    try {
-      const res = await fetch("/api/ask/callback", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, phone, channel, day, window: day === "asap" ? "asap" : win, topic, context, page, company }),
-      });
-      const data = (await res.json().catch(() => null)) as ({ ok: true } & CallDone) | { ok: false; error: string } | null;
-      if (data?.ok) onDone({ id: data.id, when: data.when, how: data.how });
-      else setError(data && !data.ok ? data.error : "That didn't go through. Please try again.");
-    } catch {
-      setError("You seem to be offline. Please try again.");
-    }
+    const res = await postForm<CallDone>("/api/ask/callback", { name, phone, channel, day, window: day === "asap" ? "asap" : win, topic, context, page, company }, key);
+    if (res.ok) onDone({ id: res.id, when: res.when, how: res.how });
+    else setError(res.error);
     setSending(false);
   };
 
   return (
     <div className="call-card">
       <div className="call-head">
-        <span className="call-step">{step === "when" ? "1 of 2" : "2 of 2"}</span>
+        <span className="call-step">Schedule a call · {step === "when" ? "1 of 2" : "2 of 2"}</span>
         <strong>{step === "when" ? "When suits you?" : "Where can we reach you?"}</strong>
         <span className="call-sub">
           {step === "when" ? "A designer calls you, free and with no obligation. Pakistan time." : "Only the studio sees this. It's never shown or shared."}
@@ -206,7 +199,7 @@ export function CallRequest({
             <button type="button" className="call-back" onClick={() => setStep("when")}>
               Back
             </button>
-            <button type="submit" className="call-primary" disabled={sending}>
+            <button type="submit" className="call-primary" disabled={sending} aria-busy={sending}>
               {sending ? "Sending…" : "Request my call"}
             </button>
           </div>

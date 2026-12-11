@@ -2,6 +2,7 @@ import { z } from "zod";
 import { CALL_WINDOWS } from "@/lib/ask/callback";
 import { deliver, inboxConfigured } from "@/lib/inbox";
 import { allow, clientKey } from "@/lib/rate-limit";
+import { NONCE, remember, remembered } from "@/lib/support/once";
 
 /**
  * A call request from Noor's chat. It goes to the owner's private inbox (Sheet
@@ -27,8 +28,10 @@ const request = z.object({
   /** The visitor's own recent questions, so the studio knows what they were asking. */
   context: z.array(z.string().max(300)).max(6).default([]),
   page: z.string().max(140).default(""),
+  /** The browser's key for this request: a retry gets the same answer. */
+  key: z.string().regex(NONCE).optional(),
   /** Honeypot: people never fill it. */
-  company: z.string().max(0).optional(),
+  company: z.string().max(500).optional(),
 });
 
 const dayLabel = (day: string) =>
@@ -37,9 +40,6 @@ const dayLabel = (day: string) =>
     : new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 
 export async function POST(req: Request) {
-  if (!allow(`callback:${clientKey(req.headers)}`, 3, 10)) {
-    return Response.json({ ok: false, error: "You've sent a few requests already. The studio will be in touch soon." }, { status: 429 });
-  }
   let body: unknown;
   try {
     body = await req.json();
@@ -49,7 +49,12 @@ export async function POST(req: Request) {
   const parsed = request.safeParse(body);
   if (!parsed.success) return Response.json({ ok: false, error: parsed.error.issues[0]?.message ?? "Please check the details." }, { status: 400 });
   const r = parsed.data;
-  if (r.company) return Response.json({ ok: true, id: "IA-THANKS" });
+  const again = remembered<Record<string, unknown>>(r.key && `call:${r.key}`);
+  if (again) return Response.json(again);
+  if (r.company) return Response.json({ ok: true, id: "IA-THANKS", when: "As soon as possible", how: "Phone call" });
+  if (!allow(`callback:${clientKey(req.headers)}`, 3, 10)) {
+    return Response.json({ ok: false, error: "You've sent a few requests already. The studio will be in touch soon." }, { status: 429 });
+  }
 
   // Not in the past (Pakistan time), and not more than three weeks ahead.
   if (r.day !== "asap") {
@@ -82,5 +87,7 @@ export async function POST(req: Request) {
     console.error(`[callback] ${id} not delivered${inboxConfigured() ? "" : ": REQUEST_INBOX_URL is not set"}`);
     return Response.json({ ok: false, error: "We couldn't send that just now. Please try again in a minute." }, { status: 502 });
   }
-  return Response.json({ ok: true, id, when, how });
+  const answer = { ok: true, id, when, how };
+  remember(r.key && `call:${r.key}`, answer);
+  return Response.json(answer);
 }

@@ -13,6 +13,9 @@ export function SiteFooter({ profile }: { profile: Profile }) {
       <p>
         <Link href="/invitations">Collection</Link> · <Link href="/#packages">Packages</Link> · <Link href="/custom">Custom</Link> · <Link href="/create">Create your own</Link> · <Link href="/contact">Contact</Link>
       </p>
+      <p>
+        <Link href="/help">Help & support</Link> · <Link href="/schedule">Schedule a call</Link> · <Link href="/report">Report a problem</Link>
+      </p>
       <p>Invitations from {formatPKR(from)} · Websites on quote</p>
       <p>All names, venues and companies in our samples are fictional.</p>
     </footer>
