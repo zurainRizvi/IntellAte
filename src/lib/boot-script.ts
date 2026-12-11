@@ -19,8 +19,9 @@ declare global {
  * scene runs; without JavaScript none of these attributes exist and the page
  * renders its static, fully readable layout.
  *
- * The launch film plays once per visit (browser session), only with the live scene, never with
- * reduced motion or Save-Data.
+ * The launch film plays once per visit (browser session), only on the home page (the only page
+ * that has it: anywhere else, "play" would hide the page with nothing to reveal it, e.g. a card
+ * opened from a QR code), only with the live scene, never with reduced motion or Save-Data.
  *
  * Test overrides: ?intro=play|skip, ?motion=reduce, ?webgl=off, ?scene=static.
  */
@@ -41,7 +42,8 @@ var live=gl&&!rm&&!forced;
 var seen=false;try{seen=sessionStorage.getItem('${INTRO_KEY}')==='1';}catch(e){}
 var cn=navigator.connection;var slow=!!(cn&&(cn.saveData||/2g/.test(cn.effectiveType||'')));
 var iq=q.get('intro');
-var play=live&&(iq==='play'||(iq!=='skip'&&!seen&&!slow));
+var home=location.pathname==='/';
+var play=live&&home&&(iq==='play'||(iq!=='skip'&&!seen&&!slow));
 var s={scene:live?'live':'static',intro:play?'play':'done',reducedMotion:rm,staticReason:live?'':rm?'reduced-motion':forced?'forced':'no-webgl'};
 window.__intellateBoot=s;
 d.setAttribute('data-js','');d.setAttribute('data-scene',s.scene);d.setAttribute('data-intro',s.intro);
