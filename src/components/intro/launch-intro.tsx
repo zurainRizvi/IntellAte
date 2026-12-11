@@ -7,56 +7,81 @@ import { beginEntrance, sceneEvents, sceneState } from "@/lib/scene-state";
 /**
  * The launch film, in three acts that hand off to the live page:
  *
- *  1. Ignition  — a gold horizon draws itself and a single spark (the
- *                 invitation) lifts off like a rocket, leaving a comet trail.
- *  2. Flight    — the spark punches into the galaxy footage; three lines ride
- *                 the film, timed to the footage, about where the invite goes.
- *  3. Arrival   — the galaxy core blooms, the film dissolves into the live
- *                 WebGL galaxy (held on the film's last framing), the camera
- *                 glides to the hero view and the headline rises in.
+ *  1. The box    — a hairline gold square draws itself in the dark:
+ *                  "Most ideas stay inside the box."
+ *  2. Outside it — light breaks through, the four sides fly apart and the
+ *                  galaxy footage opens out to fill the screen:
+ *                  "We think outside it." Lines then ride the footage's clock.
+ *  3. Arrival    — the core flares and the film dissolves into the live
+ *                  WebGL galaxy, framed exactly as the last frame was, which
+ *                  then glides to the hero view as the headline rises in.
  *
- * Plays once per visitor; Skip, Esc, scroll or a tap on Skip jump straight to
- * the page. Silent: the footage has no audio track.
+ * Full screen at any aspect: landscape screens get a 16:9 cut, portrait
+ * screens a 9:13 cut, both object-fit: cover. Plays once per visitor; Skip,
+ * Esc, scroll or swipe jump straight to the page. Silent.
  */
 
-type Phase = "ignite" | "flight" | "arrive";
+type Phase = "box" | "open" | "arrive";
 
-const IGNITE_MS = 2300;
-const LIFTOFF_AT = 900;
-const HOLD_MAX_MS = 3500;
-const ARRIVE_LEAD = 0.9; // seconds before the film ends when the bloom starts
-const DISSOLVE_MS = 1100;
+const BOX_MS = 3000; // act 1 length
+const HOLD_MAX_MS = 4000; // extra wait on the box for a slow connection
+const ARRIVE_LEAD = 0.85; // seconds before the film ends when arrival starts
+const DISSOLVE_MS = 1200;
 const SKIP_FADE_MS = 380;
 const REVEAL_MS = 2600;
+const FILM_SECONDS = 6.8;
 
-/** Core of the galaxy in the film's final frame, as fractions of the frame. */
-const CORE = { x: 0.524, y: 0.558 };
+type Cut = { src: string; w: number; h: number; core: { x: number; y: number }; srcScale: number };
 
-const LINES: { at: number; text: string }[] = [
-  { at: 0.15, text: "Past the forwards and the noise," },
-  { at: 2.3, text: "past the glance and the scroll," },
-  { at: 4.35, text: "to the people who matter most." },
+/**
+ * Two cuts of the same 1080×1560 source. `core` is the galaxy core in the
+ * last frame (fractions of the cut); `srcScale` converts cut pixels to
+ * source pixels so the live galaxy can be matched to the film's scale.
+ */
+const CUTS: Record<"wide" | "tall", Cut> = {
+  wide: { src: "/intro/flight-wide.mp4", w: 1600, h: 900, core: { x: 0.524, y: 0.52 }, srcScale: 1080 / 1600 },
+  tall: { src: "/intro/flight-tall.mp4", w: 720, h: 1040, core: { x: 0.524, y: 0.558 }, srcScale: 1080 / 720 },
+};
+
+/** `match` pose was calibrated with the whole source height-fit on screen. */
+const MATCH = { distance: 0.85, sourceH: 1560 };
+
+const OPEN_LINE = "We think outside it.";
+const FILM_LINES: { at: number; text: string; kind: "statement" | "whisper" }[] = [
+  { at: 0, text: OPEN_LINE, kind: "statement" },
+  { at: 2.4, text: "Beyond templates. Beyond the ordinary.", kind: "whisper" },
+  { at: 4.05, text: "You’re in the right place.", kind: "statement" },
 ];
-const IGNITE_LINE = "Every celebration begins with one invitation.";
 
-function filmSource() {
-  return window.innerWidth >= 900 && window.devicePixelRatio * window.innerHeight > 1100
-    ? "/intro/flight-1080.mp4"
-    : "/intro/flight-720.mp4";
+function pickCut(): Cut {
+  return window.innerWidth >= window.innerHeight ? CUTS.wide : CUTS.tall;
+}
+
+/** Where object-fit: cover puts the core, and how big the film's galaxy is. */
+function measure(cut: Cut) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const s = Math.max(W / cut.w, H / cut.h);
+  const coreX = (W - cut.w * s) / 2 + cut.core.x * cut.w * s;
+  const coreY = (H - cut.h * s) / 2 + cut.core.y * cut.h * s;
+  const filmScale = s / cut.srcScale; // screen px per source px
+  const calibrated = H / MATCH.sourceH;
+  return {
+    coreX,
+    coreY,
+    match: { distance: MATCH.distance * (calibrated / filmScale), screenX: coreX / W, screenY: coreY / H },
+  };
 }
 
 export function LaunchIntro() {
   const layerRef = useRef<HTMLDivElement>(null);
-  const skyRef = useRef<HTMLCanvasElement>(null);
   const filmRef = useRef<HTMLVideoElement>(null);
-  const bleedRef = useRef<HTMLVideoElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
   const skipRef = useRef<() => void>(() => {});
   const [run, setRun] = useState(0);
   const [active, setActive] = useState(false);
-  const [phase, setPhase] = useState<Phase>("ignite");
-  const [line, setLine] = useState<string>("");
+  const [phase, setPhase] = useState<Phase>("box");
+  const [line, setLine] = useState<(typeof FILM_LINES)[number] | null>(null);
   const [status, setStatus] = useState("");
 
   useEffect(() => {
@@ -72,48 +97,60 @@ export function LaunchIntro() {
 
   useEffect(() => {
     const layer = layerRef.current;
-    const sky = skyRef.current;
     const film = filmRef.current;
-    const bleed = bleedRef.current;
-    const frame = frameRef.current;
-    if (!layer || !sky || !film || !bleed || !frame) return;
+    if (!layer || !film) return;
     if (window.__intellateBoot?.intro !== "play") return;
 
     let stopped = false;
-    let raf = 0;
-    let filmReady = false;
+    let opened = false;
     let arriving = false;
+    let filmReady = false;
+    let raf = 0;
     const timers: number[] = [];
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
+    const started = performance.now();
 
     /* eslint-disable react-hooks/set-state-in-effect -- the effect drives a timed sequence */
     setActive(true);
-    setPhase("ignite");
-    setLine(IGNITE_LINE);
+    setPhase("box");
+    setLine(null);
     setStatus("");
     /* eslint-enable react-hooks/set-state-in-effect */
     layer.style.opacity = "";
     layer.style.transition = "";
 
-    // ---------- Film: load during ignition so flight starts without a wait.
-    const src = filmSource();
-    for (const v of [film, bleed]) {
-      v.muted = true;
-      v.playsInline = true;
-      v.preload = "auto";
-      v.src = src;
-      v.currentTime = 0;
-    }
+    const cut = pickCut();
+    const place = () => {
+      const m = measure(cut);
+      layer.style.setProperty("--core-x", `${m.coreX}px`);
+      layer.style.setProperty("--core-y", `${m.coreY}px`);
+      sceneState.match = m.match;
+    };
+    place();
+    window.addEventListener("resize", place);
+
+    film.muted = true;
+    film.playsInline = true;
+    film.preload = "auto";
+    film.src = cut.src;
+    film.currentTime = 0;
     const onReady = () => (filmReady = true);
     film.addEventListener("canplaythrough", onReady);
     film.addEventListener("loadeddata", onReady);
 
+    const total = BOX_MS / 1000 + FILM_SECONDS;
+    const tick = () => {
+      if (stopped) return;
+      const elapsed = opened ? BOX_MS / 1000 + film.currentTime : Math.min(BOX_MS, performance.now() - started) / 1000;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${Math.min(1, elapsed / total)})`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
     const cleanupFilm = () => {
-      for (const v of [film, bleed]) {
-        v.pause();
-        v.removeAttribute("src");
-        v.load();
-      }
+      film.pause();
+      film.removeAttribute("src");
+      film.load();
     };
 
     const finish = (how: "settle" | "arrival", reason: string) => {
@@ -124,6 +161,7 @@ export function LaunchIntro() {
       try {
         localStorage.setItem(INTRO_KEY, "1");
       } catch {}
+      if (how === "arrival") sceneState.match = null;
       beginEntrance(how);
       updateBoot({ intro: "reveal" });
       document.dispatchEvent(new CustomEvent(sceneEvents.introEnd, { detail: reason }));
@@ -133,7 +171,7 @@ export function LaunchIntro() {
       setStatus(reason === "ended" ? "Intro finished." : "Intro skipped.");
       window.setTimeout(() => {
         setActive(false);
-        setLine("");
+        setLine(null);
         cleanupFilm();
       }, fade);
       window.setTimeout(() => {
@@ -142,39 +180,39 @@ export function LaunchIntro() {
     };
     skipRef.current = () => finish("arrival", "user");
 
-    // ---------- Act 3: bloom at the core, then dissolve into the live galaxy.
-    const placeCore = () => {
-      const r = frame.getBoundingClientRect();
-      layer.style.setProperty("--core-x", `${r.left + r.width * CORE.x}px`);
-      layer.style.setProperty("--core-y", `${r.top + r.height * CORE.y}px`);
-    };
-    const arrive = () => {
-      if (arriving || stopped) return;
-      arriving = true;
-      placeCore();
-      setPhase("arrive");
-      setLine("");
-      later(() => finish("settle", "ended"), ARRIVE_LEAD * 1000);
-    };
-
-    // ---------- Act 2: flight. Lines follow the footage's own clock.
-    const startFlight = () => {
-      if (stopped) return;
-      setPhase("flight");
-      setLine("");
-      bleed.play().catch(() => {});
+    // ---------- Act 1 → 2: the box opens once its moment is over and the film can play.
+    const open = () => {
+      if (opened || stopped) return;
+      opened = true;
+      setPhase("open");
+      setLine(FILM_LINES[0]);
       film.play().catch((err: unknown) => {
         if (!(err instanceof DOMException && err.name === "AbortError")) finish("arrival", "autoplay-blocked");
       });
     };
+    const tryOpen = (waited: number) => {
+      if (stopped) return;
+      if (filmReady) open();
+      else if (waited >= HOLD_MAX_MS) finish("arrival", "slow");
+      else later(() => tryOpen(waited + 150), 150);
+    };
+    later(() => tryOpen(0), BOX_MS);
+
+    // ---------- Act 3: arrival.
+    const arrive = () => {
+      if (arriving || stopped) return;
+      arriving = true;
+      place();
+      setPhase("arrive"); // the last line keeps playing through the dissolve
+      later(() => finish("settle", "ended"), ARRIVE_LEAD * 1000);
+    };
+
     const onTime = () => {
-      const d = film.duration || 6.8;
+      const d = film.duration || FILM_SECONDS;
       const t = film.currentTime;
-      if (Math.abs(bleed.currentTime - t) > 0.1) bleed.currentTime = t;
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${(IGNITE_MS / 1000 + t) / (IGNITE_MS / 1000 + d)})`;
       if (!arriving) {
-        let current = "";
-        for (const l of LINES) if (t >= l.at) current = l.text;
+        let current = FILM_LINES[0];
+        for (const l of FILM_LINES) if (t >= l.at) current = l;
         setLine(current);
       }
       if (t >= d - ARRIVE_LEAD) arrive();
@@ -185,172 +223,26 @@ export function LaunchIntro() {
     film.addEventListener("ended", onEnded);
     film.addEventListener("error", onError);
 
-    // ---------- Act 1: ignition, drawn on canvas.
-    const ctx = sky.getContext("2d");
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const size = () => {
-      sky.width = Math.round(innerWidth * dpr);
-      sky.height = Math.round(innerHeight * dpr);
-    };
-    size();
-    window.addEventListener("resize", size);
-
-    type Star = { x: number; y: number; z: number };
-    type Ember = { x: number; y: number; vx: number; vy: number; life: number };
-    const stars: Star[] = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() }));
-    const embers: Ember[] = [];
-    const trail: { x: number; y: number }[] = [];
-    let clock = 0;
-    let held = 0;
-    let last = performance.now();
-    const easeInCubic = (k: number) => k * k * k;
-
-    const draw = (now: number) => {
-      if (stopped) return;
-      const dt = Math.min(50, now - last);
-      last = now;
-      // Hold on the launch pad (spark breathing) until the film can play.
-      if (clock >= LIFTOFF_AT - 50 && !filmReady && held < HOLD_MAX_MS) held += dt;
-      else clock += dt;
-      if (held >= HOLD_MAX_MS && !filmReady) {
-        finish("arrival", "slow");
-        return;
-      }
-
-      const W = sky.width;
-      const H = sky.height;
-      const k = Math.min(1, clock / IGNITE_MS);
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${(k * IGNITE_MS) / (IGNITE_MS + 6800)})`;
-      if (!ctx) return;
-      ctx.clearRect(0, 0, W, H);
-
-      const cx = W / 2;
-      const horizonY = H * 0.74;
-      const lift = Math.max(0, (clock - LIFTOFF_AT) / (IGNITE_MS - LIFTOFF_AT));
-      const rise = easeInCubic(lift);
-      const speed = lift * lift * 3;
-
-      // Starfield: streaks lengthen as the spark accelerates.
-      for (const s of stars) {
-        s.y += (0.00004 + speed * 0.0016) * (0.4 + s.z) * dt;
-        if (s.y > 1) {
-          s.y -= 1;
-          s.x = Math.random();
-        }
-        const x = s.x * W;
-        const y = s.y * H;
-        const len = (1 + speed * 26 * s.z) * dpr;
-        ctx.strokeStyle = `rgba(242,233,216,${0.15 + 0.45 * s.z})`;
-        ctx.lineWidth = (0.6 + s.z) * dpr;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x, y - len);
-        ctx.stroke();
-      }
-
-      // Horizon draws outward from the centre, then falls away on lift-off.
-      const draw01 = Math.min(1, clock / 700);
-      const half = (W * 0.36) * (1 - Math.pow(1 - draw01, 3));
-      const hy = horizonY + rise * H * 0.35;
-      const grad = ctx.createLinearGradient(cx - half, 0, cx + half, 0);
-      grad.addColorStop(0, "rgba(216,181,106,0)");
-      grad.addColorStop(0.5, `rgba(216,181,106,${0.85 * (1 - lift)})`);
-      grad.addColorStop(1, "rgba(216,181,106,0)");
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1 * dpr;
-      ctx.beginPath();
-      ctx.moveTo(cx - half, hy);
-      ctx.lineTo(cx + half, hy);
-      ctx.stroke();
-
-      // The spark: breathes on the pad, then rockets up and out of frame.
-      const breathe = 1 + 0.18 * Math.sin(now / 160);
-      const sy = horizonY - rise * (horizonY + H * 0.25);
-      const sx = cx + Math.sin(lift * 5) * 4 * dpr * lift;
-      if (lift > 0) trail.push({ x: sx, y: sy });
-      if (trail.length > 28) trail.shift();
-      if (trail.length > 1) {
-        const tail = trail[0];
-        const tg = ctx.createLinearGradient(sx, sy, tail.x, tail.y + 90 * dpr);
-        tg.addColorStop(0, "rgba(255,240,205,0.95)");
-        tg.addColorStop(0.35, "rgba(216,181,106,0.55)");
-        tg.addColorStop(1, "rgba(216,181,106,0)");
-        ctx.strokeStyle = tg;
-        ctx.lineCap = "round";
-        ctx.lineWidth = (2.5 + speed * 2.2) * dpr;
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(tail.x, tail.y + 90 * dpr);
-        ctx.stroke();
-      }
-      if (lift > 0 && lift < 0.95) {
-        for (let i = 0; i < 3; i++) {
-          embers.push({
-            x: sx + (Math.random() - 0.5) * 6 * dpr,
-            y: sy + 6 * dpr,
-            vx: (Math.random() - 0.5) * 0.12 * dpr,
-            vy: (0.05 + Math.random() * 0.12) * dpr,
-            life: 1,
-          });
-        }
-      }
-      for (let i = embers.length - 1; i >= 0; i--) {
-        const e = embers[i];
-        e.x += e.vx * dt;
-        e.y += e.vy * dt;
-        e.vy += 0.0004 * dt * dpr;
-        e.life -= dt / 700;
-        if (e.life <= 0) {
-          embers.splice(i, 1);
-          continue;
-        }
-        ctx.fillStyle = `rgba(232,196,120,${e.life * 0.8})`;
-        ctx.fillRect(e.x, e.y, 1.6 * dpr, 1.6 * dpr);
-      }
-      const r = (lift > 0 ? 5 + speed * 2 : 4 * breathe) * dpr;
-      const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 7);
-      glow.addColorStop(0, "rgba(255,248,230,1)");
-      glow.addColorStop(0.18, "rgba(255,226,160,0.85)");
-      glow.addColorStop(1, "rgba(216,181,106,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(sx, sy, r * 7, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Breaking through: a light wash as the spark leaves the frame.
-      if (k > 0.86) {
-        const w = (k - 0.86) / 0.14;
-        ctx.fillStyle = `rgba(255,244,220,${Math.sin(w * Math.PI) * 0.9})`;
-        ctx.fillRect(0, 0, W, H);
-      }
-
-      if (clock >= IGNITE_MS - 120 && phaseRef.current === "ignite") {
-        phaseRef.current = "flight";
-        startFlight();
-      }
-      if (clock < IGNITE_MS + 400) raf = requestAnimationFrame(draw);
-    };
-    const phaseRef = { current: "ignite" as Phase };
-    raf = requestAnimationFrame(draw);
-
     // ---------- Ways out.
+    let touchY = 0;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") finish("arrival", "user");
     };
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) > 30) finish("arrival", "user");
     };
+    const onTouchStart = (e: TouchEvent) => (touchY = e.touches[0]?.clientY ?? 0);
+    const onTouchMove = (e: TouchEvent) => {
+      if (Math.abs((e.touches[0]?.clientY ?? 0) - touchY) > 60) finish("arrival", "user");
+    };
     const onVisibility = () => {
-      if (document.hidden) {
-        film.pause();
-        bleed.pause();
-      } else if (phaseRef.current === "flight" && !stopped) {
-        film.play().catch(() => {});
-        bleed.play().catch(() => {});
-      }
+      if (document.hidden) film.pause();
+      else if (opened && !stopped) film.play().catch(() => {});
     };
     document.addEventListener("keydown", onKey);
     window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
@@ -362,9 +254,11 @@ export function LaunchIntro() {
       film.removeEventListener("timeupdate", onTime);
       film.removeEventListener("ended", onEnded);
       film.removeEventListener("error", onError);
-      window.removeEventListener("resize", size);
+      window.removeEventListener("resize", place);
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("visibilitychange", onVisibility);
       cleanupFilm();
     };
@@ -373,17 +267,28 @@ export function LaunchIntro() {
   return (
     <>
       <div ref={layerRef} className="launch" data-phase={phase} data-active={active ? "" : undefined}>
-        <canvas ref={skyRef} className="launch-sky" aria-hidden="true" />
         <div className="launch-film" aria-hidden="true">
-          <video ref={bleedRef} className="launch-bleed" muted playsInline preload="none" tabIndex={-1} />
-          <div ref={frameRef} className="launch-frame">
-            <video ref={filmRef} className="launch-video" muted playsInline preload="none" tabIndex={-1} />
-          </div>
+          <video ref={filmRef} className="launch-video" muted playsInline preload="none" tabIndex={-1} />
         </div>
+        <div className="launch-grain" aria-hidden="true" />
+        <div className="launch-box" aria-hidden="true">
+          <i className="launch-edge launch-edge-t" />
+          <i className="launch-edge launch-edge-r" />
+          <i className="launch-edge launch-edge-b" />
+          <i className="launch-edge launch-edge-l" />
+          <p className="launch-inside">
+            Most ideas stay
+            <br />
+            inside the box.
+          </p>
+        </div>
+        <div className="launch-flare" aria-hidden="true" />
         <div className="launch-bloom" aria-hidden="true" />
-        <p className="launch-line" aria-hidden="true" key={line}>
-          {line}
-        </p>
+        {line && (
+          <p className="launch-line" data-kind={line.kind} aria-hidden="true" key={line.text}>
+            {line.text}
+          </p>
+        )}
         <div className="launch-progress" aria-hidden="true">
           <span ref={progressRef} />
         </div>

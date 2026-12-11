@@ -15,6 +15,8 @@ export const sceneState = {
    * when there is no film or it was skipped.
    */
   entrance: null as null | { kind: "arrival" | "settle" | "none"; startedAt: number },
+  /** Framing of the launch film's last frame on this screen (overrides the `match` pose). */
+  match: null as null | { distance: number; screenX: number; screenY: number },
 };
 
 export function beginArrival() {

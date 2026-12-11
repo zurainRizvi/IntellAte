@@ -80,13 +80,16 @@ function currentPose(layout: Layout, orbit: number, now: number, held: PoseName 
   const filmPlaying = document.documentElement.dataset.intro === "play";
   if (!sceneState.entrance && !filmPlaying) sceneState.entrance = { kind: "arrival", startedAt: now };
   const entrance = sceneState.entrance;
-  if (!entrance) return P.match;
+  // The film fills the screen at any aspect, so the intro measures where its
+  // last frame put the core and how large, and hands that framing over here.
+  const match = sceneState.match ? { ...P.match, ...sceneState.match } : P.match;
+  if (!entrance) return match;
   if (entrance.kind === "arrival") {
     const k = (now - entrance.startedAt) / 1000 / motion.arrivalSeconds;
     if (k < 1) return lerpPose(P.arrival, scrolled, ease.outQuart(Math.max(0, k)));
   } else if (entrance.kind === "settle") {
     const k = (now - entrance.startedAt) / 1000 / motion.settleSeconds;
-    if (k < 1) return lerpPose(P.match, scrolled, ease.inOutSine(Math.max(0, k)));
+    if (k < 1) return lerpPose(match, scrolled, ease.inOutSine(Math.max(0, k)));
   }
   return scrolled;
 }
