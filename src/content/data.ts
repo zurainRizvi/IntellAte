@@ -39,6 +39,7 @@ export const profile: Profile = {
   promise: "Don't find the perfect invitation. Create yours.",
   social: {
     instagram: "https://www.instagram.com/intell_ate/",
+    facebook: "https://www.facebook.com/profile.php?id=61597685060745",
   },
 };
 
