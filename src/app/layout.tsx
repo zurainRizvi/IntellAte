@@ -26,6 +26,16 @@ export const metadata: Metadata = {
     description: `${profile.headline}. ${profile.supporting}`,
     url: "/",
   },
+  twitter: { card: "summary_large_image" },
+};
+
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: profile.brand,
+  url: SITE_URL,
+  logo: `${SITE_URL}/brand/intellate-profile.png`,
+  sameAs: Object.values(profile.social).filter(Boolean),
 };
 
 export const viewport: Viewport = {
@@ -44,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
       </head>
       <body>
         <a href="#main" className="skip-link">

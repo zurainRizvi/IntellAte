@@ -37,6 +37,9 @@ export const profile: Profile = {
   supporting:
     "Not a PDF. Not a photo. A living invitation — cinematic, bilingual, with music, RSVP, maps and calendars built in. Add your own photos, videos and GIFs. Choose a design or create something nobody else has.",
   promise: "Don't find the perfect invitation. Create yours.",
+  social: {
+    instagram: "https://www.instagram.com/intell_ate/",
+  },
 };
 
 /* ----------------------------------------------------------- Pricing */

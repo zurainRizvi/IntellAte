@@ -18,6 +18,8 @@ export const profileSchema = z.object({
   headline: z.string().min(1),
   supporting: z.string().min(1),
   promise: z.string().min(1),
+  /** Public social profiles, shown in the footer and as search "sameAs" links. */
+  social: z.object({ instagram: z.url().optional(), facebook: z.url().optional() }).default({}),
 });
 export type Profile = z.infer<typeof profileSchema>;
 

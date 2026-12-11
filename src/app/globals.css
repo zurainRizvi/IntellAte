@@ -792,6 +792,15 @@ html[data-scene="live"] [data-card] {
   color: var(--ink-soft);
   line-height: 1.55;
 }
+.site-footer-brand { display: grid; gap: 0.7rem; }
+.social-links { display: flex; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+.social-links a {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.16); color: var(--ink-soft);
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+.social-links a:hover { color: var(--accent-ink); border-color: rgb(var(--accent-rgb) / 0.6); background: rgb(var(--accent-rgb) / 0.08); }
+.social-links a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .site-footer {
   display: flex;
   flex-wrap: wrap;
@@ -2957,3 +2966,20 @@ html[data-motion="reduce"] .ia-logo.is-animated *::after { animation: none !impo
 
 .ask-step { padding-left: 0.1rem; }
 .ask-step + .ask-step { margin-top: 0.15rem; }
+
+/* ---------- Privacy & terms ---------- */
+.legal-page { max-width: 46rem; margin-inline: auto; padding-top: 10rem; }
+.legal-updated { margin-top: 0.75rem; font-size: 0.85rem; color: var(--color-muted); }
+.legal-summary {
+  margin-top: 2rem; padding: 1.1rem 1.3rem; border-radius: 1rem;
+  border: 1px solid rgb(var(--accent-rgb) / 0.35); background: rgb(var(--accent-rgb) / 0.07);
+  color: var(--ink-strong); line-height: 1.6;
+}
+.legal-body { margin-top: 2.5rem; color: var(--ink-soft); line-height: 1.7; font-size: 1rem; }
+.legal-body h2 { margin: 2.4rem 0 0.7rem; font-family: var(--font-serif); font-weight: 400; font-size: 1.6rem; color: var(--ink-strong); }
+.legal-body p + p { margin-top: 0.8rem; }
+.legal-body ul { display: grid; gap: 0.6rem; padding-left: 1.2rem; list-style: disc; }
+.legal-body li::marker { color: var(--accent-ink); }
+.legal-body strong { color: var(--ink-strong); font-weight: 500; }
+.legal-body a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.legal-body code { font-size: 0.9em; padding: 0.05em 0.35em; border-radius: 0.3rem; background: rgb(var(--ink-rgb) / 0.08); }
