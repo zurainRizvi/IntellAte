@@ -1030,7 +1030,8 @@ html[data-scene="live"] [data-card] {
   width: min(28rem, calc(100vw - 1.5rem));
   max-width: 100%;
   height: min(52rem, calc(100svh - 1.5rem));
-  max-height: calc(100svh - 1.5rem);
+  height: min(52rem, calc(100dvh - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
   margin: auto;
   padding: 0;
   border: 1px solid rgb(var(--ink-rgb) / 0.18);
@@ -1094,10 +1095,17 @@ html[data-scene="live"] [data-card] {
   color: var(--color-ivory);
   cursor: pointer;
 }
+.preview-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.preview-dialog-chrome { flex: none; }
 .preview-stage {
   display: grid;
   place-items: center;
-  height: calc(100% - 3.1rem);
+  flex: 1 1 auto;
+  min-height: 0;
+  container-type: size;
   padding: 0.85rem;
   background:
     radial-gradient(ellipse at 50% 0%, rgb(var(--ink-rgb) / 0.06), transparent 55%),
@@ -1547,8 +1555,13 @@ body:has(.noor-card) .sf-wa { display: none; }
 .sf-scaled-iframe.is-inert { pointer-events: none; }
 .showcase-iframe .sf-scaled-iframe { pointer-events: none; }
 .showcase-card.is-active .showcase-iframe .sf-scaled-iframe { pointer-events: auto; }
-.preview-phone { position: relative; aspect-ratio: 390 / 844; height: 100%; width: auto; max-width: 100%; }
-.preview-phone.is-max { aspect-ratio: auto; width: 100%; height: 100%; }
+/* The stage is a size container: the phone takes the largest 390:844 box that fits
+   both its width and height, so it never spills past the dialog (Safari included). */
+.preview-phone {
+  position: relative; box-sizing: content-box; aspect-ratio: 390 / 844; height: auto; max-height: none;
+  width: min(22rem, calc(100cqw - 0.9rem), calc((100cqh - 0.9rem) * 390 / 844));
+}
+.preview-phone.is-max { box-sizing: border-box; aspect-ratio: auto; width: 100%; height: 100%; }
 
 /* ======================================================================
    Create your own (/create): chooser, card editor, briefs
