@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Design } from "@/content/schema";
-import { DesignCover, PhoneFrame, Price, TierBadge, paletteVars } from "./primitives";
+import { DesignCover, PhoneFrame, Price, TierBadge, demoUrl, paletteVars } from "./primitives";
 import { ScaledFrame } from "./scaled-frame";
 
 /**
@@ -26,7 +26,7 @@ export function HeroPhone({ designs }: { designs: Design[] }) {
   }, []);
 
   if (!design) return null;
-  const src = `/invitations/${design.slug}/preview?embed=1`;
+  const src = demoUrl(design) ?? `/invitations/${design.slug}/preview?embed=1`;
 
   return (
     <div ref={ref} className="sf-try" style={paletteVars(design)}>
@@ -54,7 +54,7 @@ export function HeroPhone({ designs }: { designs: Design[] }) {
           Opens with: <strong>{design.opens}</strong>
         </p>
         <div className="sf-tile-badges">
-          <TierBadge tier={design.tier} />
+          <TierBadge tier={design.tier} quote={design.quote} />
         </div>
         <Price price={design.price} quote={design.quote} size="lg" />
         <div className="hero-actions">
