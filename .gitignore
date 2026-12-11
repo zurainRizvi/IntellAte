@@ -58,3 +58,4 @@ next-env.d.ts
 # launch film (Remotion) build artefacts
 /film/node_modules
 /film/out
+/film/public/media
