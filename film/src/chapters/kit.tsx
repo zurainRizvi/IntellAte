@@ -60,7 +60,7 @@ export function appear(f: number, at: number, until = Infinity, dur = 14, rise =
 
 /** Small-caps scene label: "THE USUAL WAY · PDF". */
 export const Kicker: React.FC<{ children: React.ReactNode; color?: string; style?: React.CSSProperties }> = ({ children, color = C.gold, style }) => (
-  <div style={{ fontFamily: sans, fontWeight: 500, fontSize: 20, letterSpacing: "0.26em", textTransform: "uppercase", color, ...style }}>{children}</div>
+  <div style={{ fontFamily: sans, fontWeight: 500, fontSize: 20, letterSpacing: "0.26em", textTransform: "uppercase", color, ...style }}>{brand(children)}</div>
 );
 
 export const Headline: React.FC<{ children: React.ReactNode; size?: number; style?: React.CSSProperties }> = ({ children, size = 76, style }) => (
@@ -143,7 +143,7 @@ export const Steps: React.FC<{ labels: string[]; marks: number[]; x?: number; y?
       {labels.map((l, i) => (
         <div key={l} style={{ display: "flex", alignItems: "center", gap: 10, opacity: i === current ? 1 : 0.42 }}>
           <span style={{ width: i === current ? 34 : 10, height: 4, borderRadius: 3, background: i === current ? C.gold : C.ivory }} />
-          <span style={{ fontSize: 18, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500 }}>{l}</span>
+          <span style={{ fontSize: 18, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500 }}>{brand(l)}</span>
         </div>
       ))}
     </div>
@@ -152,3 +152,11 @@ export const Steps: React.FC<{ labels: string[]; marks: number[]; x?: number; y?
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export { interpolate };
+
+/** Keeps the brand spelled "IntellAte" inside uppercased labels. */
+export function brand(node: React.ReactNode): React.ReactNode {
+  if (typeof node !== "string" || !node.includes("IntellAte")) return node;
+  return node.split("IntellAte").flatMap((part, i) =>
+    i === 0 ? [part] : [<span key={i} style={{ textTransform: "none", letterSpacing: "0.06em" }}>IntellAte</span>, part],
+  );
+}

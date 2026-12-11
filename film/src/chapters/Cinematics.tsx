@@ -86,7 +86,7 @@ export const CinematicsFilm: React.FC = () => {
           {first ? "Lantern Journey" : "Office Tour"}
         </div>
         <div style={{ fontFamily: serif, fontStyle: "italic", fontSize: 36, color: C.gold, marginTop: 8, ...appear(f, titleAt + 8, until) }}>
-          {first ? "Walk into the wedding, in 3D." : "A builder\u2019s office, toured in 3D."}
+          {first ? "A living invitation, in 3D." : "Anything you can imagine can be virtualised."}
         </div>
       </div>
     </AbsoluteFill>

@@ -38,7 +38,7 @@ function Chapter({
   index: number;
   eyebrow: string;
   title: ReactNode;
-  lead: string;
+  lead: ReactNode;
   children: (active: boolean) => ReactNode;
   footer?: ReactNode;
 }) {
@@ -79,7 +79,17 @@ function Chapter({
  * A short, muted, looping film per chapter (made in film/src/chapters). It only
  * loads once its chapter has been active and only plays while it is.
  */
-function ChapterFilm({ name, label, active }: { name: string; label: string; active: boolean }) {
+function ChapterFilm({
+  name,
+  label,
+  active,
+  onTime,
+}: {
+  name: string;
+  label: string;
+  active: boolean;
+  onTime?: (seconds: number) => void;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [armed, setArmed] = useState(false);
   useEffect(() => {
@@ -113,12 +123,36 @@ function ChapterFilm({ name, label, active }: { name: string; label: string; act
         preload="none"
         disablePictureInPicture
         aria-label={label}
+        onTimeUpdate={onTime ? (e) => onTime(e.currentTarget.currentTime) : undefined}
       />
     </div>
   );
 }
 
+/** The cinematics reel cuts from Lantern Journey to the Office Tour here. */
+const CINE_SPLIT_S = 250 / 30;
+
+const CINE_COPY = [
+  {
+    title: (
+      <>
+        Not a card. <em>A living invitation.</em>
+      </>
+    ),
+    lead: "Guests walk into the wedding in 3D: through the gates, into the courtyard, from Mehndi to the lanterns. Every card opens with footage and its own music.",
+  },
+  {
+    title: (
+      <>
+        If you can imagine it, <em>we can virtualise it.</em>
+      </>
+    ),
+    lead: "Offices, homes, venues and launches, built as worlds people can walk through. The same craft as our cards, for any business.",
+  },
+];
+
 export function OrbitStory() {
+  const [cine, setCine] = useState(0);
   return (
     <>
       <Chapter
@@ -135,15 +169,27 @@ export function OrbitStory() {
       </Chapter>
       <Chapter
         index={1}
-        eyebrow="The idea"
+        eyebrow={cine === 0 ? "The idea" : "Beyond invitations"}
         title={
-          <>
-            Cards that open like a film. <em>And full cinematics.</em>
-          </>
+          <span className="orbit-stack">
+            {CINE_COPY.map((c, i) => (
+              <span key={i} className={i === cine ? "is-on" : undefined} aria-hidden={i !== cine}>
+                {c.title}
+              </span>
+            ))}
+          </span>
         }
-        lead="Every card opens with footage and its own music. We also build walk-through 3D worlds, for weddings and for businesses."
+        lead={
+          <span className="orbit-stack" aria-live="polite">
+            {CINE_COPY.map((c, i) => (
+              <span key={i} className={i === cine ? "is-on" : undefined} aria-hidden={i !== cine}>
+                {c.lead}
+              </span>
+            ))}
+          </span>
+        }
       >
-        {(active) => <ChapterFilm name="cinematics" active={active} label="Highlights from Lantern Journey and the Office Tour, two 3D cinematic experiences." />}
+        {(active) => <ChapterFilm name="cinematics" active={active} onTime={(t) => setCine(t >= CINE_SPLIT_S ? 1 : 0)} label="Highlights from Lantern Journey and the Office Tour, two 3D cinematic experiences." />}
       </Chapter>
       <Chapter
         index={2}
