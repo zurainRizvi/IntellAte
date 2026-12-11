@@ -13,7 +13,11 @@
  */
 
 const ROOT_FOLDER = "IntellAte requests";
-/** The Sheet's ID (from its URL), for a standalone script. Leave "" when the script is attached to the Sheet. */
+/**
+ * The Sheet's ID (the long part of its URL between /d/ and /edit), for a script
+ * that isn't attached to the Sheet. Run `setup` once after filling it in: the ID
+ * is remembered, so pasting a newer version of this file later keeps working.
+ */
 const SHEET_ID = "";
 const CHUNK = 3 * 1024 * 1024;
 
@@ -25,7 +29,8 @@ function setup() {
     props.setProperty("SECRET", secret);
   }
   DriveApp.getRootFolder(); // asks for Drive access now, not on the first upload
-  if (SHEET_ID) SpreadsheetApp.openById(SHEET_ID);
+  if (SHEET_ID) props.setProperty("SHEET_ID", SHEET_ID);
+  sheet_(); // fails here, with a clear message, if the Sheet can't be found
   MailApp.getRemainingDailyQuota();
   addCleanUpTrigger_();
   Logger.log("REQUEST_INBOX_SECRET = " + secret);
@@ -48,7 +53,7 @@ function doPost(e) {
 }
 
 function request_(data) {
-  const sheet = (SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet()).getSheets()[0];
+  const sheet = sheet_();
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(["Received", "Ref", "Kind", "Title", "Name", "Phone", "Email", "Prefers", "Notes", "Design link", "Files", "Summary", "Deleted"]);
   }
@@ -133,7 +138,10 @@ function requestFolder_(id) {
 const KEEP_DAYS = 30;
 
 function sheet_() {
-  return (SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet()).getSheets()[0];
+  const id = SHEET_ID || PropertiesService.getScriptProperties().getProperty("SHEET_ID");
+  const book = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!book) throw new Error("No Sheet: put the Sheet's ID in SHEET_ID at the top, then run setup once.");
+  return book.getSheets()[0];
 }
 
 function rowOf_(sheet, id) {
