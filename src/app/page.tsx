@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   getCategories,
@@ -21,6 +22,8 @@ import { SiteHeader } from "@/components/site-header";
 import { CinematicFeature } from "@/components/store/cinematic-feature";
 import { HeroPhone } from "@/components/store/hero-phone";
 import { Comparison, FaqList, Features, Packages, SectionHead, Steps } from "@/components/store/sections";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   const profile = getProfile();
@@ -68,7 +71,7 @@ export default function Home() {
               <PauseMotionButton className="text-control" />
             </div>
 
-            <div className="card-slot" aria-label="Why IntellAte">
+            <div className="card-slot" role="group" aria-label="Why IntellAte">
               <OrbitStory />
             </div>
           </div>

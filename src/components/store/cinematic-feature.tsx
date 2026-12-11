@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { smallPoster } from "@/lib/poster";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import type { Design } from "@/content/schema";
@@ -23,7 +24,7 @@ export function CinematicFeature({ design, index }: { design: Design; index: num
       <button type="button" className="sf-cine-screen" onClick={launch} disabled={!src} aria-label={`Launch ${design.title}`}>
         {design.poster ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={design.poster} alt="" className="sf-cine-img" loading="lazy" />
+          <img src={smallPoster(design.poster)} alt="" className="sf-cine-img" loading="lazy" decoding="async" />
         ) : (
           <span className="sf-cine-art" aria-hidden="true">
             <span className="sf-cine-sky" />

@@ -20,7 +20,7 @@ export function HeroPhone({ designs }: { designs: Design[] }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setNear(true), { rootMargin: "200px" });
+    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setNear(true), { rootMargin: "600px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -32,7 +32,7 @@ export function HeroPhone({ designs }: { designs: Design[] }) {
     <div ref={ref} className="sf-try" style={paletteVars(design)}>
       <div className="sf-try-phone">
         <PhoneFrame className="sf-phone-lg">
-          {loaded !== design.slug && <DesignCover design={design} />}
+          {loaded !== design.slug && <DesignCover design={design} deferArt={!near} />}
           {near && (
             <ScaledFrame key={design.slug} title={`${design.title}, running live`} src={src} onLoad={() => setLoaded(design.slug)} />
           )}

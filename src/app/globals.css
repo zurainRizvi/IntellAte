@@ -49,10 +49,12 @@
   --ink-soft: #4f443a;
   --ink-strong: #120d09;
   --on-ink: #fbf6ee;
-  --muted: #7a6d60;
+  --muted: #6e6155;
   --accent: #a27c3c;
   --accent-rgb: 162 124 60;
-  --accent-ink: #7d5c26;
+  --accent-ink: #654818;
+  /* Gold used as text on the light paper needs to be deeper to stay legible. */
+  --color-gold: #76561f;
   --mist: #5b6f94;
   --mist-ink: #3b4a68;
   --danger: #b4432a;
@@ -684,7 +686,7 @@ html[data-scene="live"] [data-card] {
   .stage-backdrop {
     background-image:
       linear-gradient(to bottom, rgb(var(--bg-rgb) / 0.2) 0%, rgb(var(--bg-rgb) / 0.85) 55%, var(--color-space) 80%),
-      url("/galaxy-poster.webp");
+      url("/galaxy-poster-sm.webp");
     background-size: cover, cover;
     background-position: center, 60% 18%;
   }

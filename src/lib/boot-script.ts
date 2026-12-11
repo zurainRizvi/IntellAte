@@ -35,7 +35,7 @@ if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches
 d.setAttribute('data-theme',t);
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches||q.get('motion')==='reduce';
 var gl=false;
-if(q.get('webgl')!=='off'){try{var c=document.createElement('canvas');var x=c.getContext('webgl2')||c.getContext('webgl');gl=!!x;var l=x&&x.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(e){}}
+if(q.get('webgl')!=='off'){try{var c=document.createElement('canvas');var x=c.getContext('webgl2')||c.getContext('webgl');gl=!!x;if(x){var ri=x.getExtension('WEBGL_debug_renderer_info');var rn=ri?String(x.getParameter(ri.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn))gl=false;}var l=x&&x.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(e){}}
 var forced=q.get('scene')==='static';
 var live=gl&&!rm&&!forced;
 var seen=false;try{seen=localStorage.getItem('${INTRO_KEY}')==='1';}catch(e){}

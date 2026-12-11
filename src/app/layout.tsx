@@ -3,6 +3,7 @@ import { Geist, Instrument_Serif } from "next/font/google";
 import { WhatsAppFab } from "@/components/store/whatsapp-fab";
 import { getProfile } from "@/content";
 import { bootScript } from "@/lib/boot-script";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const sans = Geist({ variable: "--font-sans-face", subsets: ["latin"] });
@@ -13,7 +14,15 @@ const profile = getProfile();
 export const metadata: Metadata = {
   title: `${profile.brand} · ${profile.tagline}`,
   description: `${profile.headline}. ${profile.supporting}`,
-  robots: { index: false, follow: false },
+  metadataBase: new URL(SITE_URL),
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    siteName: profile.brand,
+    title: `${profile.brand} · ${profile.tagline}`,
+    description: `${profile.headline}. ${profile.supporting}`,
+    url: "/",
+  },
 };
 
 export const viewport: Viewport = {

@@ -1,3 +1,4 @@
+import { smallPoster } from "@/lib/poster";
 import type { CSSProperties, ReactNode } from "react";
 import type { Design, Price as PriceT, TierSlug } from "@/content/schema";
 
@@ -64,12 +65,14 @@ export function PhoneFrame({ children, className = "" }: { children: ReactNode; 
 }
 
 /** Poster frame when the design has one, otherwise a code-drawn cover in its palette. */
-export function DesignCover({ design }: { design: Design }) {
+export function DesignCover({ design, deferArt = false }: { design: Design; deferArt?: boolean }) {
+  // deferArt: show only the palette until the caller says the frame is near the screen.
+  if (deferArt && design.poster) return <div className="sf-cover" style={paletteVars(design)} />;
   return (
     <div className="sf-cover" style={paletteVars(design)}>
       {design.poster ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={design.poster} alt="" className="sf-cover-img" loading="lazy" />
+        <img src={smallPoster(design.poster)} alt="" className="sf-cover-img" loading="lazy" decoding="async" />
       ) : (
         <div className="sf-cover-art" aria-hidden="true">
           <span className="sf-cover-glow" />

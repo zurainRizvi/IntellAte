@@ -15,13 +15,26 @@ function useChapterActive(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const read = () => setActive(el.getAttribute("data-active") === "true" || document.documentElement.dataset.scene !== "live");
+    // Live scene: the journey timeline marks one chapter active at a time.
+    // Static scene: every chapter is on the page, so a chapter is active while it is on screen.
+    let onScreen = false;
+    const read = () =>
+      setActive(document.documentElement.dataset.scene === "live" ? el.getAttribute("data-active") === "true" : onScreen);
     const raf = requestAnimationFrame(read);
     const obs = new MutationObserver(read);
     obs.observe(el, { attributes: true, attributeFilter: ["data-active"] });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        read();
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
     return () => {
       cancelAnimationFrame(raf);
       obs.disconnect();
+      io.disconnect();
     };
   }, [ref]);
   return active;
@@ -92,6 +105,15 @@ function ChapterFilm({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [armed, setArmed] = useState(false);
+  // The poster waits until the player is close to the screen, so it never competes with the first paint.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || near) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "300px 0px" });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [near]);
   useEffect(() => {
     if (active && !armed) {
       const id = window.setTimeout(() => setArmed(true), 0);
@@ -116,7 +138,7 @@ function ChapterFilm({
       <video
         ref={ref}
         src={armed ? `/orbit/${name}.mp4` : undefined}
-        poster={`/orbit/${name}.jpg`}
+        poster={near || armed ? `/orbit/${name}.jpg` : undefined}
         muted
         loop
         playsInline
