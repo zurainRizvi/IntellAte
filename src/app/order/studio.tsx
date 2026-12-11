@@ -10,6 +10,7 @@ import { cardConfig, type CardConfig, type Text } from "@/engine/schema";
 import { LIVE_MESSAGE } from "@/components/live-card";
 import { DesignCover, PhoneFrame, formatPKR } from "@/components/store/primitives";
 import { ScaledFrame } from "@/components/store/scaled-frame";
+import { FollowUpChoice } from "@/components/store/follow-up-choice";
 import { submitOrderRequest, type OrderActionState } from "./actions";
 
 const tierOrder: TierSlug[] = ["essential", "classic", "signature", "premium"];
@@ -109,9 +110,10 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
 
   const chosen = tiers.find((t) => t.slug === tier)!;
   // Quote-only designs never show a numeric total; we reply with a quote instead.
-  const quote = design.quote || !design.price;
+  // Personalised (custom-built) editions and quoted packages are priced personally, never with a fixed add-on.
+  const quote = design.quote || !design.price || chosen.quote || edition === "personalised";
   const priceFor = (t: Tier) => (t.slug === design.tier ? (design.price?.launch ?? t.price.launch) : t.price.launch);
-  const total = priceFor(chosen) + (edition === "personalised" ? chosen.personalisedExtra : 0);
+  const total = priceFor(chosen);
   const changes = diffSummary(base, draft, design.editable);
   const names = [draft.people.primary.en, draft.people.secondary?.en].filter(Boolean).join(" & ");
 
@@ -119,7 +121,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
     const summary = [
       quote
         ? `Hi IntellAte! I'd like a quote for ${design.title}${edition === "personalised" ? " (Personalised Edition)" : ""}.`
-        : `Hi IntellAte! I'd like to order ${design.title} (${chosen.name}${edition === "personalised" ? ", Personalised Edition" : ""}).`,
+        : `Hi IntellAte! I'd like to order ${design.title} (${chosen.name}).`,
       `Reference: ${state.id}`,
       quote ? "Price: quote requested" : `Price: ${formatPKR(total)}`,
       `Names: ${names}`,
@@ -189,7 +191,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
               <label key={t.slug} className="sf-tier-option">
                 <input type="radio" name="_tier" checked={tier === t.slug} onChange={() => setTier(t.slug)} />
                 <span className="sf-tier-option-name">{t.name}</span>
-                <span className="sf-tier-option-price">{quote ? "Quote on request" : formatPKR(priceFor(t))}</span>
+                <span className="sf-tier-option-price">{design.quote || !design.price || t.quote ? "Quote on request" : formatPKR(priceFor(t))}</span>
                 <span className="sf-tier-option-promise">{t.promise}</span>
               </label>
             ))}
@@ -201,7 +203,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
             </label>
             <label className="radio-row">
               <input type="radio" name="_edition" checked={edition === "personalised"} onChange={() => setEdition("personalised")} />
-              Personalised edition — a new look from your brief{quote ? "" : ` (+${formatPKR(chosen.personalisedExtra)})`}
+              Personalised edition — a new look from your brief, quoted personally
             </label>
           </div>
         </Step>
@@ -247,15 +249,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
               <span>Phone / WhatsApp</span>
               <input name="contactPhone" type="tel" autoComplete="tel" required />
             </label>
-            <fieldset className="field">
-              <legend>Preferred follow-up</legend>
-              <label className="radio-row">
-                <input type="radio" name="preferredChannel" value="whatsapp" defaultChecked /> WhatsApp
-              </label>
-              <label className="radio-row">
-                <input type="radio" name="preferredChannel" value="email" /> Email
-              </label>
-            </fieldset>
+            <FollowUpChoice />
             <label className="field">
               <span>Notes, timings, references</span>
               <textarea name="notes" rows={4} maxLength={4000} placeholder="Schedule for each event, anything you'd like changed, songs you love…" />

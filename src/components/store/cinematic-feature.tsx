@@ -63,9 +63,6 @@ export function CinematicFeature({ design, index }: { design: Design; index: num
           <Link href={`/invitations/${design.slug}`} className="btn btn-ghost">
             Details
           </Link>
-          <Link href="/custom" className="btn btn-ghost">
-            Commission one
-          </Link>
         </div>
       </div>
       {src && <DemoDialog open={open} onClose={close} title={design.title} src={src} slug={design.slug} orderable={false} />}

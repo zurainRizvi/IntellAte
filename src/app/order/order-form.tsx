@@ -4,6 +4,7 @@ import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { submitOrderRequest, type OrderActionState } from "./actions";
 import type { Occasion } from "@/content/schema";
+import { FollowUpChoice } from "@/components/store/follow-up-choice";
 
 const initialState: OrderActionState = null;
 
@@ -81,17 +82,7 @@ export function OrderForm({ occasions, defaultOccasion }: { occasions: Occasion[
         <input name="contactPhone" type="tel" required />
       </label>
 
-      <fieldset className="field">
-        <legend>Preferred follow-up</legend>
-        <label className="radio-row">
-          <input type="radio" name="preferredChannel" value="whatsapp" defaultChecked />
-          WhatsApp
-        </label>
-        <label className="radio-row">
-          <input type="radio" name="preferredChannel" value="email" />
-          Email
-        </label>
-      </fieldset>
+      <FollowUpChoice />
 
       {state && !state.ok ? (
         <p className="form-error" role="alert">

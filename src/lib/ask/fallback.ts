@@ -38,6 +38,7 @@ export function fallbackAnswer(question: string): string {
   }
   if (asksPrice) {
     const tiers = getTiers()
+      .filter((t) => !t.quote)
       .map((t) => `**${t.name}** ${pkr(t.price.launch)}: ${t.promise.toLowerCase()}`)
       .join("\n");
     return `Happy to help! Our invitation packages:\n${tiers}\n\nWebsites, cinematic 3D and fully custom designs are quoted personally after a short brief. Nothing is charged on the website. [See the packages](/#packages) or [browse the collection](/invitations).`;

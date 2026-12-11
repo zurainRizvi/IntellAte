@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check, Minus } from "lucide-react";
 import type { Faq, Tier } from "@/content/schema";
-import { Price, formatPKR } from "./primitives";
+import { Price } from "./primitives";
 
 export function SectionHead({ id, eyebrow, title, lead }: { id: string; eyebrow: string; title: string; lead?: string }) {
   return (
@@ -130,7 +130,7 @@ export function Steps({ steps }: { steps: { title: string; body: string }[] }) {
 
 export function Packages({ tiers, launchEnds }: { tiers: Tier[]; launchEnds: string }) {
   const ends = new Date(`${launchEnds}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  const discounted = tiers.some((t) => t.price.launch < t.price.regular);
+  const discounted = tiers.some((t) => !t.quote && t.price.launch < t.price.regular);
   return (
     <>
       <div className="sf-packages">
@@ -139,7 +139,7 @@ export function Packages({ tiers, launchEnds }: { tiers: Tier[]; launchEnds: str
             {t.popular && <p className="sf-package-flag">Most popular</p>}
             <h3 className="sf-package-name">{t.name}</h3>
             <p className="sf-package-promise">{t.promise}</p>
-            <Price price={t.price} size="lg" />
+            <Price price={t.price} quote={t.quote} size="lg" />
             <ul className="sf-package-list">
               {t.includes.map((x) => (
                 <li key={x}>
@@ -147,7 +147,6 @@ export function Packages({ tiers, launchEnds }: { tiers: Tier[]; launchEnds: str
                 </li>
               ))}
             </ul>
-            <p className="sf-package-extra">Personalised Edition: +{formatPKR(t.personalisedExtra)}</p>
             <Link href={`/invitations?tier=${t.slug}`} className={`btn ${t.popular ? "btn-primary" : "btn-ghost"}`}>
               See {t.name} designs
             </Link>
@@ -155,8 +154,8 @@ export function Packages({ tiers, launchEnds }: { tiers: Tier[]; launchEnds: str
         ))}
       </div>
       <p className="fine-print sf-center">
-        {discounted && <>Launch prices until {ends}. </>}One flat price per invitation, paid after we confirm. A <strong>Personalised Edition</strong> is a new
-        design made from your brief instead of a template.
+        {discounted && <>Launch prices until {ends}. </>}One flat price per invitation, paid after we confirm. Cinematic 3D and anything custom-built from your brief
+        is <strong>quoted personally</strong>.
       </p>
       <p className="fine-print sf-center">
         Need a full business website? Websites are <strong>quoted per project</strong> —{" "}

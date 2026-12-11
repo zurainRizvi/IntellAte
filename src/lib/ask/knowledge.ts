@@ -67,7 +67,7 @@ function packages(): string {
   return getTiers()
     .map(
       (t) =>
-        `- ${t.name} ${t.price.launch < t.price.regular ? `${pkr(t.price.launch)} launch price (regular ${pkr(t.price.regular)})` : pkr(t.price.launch)}: ${t.promise}. ${t.includes.join("; ")}.`,
+        `- ${t.name} ${t.quote ? "quoted personally (never give a number)" : t.price.launch < t.price.regular ? `${pkr(t.price.launch)} launch price (regular ${pkr(t.price.regular)})` : pkr(t.price.launch)}: ${t.promise}. ${t.includes.join("; ")}.`,
     )
     .join("\n");
 }

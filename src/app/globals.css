@@ -971,6 +971,43 @@ html[data-scene="live"] [data-card] {
   margin-top: 0.35rem;
   color: var(--ink-soft);
 }
+/* Preferred follow-up: selectable cards (native radios underneath). */
+.choice-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.choice-card {
+  position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 3.75rem;
+  padding: 0.75rem 0.9rem; border-radius: 0.9rem; cursor: pointer;
+  border: 1px solid rgb(var(--ink-rgb) / 0.16); background: rgb(var(--bg-rgb) / 0.45);
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.choice-card:hover { border-color: rgb(var(--accent-rgb) / 0.5); }
+.order-form .choice-input,
+.choice-input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.choice-icon {
+  display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.06); color: var(--ink-soft); transition: background 160ms ease, color 160ms ease;
+}
+.choice-text { display: grid; gap: 0.1rem; min-width: 0; }
+.choice-label { font-weight: 500; color: var(--ink-strong); line-height: 1.2; }
+.choice-hint { font-size: 0.78rem; color: var(--color-muted); line-height: 1.3; }
+.choice-tick {
+  display: grid; place-items: center; flex: none; margin-left: auto; width: 1.3rem; height: 1.3rem; border-radius: 999px;
+  border: 1.5px solid rgb(var(--ink-rgb) / 0.25); color: transparent; transition: all 160ms ease;
+}
+.choice-card:has(.choice-input:checked) {
+  border-color: var(--accent-ink); background: rgb(var(--accent-rgb) / 0.1);
+  box-shadow: 0 0 0 1px var(--accent-ink) inset;
+}
+.choice-card:has(.choice-input:checked) .choice-icon { background: var(--accent-ink); color: var(--bg); }
+.choice-card:has(.choice-input:checked) .choice-tick { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--bg); }
+.choice-card:has(.choice-input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+@media (max-width: 520px) {
+  .choice-card { padding-right: 1.9rem; gap: 0.6rem; }
+  .choice-icon { width: 2rem; height: 2rem; }
+  .choice-tick { position: absolute; top: 0.5rem; right: 0.5rem; width: 1.1rem; height: 1.1rem; }
+  .choice-tick svg { width: 11px; height: 11px; }
+  .choice-card:not(:has(.choice-input:checked)) .choice-tick { opacity: 0; }
+}
+@media (max-width: 330px) { .choice-cards { grid-template-columns: 1fr; } }
 .form-error {
   color: var(--danger);
   font-size: 0.9rem;

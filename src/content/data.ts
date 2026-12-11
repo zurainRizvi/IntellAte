@@ -44,7 +44,7 @@ export const profile: Profile = {
 /**
  * Prices in PKR, set by the owner (Dec 2026): priced by the number of events.
  * Internal slugs stay stable; customers see the names below.
- * Cinematic 3D (Lantern Journey) runs a launch price; tours and websites are quoted.
+ * Cinematic 3D, tours, websites and personalised designs are quoted per project.
  */
 export const tierPrices: Record<TierSlug, { regular: number; launch: number }> = {
   essential: { regular: 10000, launch: 10000 },
@@ -68,7 +68,7 @@ export const tiers: Tier[] = [
       "English & Urdu switch",
       "Original background music",
     ],
-    personalisedExtra: 3000,
+    quote: false,
     popular: false,
   },
   {
@@ -83,7 +83,7 @@ export const tiers: Tier[] = [
       "Scratch-to-reveal date & blessing page",
       "Two rounds of revisions",
     ],
-    personalisedExtra: 5000,
+    quote: false,
     popular: true,
   },
   {
@@ -98,7 +98,7 @@ export const tiers: Tier[] = [
       "Priority concierge on WhatsApp",
       "Unlimited revisions before sending",
     ],
-    personalisedExtra: 8000,
+    quote: false,
     popular: false,
   },
   {
@@ -110,10 +110,9 @@ export const tiers: Tier[] = [
       "Lantern Journey: a real-time 3D world",
       "Three events inside one cinematic journey",
       "Tailored visual direction",
-      "Launch price until 31 March 2027",
-      "3D tours for venues and offices on quote",
+      "3D tours for venues and offices too",
     ],
-    personalisedExtra: 10000,
+    quote: true,
     popular: false,
   },
 ];
@@ -391,7 +390,7 @@ export const designs: DesignInput[] = [
     category: "cinematic",
     occasions: ["wedding"],
     tier: "premium",
-    price: tierPrices.premium,
+    quote: true,
     engine: "external",
     liveUrl: "https://lantern-journey.vercel.app",
     poster: `${card("lantern-journey")}/live-poster.jpg`,
@@ -549,7 +548,7 @@ export const faqs: Faq[] = [
   { q: "Can I change things after sending?", a: "Yes — your link stays the same and updates in place, so a venue or time change never means resending." },
   { q: "Can I edit the card myself?", a: "Yes. In the Create your own editor you describe your event, then change the words, colours, fonts, opening animation, music and photos on a live phone, and send it for a quote when you love it." },
   { q: "Can I add my own photos, videos or GIFs?", a: "Yes. Send us your couple photos, a pre-wedding video, family pictures, GIFs, a voice note — anything you imagine — and our studio builds them into your card: a photo story, a video moment, a GIF on the welcome screen. It's included with every card." },
-  { q: "How is a card priced?", a: "By the number of events. One event is PKR 10,000, two events PKR 20,000, and a three-event wedding (Mehndi, Baraat and Walima) PKR 30,000. Lantern Journey, our cinematic 3D wedding, is PKR 25,000 at launch (regular PKR 40,000). 3D tours and websites are quoted per project." },
+  { q: "How is a card priced?", a: "By the number of events. One event is PKR 10,000, two events PKR 20,000, and a three-event wedding (Mehndi, Baraat and Walima) PKR 30,000. Lantern Journey and other cinematic 3D work, 3D tours, websites and custom-built designs are quoted per project, with no extra fees on top." },
   { q: "How do I pay?", a: "We confirm your order on WhatsApp or email and share payment details. Nothing is charged on this website." },
 ];
 

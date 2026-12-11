@@ -111,8 +111,8 @@ export const tierSchema = z.object({
   promise: z.string(),
   price,
   includes: z.array(z.string()),
-  /** Extra for a Personalised Edition (new creative brief) at this tier. */
-  personalisedExtra: z.number().int().nonnegative(),
+  /** Priced per project: shown as "Quote on request", never a number. */
+  quote: z.boolean().default(false),
   popular: z.boolean().default(false),
 });
 export type Tier = z.infer<typeof tierSchema>;

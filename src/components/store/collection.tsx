@@ -9,7 +9,7 @@ const tiers: { slug: TierSlug | "all"; label: string }[] = [
   { slug: "essential", label: "One event · 10k" },
   { slug: "classic", label: "Two events · 20k" },
   { slug: "signature", label: "Three events · 30k" },
-  { slug: "premium", label: "Cinematic 3D · 25k" },
+  { slug: "premium", label: "Cinematic 3D · on quote" },
 ];
 
 /** Filterable grid. Initial filter can come from `?category=`. */

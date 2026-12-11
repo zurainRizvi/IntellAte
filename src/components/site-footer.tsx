@@ -4,7 +4,7 @@ import type { Profile } from "@/content/schema";
 import { formatPKR } from "./store/primitives";
 
 export function SiteFooter({ profile }: { profile: Profile }) {
-  const from = Math.min(...getTiers().map((t) => t.price.launch));
+  const from = Math.min(...getTiers().filter((t) => !t.quote).map((t) => t.price.launch));
   return (
     <footer className="site-footer">
       <p>
