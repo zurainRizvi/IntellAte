@@ -77,7 +77,7 @@ export function LaunchIntro() {
       cancelAnimationFrame(raf);
       clearTimeout(startTimer);
       try {
-        localStorage.setItem(INTRO_KEY, "1");
+        sessionStorage.setItem(INTRO_KEY, "1");
       } catch {}
       beginEntrance("arrival");
       updateBoot({ intro: "reveal" });

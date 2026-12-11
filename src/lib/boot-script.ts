@@ -19,7 +19,7 @@ declare global {
  * scene runs; without JavaScript none of these attributes exist and the page
  * renders its static, fully readable layout.
  *
- * The launch film plays once per visitor, only with the live scene, never with
+ * The launch film plays once per visit (browser session), only with the live scene, never with
  * reduced motion or Save-Data.
  *
  * Test overrides: ?intro=play|skip, ?motion=reduce, ?webgl=off, ?scene=static.
@@ -38,7 +38,7 @@ var gl=false;
 if(q.get('webgl')!=='off'){try{var c=document.createElement('canvas');var x=c.getContext('webgl2')||c.getContext('webgl');gl=!!x;if(x){var ri=x.getExtension('WEBGL_debug_renderer_info');var rn=ri?String(x.getParameter(ri.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn))gl=false;}var l=x&&x.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(e){}}
 var forced=q.get('scene')==='static';
 var live=gl&&!rm&&!forced;
-var seen=false;try{seen=localStorage.getItem('${INTRO_KEY}')==='1';}catch(e){}
+var seen=false;try{seen=sessionStorage.getItem('${INTRO_KEY}')==='1';}catch(e){}
 var cn=navigator.connection;var slow=!!(cn&&(cn.saveData||/2g/.test(cn.effectiveType||'')));
 var iq=q.get('intro');
 var play=live&&(iq==='play'||(iq!=='skip'&&!seen&&!slow));
