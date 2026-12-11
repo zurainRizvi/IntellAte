@@ -89,6 +89,7 @@ export const northbeamOpening = cardConfig.parse({
     countdownBg:
       "repeating-linear-gradient(0deg, #F6F5F1 0 47px, #E7E4DA 47px 48px), repeating-linear-gradient(90deg, transparent 0 47px, #E7E4DA 47px 48px)",
     scratchBg: "linear-gradient(160deg, #F6F5F1 0%, #DCE4F2 100%)",
+    scratch: { shape: "envelope", method: "slide", texture: "foil" },
     fonts: { display: "Syne", body: "Manrope" },
     motif: "none",
     blessingFlower: { primary: "#C9A45C", secondary: "#FFFFFF", dark: "#0F2A5C" },
@@ -182,6 +183,7 @@ export const northbeamHandover = cardConfig.parse({
     farewellDeep: "#6A2806",
     countdownBg: "linear-gradient(180deg, #F4F2EE 0%, #E4DFD7 100%)",
     scratchBg: "linear-gradient(160deg, #F4F2EE 0%, #D8D0C4 100%)",
+    scratch: { shape: "card", method: "slide", texture: "ink" },
     fonts: { display: "Archivo Black", body: "Archivo" },
     motif: "none",
     blessingFlower: { primary: "#E2611B", secondary: "#FFFFFF", dark: "#3A342D" },
@@ -250,7 +252,7 @@ export const northbeamGala = cardConfig.parse({
         stage: "#0B0A08",
         cardAccent: "#E7CF94",
         backdrop:
-          "repeating-linear-gradient(90deg, #E7CF9414 0 1px, transparent 1px 28px), radial-gradient(ellipse at 50% 0%, #6B1A26 0%, #2A0A10 45%, #0B0A08 100%)",
+          "radial-gradient(circle at 50% 108%, #E7CF94 0 9%, #0B0A08 9.4% 11%, transparent 11.4%), repeating-conic-gradient(from 270deg at 50% 108%, #E7CF9459 0deg 1.2deg, transparent 1.2deg 7.5deg), radial-gradient(ellipse at 50% 100%, #6B1A26 0%, #2A0A10 55%, #0B0A08 100%)",
       }),
     },
   ],
@@ -269,6 +271,7 @@ export const northbeamGala = cardConfig.parse({
     farewellDeep: "#F3E3B8",
     countdownBg: "radial-gradient(ellipse at 50% 0%, #2A1014 0%, #0B0A08 60%)",
     scratchBg: "radial-gradient(ellipse at 50% 50%, #2A2112 0%, #050403 100%)",
+    scratch: { shape: "envelope", method: "crack", texture: "deco" },
     fonts: { display: "Poiret One", body: "Josefin Sans" },
     motif: "confetti",
     blessingFlower: { primary: "#E7CF94", secondary: "#FFFFFF", dark: "#6B1A26" },

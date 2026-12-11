@@ -1,18 +1,35 @@
 "use client";
 
 import { useEffect } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { gsap as Gsap } from "gsap";
 import { motion } from "@/config/motion";
 import { sceneEvents, sceneState } from "@/lib/scene-state";
 
 /**
  * The one scroll timeline: orbit progress, hero exit, branch growth and
- * sequential showcase cards across the blank galaxy pages.
+ * sequential showcase cards across the blank galaxy pages. GSAP is only
+ * downloaded when the live scene runs; the static page never needs it.
  */
 export function JourneyTimeline() {
   useEffect(() => {
     if (window.__intellateBoot?.scene !== "live") return;
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
+      if (cancelled) return;
+      cleanup = start(gsap, ScrollTrigger);
+    });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
+
+  return null;
+}
+
+function start(gsap: typeof Gsap, ScrollTrigger: typeof import("gsap/ScrollTrigger").ScrollTrigger) {
+  {
     gsap.registerPlugin(ScrollTrigger);
     const { heroOut, orbit, branch, cards } = motion.timeline;
     const span = ([a, b]: readonly [number, number]) => b - a;
@@ -59,7 +76,7 @@ export function JourneyTimeline() {
         const selector = `[data-card="${index}"]`;
         const nextStart = cards[index + 1]?.[0];
         const holdEnd = nextStart !== undefined ? nextStart - 0.02 : 0.92;
-        const inDur = span(window);
+        const inDur = span(window) * 0.35;
 
         tl!.fromTo(
           selector,
@@ -106,7 +123,5 @@ export function JourneyTimeline() {
       document.removeEventListener(sceneEvents.sceneFallback, revert);
       revert();
     };
-  }, []);
-
-  return null;
+  }
 }

@@ -80,6 +80,9 @@ type LookSeed = {
   video?: string;
   poster?: string;
   zoom?: [number, number];
+  /** "film-first": the footage plays full screen, then the details rise over it. */
+  layout?: EventLook["layout"];
+  filmHoldMs?: number;
 };
 
 /** Builds a complete EventLook from a handful of colours. */
@@ -111,6 +114,8 @@ export function look(s: LookSeed): EventLook {
     panelBg: light ? "rgba(8, 6, 10, 0.42)" : "rgba(255, 255, 255, 0.62)",
     panelBorder: light ? "rgba(255, 255, 255, 0.2)" : `color-mix(in srgb, ${s.accent} 28%, transparent)`,
     stage: s.stage,
+    layout: s.layout ?? "window",
+    filmHoldMs: s.filmHoldMs ?? 3500,
   };
 }
 
@@ -149,6 +154,8 @@ type PaletteSeed = {
   scene?: SceneKind;
   /** Opacity of the scrim under text that overlaps footage or a scene. */
   scrim?: number;
+  /** Save-the-date reveal: shape, method, texture (and optional cover colour). */
+  scratch?: CardConfigInput["look"]["scratch"];
 };
 
 const a = (hex: string, alpha: number) => `color-mix(in srgb, ${hex} ${Math.round(alpha * 100)}%, transparent)`;
@@ -205,6 +212,7 @@ export function palette(p: PaletteSeed): CardConfigInput["look"] {
     countdownBg: p.countdownBg,
     scratchBg: p.scratchBg,
     scratchFoil: p.metal,
+    scratch: p.scratch,
   };
 }
 

@@ -59,7 +59,7 @@ export function Comparison({ data }: { data: { columns: string[]; rows: { featur
 }
 
 const features = [
-  { title: "An entrance to remember", body: "Curtains, wax seals, ribbons, lanterns, carved shutters — every design opens with its own gesture." },
+  { title: "Opens like a film", body: "One tap on play and the card begins: footage or a live drawn scene, its own original music, then the details rise into view." },
   { title: "Music that starts on open", body: "A gentle track begins the moment the card opens, with a mute button always in reach." },
   { title: "Live countdown", body: "Days, hours and minutes to your first event, ticking on every guest's phone." },
   { title: "Scratch to reveal", body: "Guests scratch a golden foil to uncover your date — the moment everyone screenshots." },
@@ -99,12 +99,13 @@ export function Steps({ steps }: { steps: { title: string; body: string }[] }) {
 
 export function Packages({ tiers, launchEnds }: { tiers: Tier[]; launchEnds: string }) {
   const ends = new Date(`${launchEnds}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const discounted = tiers.some((t) => t.price.launch < t.price.regular);
   return (
     <>
       <div className="sf-packages">
         {tiers.map((t) => (
           <article key={t.slug} className={`sf-package${t.popular ? " is-popular" : ""}`}>
-            {t.popular && <p className="sf-package-flag">Most chosen</p>}
+            {t.popular && <p className="sf-package-flag">Most popular</p>}
             <h3 className="sf-package-name">{t.name}</h3>
             <p className="sf-package-promise">{t.promise}</p>
             <Price price={t.price} size="lg" />
@@ -123,7 +124,15 @@ export function Packages({ tiers, launchEnds }: { tiers: Tier[]; launchEnds: str
         ))}
       </div>
       <p className="fine-print sf-center">
-        Launch prices until {ends}. A <strong>Personalised Edition</strong> is a new design made from your brief instead of a template.
+        {discounted && <>Launch prices until {ends}. </>}One flat price per invitation, paid after we confirm. A <strong>Personalised Edition</strong> is a new
+        design made from your brief instead of a template.
+      </p>
+      <p className="fine-print sf-center">
+        Need a full business website? Websites are <strong>quoted per project</strong> —{" "}
+        <Link href="/custom" className="text-link">
+          tell us about yours
+        </Link>
+        .
       </p>
     </>
   );

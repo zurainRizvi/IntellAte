@@ -14,6 +14,7 @@ import { SealEntrance } from "./seal";
 import { StarfieldEntrance } from "./starfield";
 
 export type { EntranceProps } from "./types";
+export { PlayEntrance } from "./play";
 
 /**
  * The closed state of every invitation. Picks the entrance for `kind`; with

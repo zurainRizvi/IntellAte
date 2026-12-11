@@ -8,7 +8,7 @@ import { concretePaths, diffSummary, fieldsFor, getPath, setPath } from "@/engin
 import type { EditableField } from "@/engine/editable";
 import { cardConfig, type CardConfig, type Text } from "@/engine/schema";
 import { LIVE_MESSAGE } from "@/components/live-card";
-import { PhoneFrame, formatPKR } from "@/components/store/primitives";
+import { DesignCover, PhoneFrame, formatPKR } from "@/components/store/primitives";
 import { ScaledFrame } from "@/components/store/scaled-frame";
 import { submitOrderRequest, type OrderActionState } from "./actions";
 
@@ -108,15 +108,20 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
   }, [fields]);
 
   const chosen = tiers.find((t) => t.slug === tier)!;
-  const basePrice = tier === design.tier ? (design.price?.launch ?? chosen.price.launch) : chosen.price.launch;
-  const total = basePrice + (edition === "personalised" ? chosen.personalisedExtra : 0);
+  // Quote-only designs never show a numeric total; we reply with a quote instead.
+  const quote = design.quote || !design.price;
+  const priceFor = (t: Tier) => (t.slug === design.tier ? (design.price?.launch ?? t.price.launch) : t.price.launch);
+  const total = priceFor(chosen) + (edition === "personalised" ? chosen.personalisedExtra : 0);
   const changes = diffSummary(base, draft, design.editable);
   const names = [draft.people.primary.en, draft.people.secondary?.en].filter(Boolean).join(" & ");
 
   if (state?.ok) {
     const summary = [
-      `Hi IntellAte! I'd like to order ${design.title} (${chosen.name}${edition === "personalised" ? ", Personalised Edition" : ""}).`,
+      quote
+        ? `Hi IntellAte! I'd like a quote for ${design.title}${edition === "personalised" ? " (Personalised Edition)" : ""}.`
+        : `Hi IntellAte! I'd like to order ${design.title} (${chosen.name}${edition === "personalised" ? ", Personalised Edition" : ""}).`,
       `Reference: ${state.id}`,
+      quote ? "Price: quote requested" : `Price: ${formatPKR(total)}`,
       `Names: ${names}`,
       `First event: ${draft.events[0]?.date ?? ""}`,
       ...changes.slice(0, 12).map((c) => `• ${c}`),
@@ -128,7 +133,9 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
         <p className="eyebrow">Request received</p>
         <h1 className="closing-title">Thank you — your reference is {state.id}</h1>
         <p className="closing-copy">
-          Send us your request so a designer can confirm details and payment. Nothing has been charged.
+          {quote
+            ? "Send us your request and a designer will reply with a quote. Nothing has been charged."
+            : "Send us your request so a designer can confirm details and payment. Nothing has been charged."}
         </p>
         <div className="hero-actions">
           {wa && (
@@ -156,6 +163,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
       <div className="sf-studio-phone">
         <div className="sf-studio-sticky">
           <PhoneFrame className="sf-phone-lg">
+            <DesignCover design={design} />
             <ScaledFrame frameRef={frameRef} title={`${design.title} — your preview`} src={`/invitations/${design.slug}/preview?embed=1&live=1`} onLoad={post} />
           </PhoneFrame>
           <p className="sf-try-hint">Live preview — updates as you type.</p>
@@ -181,7 +189,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
               <label key={t.slug} className="sf-tier-option">
                 <input type="radio" name="_tier" checked={tier === t.slug} onChange={() => setTier(t.slug)} />
                 <span className="sf-tier-option-name">{t.name}</span>
-                <span className="sf-tier-option-price">{formatPKR(t.slug === design.tier ? (design.price?.launch ?? t.price.launch) : t.price.launch)}</span>
+                <span className="sf-tier-option-price">{quote ? "Quote on request" : formatPKR(priceFor(t))}</span>
                 <span className="sf-tier-option-promise">{t.promise}</span>
               </label>
             ))}
@@ -193,7 +201,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
             </label>
             <label className="radio-row">
               <input type="radio" name="_edition" checked={edition === "personalised"} onChange={() => setEdition("personalised")} />
-              Personalised edition — a new look from your brief (+{formatPKR(chosen.personalisedExtra)})
+              Personalised edition — a new look from your brief{quote ? "" : ` (+${formatPKR(chosen.personalisedExtra)})`}
             </label>
           </div>
         </Step>
@@ -257,10 +265,10 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
 
         <div className="sf-total">
           <div>
-            <p className="eyebrow">Your total</p>
-            <p className="sf-total-amount">{formatPKR(total)}</p>
+            <p className="eyebrow">{quote ? "Pricing" : "Your total"}</p>
+            <p className="sf-total-amount">{quote ? "Quote on request" : formatPKR(total)}</p>
             <p className="fine-print">
-              {changes.length} change{changes.length === 1 ? "" : "s"} from the sample · pay after we confirm
+              {changes.length} change{changes.length === 1 ? "" : "s"} from the sample · {quote ? "we reply with a quote" : "pay after we confirm"}
             </p>
           </div>
           {state && !state.ok && (
@@ -269,7 +277,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
             </p>
           )}
           <button type="submit" className="btn btn-primary" disabled={pending}>
-            {pending ? "Sending…" : "Request this invitation"}
+            {pending ? "Sending…" : quote ? "Request a quote" : "Request this invitation"}
           </button>
         </div>
       </form>

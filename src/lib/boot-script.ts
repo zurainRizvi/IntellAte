@@ -1,5 +1,9 @@
+export const INTRO_KEY = "intellate:intro-seen";
+
 export type BootState = {
   scene: "live" | "static";
+  /** play → the launch film covers the page; reveal → hero staggers in; done. */
+  intro: "play" | "reveal" | "done";
   reducedMotion: boolean;
   staticReason: "" | "reduced-motion" | "no-webgl" | "forced";
 };
@@ -15,7 +19,10 @@ declare global {
  * scene runs; without JavaScript none of these attributes exist and the page
  * renders its static, fully readable layout.
  *
- * Test overrides: ?motion=reduce, ?webgl=off, ?scene=static.
+ * The launch film plays once per visitor, only with the live scene, never with
+ * reduced motion or Save-Data.
+ *
+ * Test overrides: ?intro=play|skip, ?motion=reduce, ?webgl=off, ?scene=static.
  */
 export const THEME_KEY = "intellate-theme";
 export type Theme = "light" | "dark";
@@ -28,19 +35,28 @@ if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches
 d.setAttribute('data-theme',t);
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches||q.get('motion')==='reduce';
 var gl=false;
-if(q.get('webgl')!=='off'){try{var c=document.createElement('canvas');var x=c.getContext('webgl2')||c.getContext('webgl');gl=!!x;var l=x&&x.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(e){}}
+if(q.get('webgl')!=='off'){try{var c=document.createElement('canvas');var x=c.getContext('webgl2')||c.getContext('webgl');gl=!!x;if(x){var ri=x.getExtension('WEBGL_debug_renderer_info');var rn=ri?String(x.getParameter(ri.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn))gl=false;}var l=x&&x.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(e){}}
 var forced=q.get('scene')==='static';
 var live=gl&&!rm&&!forced;
-var s={scene:live?'live':'static',reducedMotion:rm,staticReason:live?'':rm?'reduced-motion':forced?'forced':'no-webgl'};
+var seen=false;try{seen=localStorage.getItem('${INTRO_KEY}')==='1';}catch(e){}
+var cn=navigator.connection;var slow=!!(cn&&(cn.saveData||/2g/.test(cn.effectiveType||'')));
+var iq=q.get('intro');
+var play=live&&(iq==='play'||(iq!=='skip'&&!seen&&!slow));
+var s={scene:live?'live':'static',intro:play?'play':'done',reducedMotion:rm,staticReason:live?'':rm?'reduced-motion':forced?'forced':'no-webgl'};
 window.__intellateBoot=s;
-d.setAttribute('data-js','');d.setAttribute('data-scene',s.scene);
+d.setAttribute('data-js','');d.setAttribute('data-scene',s.scene);d.setAttribute('data-intro',s.intro);
 if(rm)d.setAttribute('data-motion','reduce');
+var cvOff=function(){d.setAttribute('data-cv','off');};
+if(location.hash)cvOff();
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*="#"]');if(a)cvOff();},true);
+window.addEventListener('hashchange',cvOff);
 })();`;
 
 export function applyBootAttributes(s: BootState) {
   const d = document.documentElement;
   d.setAttribute("data-js", "");
   d.setAttribute("data-scene", s.scene);
+  d.setAttribute("data-intro", s.intro);
   if (s.reducedMotion) d.setAttribute("data-motion", "reduce");
 }
 

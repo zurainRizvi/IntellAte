@@ -28,6 +28,42 @@ export function ScaledFrame({
   const [scale, setScale] = useState(0);
   const [ready, setReady] = useState(false);
 
+  /*
+   * A card in this phone goes quiet when the phone leaves the screen, is faded
+   * out (showcase cards hide with opacity/visibility) or the tab is hidden.
+   * Cards also silence each other, so only one ever plays.
+   */
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    let visible = true;
+    const silence = () => {
+      try {
+        el.querySelector("iframe")?.contentWindow?.postMessage({ type: "intellate:silence" }, window.location.origin);
+      } catch {
+        // cross-origin demo: nothing to silence from here
+      }
+    };
+    const check = () => {
+      const r = el.getBoundingClientRect();
+      const onScreen = r.bottom > 40 && r.top < window.innerHeight - 40 && r.right > 0 && r.left < window.innerWidth;
+      const shown =
+        typeof el.checkVisibility === "function"
+          ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+          : true;
+      const now = onScreen && shown;
+      if (visible && !now) silence();
+      visible = now;
+    };
+    const timer = window.setInterval(check, 700);
+    window.addEventListener("scroll", check, { passive: true });
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("scroll", check);
+      silence();
+    };
+  }, []);
+
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;

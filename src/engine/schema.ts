@@ -43,6 +43,51 @@ export type EntranceKind = z.infer<typeof entranceKind>;
 export const motifKind = z.enum(["petals", "birds", "lanterns", "stars", "confetti", "leaves", "fireflies", "none"]);
 export type MotifKind = z.infer<typeof motifKind>;
 
+/** Outline of the save-the-date reveal (src/engine/noor/scratch.ts). */
+export const scratchShape = z.enum([
+  "tablet", // rounded tablet with a soft arched top (the original look)
+  "arch", // pointed mehrab arch
+  "circle", // round medallion / bangle
+  "coin", // milled-edge coin
+  "seal", // irregular wax-seal disc
+  "scallop", // rosette with scalloped edge
+  "hexagon", // lantern pane / tile
+  "tile", // eight-point khatam star tile
+  "heart",
+  "ticket", // notched ticket with a perforated stub
+  "envelope", // envelope with a flap
+  "card", // key card
+  "cloud",
+]);
+export type ScratchShape = z.infer<typeof scratchShape>;
+
+/** How the guest uncovers the date. Every method also has the instant-reveal button. */
+export const scratchMethod = z.enum([
+  "scratch", // classic scratch foil
+  "rub", // brush away petals / dust with a soft brush
+  "frost", // wipe frosted glass clear
+  "peel", // peel a sticker from its corner (drag, or tap to peel)
+  "crack", // tap a seal until it cracks and shatters
+  "slide", // slide to open (doors part, or the cover slides out)
+]);
+export type ScratchMethod = z.infer<typeof scratchMethod>;
+
+/** Surface painted on the cover. Defaults follow the method. */
+export const scratchTexture = z.enum([
+  "foil",
+  "glitter", // night sky with star dust
+  "wax",
+  "petals",
+  "frost",
+  "mirror", // mirror-work embroidery
+  "brushed", // concentric brushed metal
+  "confetti",
+  "ink", // dark key card with a fine grid
+  "deco", // black and gold art-deco rays
+  "dust", // soft pastel bokeh
+]);
+export type ScratchTexture = z.infer<typeof scratchTexture>;
+
 /**
  * Code-made motion scenes (src/engine/scenes). `video` means the card uses
  * video files from `media` and event looks instead of a code scene.
@@ -97,6 +142,13 @@ export const eventLook = z.object({
    * `cardInk` is light, else `soft`.
    */
   stage: z.string().optional(),
+  /**
+   * `window`: footage in a rounded window above the panel (default).
+   * `film-first`: footage plays full screen for `filmHoldMs`, then a dark wash
+   * and the solid details panel rise over it. Needs a video.
+   */
+  layout: z.enum(["window", "film-first"]).default("window"),
+  filmHoldMs: z.number().int().min(1000).max(9000).default(3500),
 });
 export type EventLook = z.infer<typeof eventLook>;
 
@@ -219,6 +271,16 @@ export const cardConfig = z.object({
     scratchBg: z.string(),
     /** Colour of the scratch-off foil. */
     scratchFoil: z.string(),
+    /** Shape, reveal method and cover texture of the save-the-date reveal. */
+    scratch: z
+      .object({
+        shape: scratchShape.default("tablet"),
+        method: scratchMethod.default("scratch"),
+        texture: scratchTexture.optional(),
+        /** Cover colour; defaults to `scratchFoil`. */
+        foil: z.string().optional(),
+      })
+      .prefault({}),
   }),
 
   entrance: z.object({ kind: entranceKind, tapLabel: text }),

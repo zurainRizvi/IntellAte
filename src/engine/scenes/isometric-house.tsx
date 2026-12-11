@@ -183,7 +183,7 @@ export default function IsometricHouse({ config, slot, eventIndex = 0, playing, 
   const place = ev
     ? `translate(${[200, 175, 225, 200][eventIndex % 4]} 128) scale(0.56) translate(-33 -51)`
     : hero
-      ? "translate(230 730) scale(0.56) translate(-33 -51)"
+      ? "translate(195 300) scale(0.8) translate(-33 -51)"
       : "translate(195 470) scale(0.86) translate(-33 -51)";
 
   const grid = alpha(c.ink, 0.045);

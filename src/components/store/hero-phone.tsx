@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Design } from "@/content/schema";
-import { PhoneFrame, Price, TierBadge, paletteVars } from "./primitives";
+import { DesignCover, PhoneFrame, Price, TierBadge, paletteVars } from "./primitives";
 import { ScaledFrame } from "./scaled-frame";
 
 /**
@@ -20,7 +20,7 @@ export function HeroPhone({ designs }: { designs: Design[] }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setNear(true), { rootMargin: "200px" });
+    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setNear(true), { rootMargin: "600px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -32,10 +32,7 @@ export function HeroPhone({ designs }: { designs: Design[] }) {
     <div ref={ref} className="sf-try" style={paletteVars(design)}>
       <div className="sf-try-phone">
         <PhoneFrame className="sf-phone-lg">
-          {loaded !== design.slug && (
-            // eslint-disable-next-line @next/next/no-img-element
-            design.poster ? <img src={design.poster} alt="" className="sf-cover-img" /> : <div className="sf-cover" />
-          )}
+          {loaded !== design.slug && <DesignCover design={design} deferArt={!near} />}
           {near && (
             <ScaledFrame key={design.slug} title={`${design.title}, running live`} src={src} onLoad={() => setLoaded(design.slug)} />
           )}
@@ -59,7 +56,7 @@ export function HeroPhone({ designs }: { designs: Design[] }) {
         <div className="sf-tile-badges">
           <TierBadge tier={design.tier} />
         </div>
-        <Price price={design.price} size="lg" />
+        <Price price={design.price} quote={design.quote} size="lg" />
         <div className="hero-actions">
           <Link href={`/order/${design.slug}`} className="btn btn-primary">
             Make it yours
