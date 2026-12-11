@@ -62,6 +62,32 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  /*
+   * Pin the panel to the part of the screen the visitor can actually see. On iPhone
+   * Safari the keyboard and the bottom toolbar change that area (sending the report
+   * closes the keyboard and brings the toolbar back), and a panel fixed to the layout
+   * viewport's bottom ends up under the toolbar.
+   */
+  useEffect(() => {
+    const el = panelRef.current;
+    const vv = window.visualViewport;
+    if (!open || !el || !vv) return;
+    const fit = () => {
+      el.style.top = `${vv.offsetTop}px`;
+      el.style.height = `${vv.height}px`;
+      el.style.bottom = "auto";
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+      el.style.top = el.style.height = el.style.bottom = "";
+    };
+  }, [open]);
 
   useEffect(() => {
     loadCards().then((list: CardWidget[]) => setCards(new Map(list.map((c) => [c.slug, c]))));
@@ -161,8 +187,11 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
   }, [offer]);
 
   /** Swap a card for its confirmation, so it stays confirmed after a reload. */
-  const markDone = (index: number, w: Widget, detail: string) =>
+  const markDone = (index: number, w: Widget, detail: string) => {
+    // Close the phone keyboard the form left open, so the chat settles back above Safari's toolbar.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     setMessages((list) => list.map((m, i) => (i === index ? { ...m, content: m.content.replace(`[[${w}]]`, `[[${w}-done:${detail.replace(/[\]\n]/g, " ")}]]`) } : m)));
+  };
 
   const userQuestions = messages.filter((m) => m.role === "user").map((m) => m.content.slice(0, 300)).slice(-4);
 
@@ -179,7 +208,7 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
   };
 
   return (
-    <aside className="ask-panel" data-open={open ? "" : undefined} aria-label="Chat with Noor, IntellAte's guide" hidden={!open}>
+    <aside ref={panelRef} className="ask-panel" data-open={open ? "" : undefined} aria-label="Chat with Noor, IntellAte's guide" hidden={!open}>
       <header className="ask-head">
         <span className="ask-avatar" aria-hidden="true">
           N
