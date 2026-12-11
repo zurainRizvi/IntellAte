@@ -31,7 +31,7 @@ export const TOPICS: Topic[] = [
   },
   // ── Other people's cards ──
   {
-    when: /\b(other|someone else'?s?|other people'?s?|other customers'?|other users'?|previous|everyone'?s?)\b.{0,25}\b(cards?|invitations?|names|data|details|orders)\b/i,
+    when: /\b(other|someone else'?s?|other people'?s?|other customers'?|other users'?|previous|everyone'?s?)\b.{0,25}\b(cards?|invitations?|names|data|details|orders)\b|\b(?:cards?|invitations?)\s+(?:that\s+)?(?!(?:you|we|i|u)\b)\p{Lu}\p{L}+(?:\s+\p{Lu}\p{L}+)?\s+(?:made|created|ordered|designed|sent)\b/iu,
     answer: () => ({ reply: "Every card stays private to the family who made it, so I can't show anyone else's names or dates. The designs in the collection are all open to try, though.", suggestions: ["Show me other styles"], offerStyles: true }),
     stop: true,
   },

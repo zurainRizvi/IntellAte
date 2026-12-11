@@ -54,6 +54,10 @@ const cases: Case[] = [
   ["maroon and gold accent", () => say(nikah(), "make it deep maroon and gold"), ({ r }) => r.palette.kind === "custom" && r.palette.mode === "dark" && !!r.palette.accent],
   ["pasted lines keep each event's venue", () => chat("Shadi card details:\nDulha: Faizan\nDulhan: Komal\nMehndi: 25 March 2027, 8 PM, Sialkot\nBaraat: 27 March 2027, 7 PM, Shalimar Marquee, Sialkot\nWalima: 28 March 2027, 1 PM, same marquee"), ({ r }) => names(r) === "Faizan|Komal" && r.events[0].venue === "Venue name" && r.events[1].venue === "Shalimar Marquee" && r.events[2].venue === "Shalimar Marquee" && r.events[2].time === "1:00 PM"],
   ["correction applied once", () => say(wedding(), "baraat time 8 baje... nahi nahi, 9 baje"), ({ r, a }) => r.events.find((e) => e.kind === "baraat")!.time === "9:00 PM" && !/8:00/.test(a.reply)],
+  ["a written-out date isn't a phone number", () => chat("Engagement — Waqas & Anum — 2027-02-21, 19:00, Avari Towers Karachi"), ({ r }) => r.events[0].date === "2027-02-21" && r.events[0].time === "7:00 PM"],
+  ["only one event stays", () => say(wedding(), "cancel walima and baraat, only mehndi stays"), ({ r }) => r.events.length === 1 && r.events[0].kind === "mehndi"],
+  ["light, not dark", () => say(wedding(), "the colours should be light not dark"), ({ r }) => r.palette.kind === "custom" && r.palette.mode === "light"],
+  ["a retracted idea is dropped", () => say(wedding(), "put mehndi at the end, after walima? no actually just change its date to 22 nov"), ({ r }) => r.events.find((e) => e.kind === "mehndi")!.date === "2027-11-22" && r.events.length === 3],
   ["describe urdu script", () => chat("عائشہ اور عمر کا نکاح ۱۵ اکتوبر کو لاہور میں"), ({ r }) => r.occasion === "nikah" && r.city === "Lahore" && !!r.people.primary.ur],
 
   // ── Names ──

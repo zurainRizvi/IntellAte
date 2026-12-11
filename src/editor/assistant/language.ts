@@ -50,6 +50,14 @@ const ROMAN: [RegExp, string][] = [
   [/\b(wapas|wapis|waapas) (pehle|pehlay) (jaisa|jesa|jaise|wala)( hi)?( kar do| kardo| kr do| karo| kar dein)?\b|\bpehle (jaisa|jesa) (kar do|kardo|kr do|karo)\b/gi, "undo"],
   [/\b(bjy|bjay|bje|bajey|bajy)\b/gi, "baje"], [/\b(\d{1,2})\s*baje\s+din\b/gi, "$1 pm"],
   [/\b(uda|ooda|oda|jamni|baingani)\b/gi, "purple"], [/\b(taaron|taron|sitaron|sitaaron|taare|taray)\b/gi, "stars"], [/\b(darwaza|darwaaza|darwaze|phatak)\b/gi, "gate"],
+  // Typos people make in a hurry.
+  [/\b(grrom|grom|groon|grooom)\b/gi, "groom"], [/\b(weding|wedig|weddng)\b/gi, "wedding"], [/\b(chnge|chnage|chng|chage)\b/gi, "change"],
+  [/\b(names?) 2 (?=[a-z])/gi, "$1 to "],
+  // "bohat dark hai": a complaint, so the opposite is wanted.
+  [/\b(?:too|bohat|bahut|bohot|boht|zyada|ziada|itna|kafi|very) (dark|light|bright)\b(?:\s+(?:hai|h|he|hy|lagta hai|lag raha hai))?(?=\s*(?:[.,!?]|$))/gi, "too $1"],
+  [/\b(page|section) (pehle|pehlay)\b/gi, "$1 first"], [/\b(phir|phr)\b/gi, "then"],
+  [/\b(udte|udti|urte|urti|udta|urta) (hue|huay|hui|hoay)\b/gi, "flying"],
+  [/\b(asr|maghrib|isha|zuhr)\s+(?:ke|kay|k)\s+(?:baad|bad|time|waqt)\b/gi, "after $1"],
   [/\b(phoolon|phoolo|phulon)\b/gi, "petals"], [/\b(girti|girte|girta) (hui|huay|hue)\b/gi, "falling"],
   [/\b(masti|mazedar|mazay|mazaydar|mazedaar)\b/gi, "fun"], [/\b(bana|banao|bana do|bana dein|banaa do)\b/gi, "make"],
   [/\b(aapas|apas) (mein|me|main) (badal|badlo|change|exchange|swap)\b/gi, "swap"], [/\bek hi din\b|\bsame din\b/gi, "same day"],
@@ -133,5 +141,7 @@ export function urduNames(input: string): string[] {
 export const titleCase = (s: string) => s.replace(/(^|[\s-])(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase());
 
 /** Remove phone numbers and emails: never echoed, never learned, never stored. */
-export const stripContact = (s: string) => s.replace(/\S+@\S+\.\w+/g, " ").replace(/\+?\d[\d\s-]{8,}\d/g, " ");
-export const hasContact = (s: string) => /\S+@\S+\.\w+|\+?\d[\d\s-]{8,}\d/.test(s);
+// A phone number, but not a date written 2027-02-21.
+const PHONE = /(?<![\d-])(?!\d{4}-\d{2}-\d{2}\b)\+?\d[\d\s-]{8,}\d/g;
+export const stripContact = (s: string) => s.replace(/\S+@\S+\.\w+/g, " ").replace(PHONE, " ");
+export const hasContact = (s: string) => /\S+@\S+\.\w+/.test(s) || new RegExp(PHONE.source).test(s);

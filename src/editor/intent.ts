@@ -118,7 +118,29 @@ export function parseDates(s: string, today = new Date()): string[] {
   return found.sort((a, b) => a.at - b.at).map((f) => f.iso).filter((v, i, a) => a.indexOf(v) === i);
 }
 
+const CLOCK: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+
 export function parseTime(s: string): string | null {
+  // "4-7pm", "11 to 2 pm": the start time, in the same half of the day unless it runs past noon.
+  const range = /\b(\d{1,2})(?:[:.](\d{2}))?\s*(?:-|–|to|till|until)\s*(\d{1,2})(?:[:.]\d{2})?\s*(am|pm)\b/i.exec(s);
+  if (range && Number(range[1]) >= 1 && Number(range[1]) <= 12) {
+    const [h1, h2] = [Number(range[1]), Number(range[3])];
+    const end = range[4].toUpperCase();
+    const mer = end === "PM" && h1 > h2 && h1 !== 12 ? "AM" : end;
+    return `${h1}:${range[2] ?? "00"} ${mer}`;
+  }
+  // "half seven in the evening", "quarter past eight", "quarter to nine".
+  const said = /\b(half(?: past)?|quarter past|quarter to)\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})\b/i.exec(s);
+  if (said) {
+    let h = CLOCK[said[2].toLowerCase()] ?? Number(said[2]);
+    let min = /^half/i.test(said[1]) ? 30 : /past/i.test(said[1]) ? 15 : 45;
+    if (/to$/i.test(said[1])) h = h === 1 ? 12 : h - 1;
+    if (h >= 1 && h <= 12) {
+      const am = /\b(morning|am|a\.m\.)\b/i.test(s) || (h >= 10 && h <= 11 && !/\b(evening|night|pm)\b/i.test(s));
+      return `${h}:${String(min).padStart(2, "0")} ${am ? "AM" : "PM"}`;
+    }
+    min = 0;
+  }
   const m = /\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)(?![a-z])/i.exec(s);
   if (!m) {
     const h24 = /(?:\b(?:at|time|from|starts?|around|by|till|until)|@)\s*:?\s*([01]?\d|2[0-3])[:.]([0-5]\d)\b/i.exec(s);
@@ -156,7 +178,7 @@ const CITIES = [
 ];
 const CITY_ALIASES: [RegExp, string][] = [
   [/\b(faislabad|faisalbad|fsd|lyallpur)\b/i, "Faisalabad"], [/\b(isb|islo|isloo|islamabd)\b/i, "Islamabad"], [/\b(khi|karachii|karchi)\b/i, "Karachi"],
-  [/\b(lhr|lahor|lahroe)\b/i, "Lahore"], [/\b(pindi|rwp)\b/i, "Rawalpindi"], [/\b(multn|mltn)\b/i, "Multan"], [/\b(peshwar|pesh)\b/i, "Peshawar"], [/\b(hyd)\b/i, "Hyderabad"],
+  [/\b(lhr|lahor|lahroe)\b/i, "Lahore"], [/\b(pindi|rwp)\b/i, "Rawalpindi"], [/\b(multn|mltn)\b/i, "Multan"], [/\b(peshwar|pesh)\b/i, "Peshawar"], [/\b(hyd|hydrabad|hyderbad|haidarabad)\b/i, "Hyderabad"],
 ];
 export function parseCity(s: string): string | null {
   return CITIES.find((c) => new RegExp(`\\b${c}\\b`, "i").test(s)) ?? CITY_ALIASES.find(([re]) => re.test(s))?.[1] ?? null;
@@ -168,6 +190,7 @@ const VENUE_SUFFIX =
 const VENUE_BRANDS: [RegExp, string][] = [
   [/\b(pearl continental|pc hotel|\bpc\b)/i, "Pearl Continental"], [/\bmarriott\b/i, "Marriott"], [/\bserena\b/i, "Serena Hotel"], [/\bavari\b/i, "Avari"],
   [/\bm[oö]venpick\b/i, "Mövenpick"], [/\bramada\b/i, "Ramada"], [/\bfaletti'?s\b/i, "Faletti's Hotel"], [/\bnishat hotel\b/i, "Nishat Hotel"], [/\bexpo cent(re|er)\b/i, "Expo Centre"],
+  [/\bmonal\b/i, "Monal"], [/\broyal palm golf (?:&|and) country club\b/i, "Royal Palm Golf & Country Club"],
   [/\bmarquee (\d{1,3})\b/i, "Marquee $1"], [/\bhall (\d{1,3})\b/i, "Hall $1"],
 ];
 const cap1 = (w: string) => w[0].toUpperCase() + w.slice(1);
@@ -201,7 +224,7 @@ export function parseVenue(s: string): string | null {
     const v = clean(m[1]);
     if (v && (/^(venue|held at|location)/i.test(m[0]) || new RegExp(`\\b(${VENUE_SUFFIX})\\b`, "i").test(v) || v.split(" ").length >= 2)) return v;
   }
-  const suffixed = new RegExp(`((?:\\p{Lu}[\\p{L}'&.-]*\\s+){0,4}(?:${VENUE_SUFFIX}))\\b`, "u").exec(s);
+  const suffixed = new RegExp(`((?:(?:\\p{Lu}[\\p{L}'&.-]*|&)\\s+){0,5}(?:${VENUE_SUFFIX}))\\b`, "u").exec(s);
   if (suffixed) return clean(suffixed[1]);
   // "at monal islamabad", "at cafe aylanto, islamabad": whatever sits between "at" and the city.
   const beforeCity = new RegExp(`\\bat\\s+((?:[\\p{L}'&.-]+\\s+){0,2}[\\p{L}'&.-]+),?\\s+(?:${CITIES.join("|")}|${CITY_ALIASES.map(([re]) => re.source.replace(/\\b/g, "")).join("|")})\\b`, "iu").exec(s);
@@ -226,6 +249,7 @@ const STOP = new Set([
   "Nikah", "Wedding", "Shaadi", "Dholki", "Engagement", "Aqiqah", "Birthday", "Anniversary", "Grand", "Opening", "Gala", "Handover", "Baby", "Son", "Daughter",
   ...MONTHS.map((m) => m[0].toUpperCase() + m.slice(1)), "January", "February", "March", "April", "June", "July", "August", "September", "October", "November", "December",
   "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "It", "It's", "Its", "Hi", "Hiya", "Hello", "Salam", "Ok", "So", "This", "That", "Client", "Planner", "Event", "Card", "Details", "Dulha", "Dulhan", "Groom", "Bride", "Masjid", "Mosque", "Hall", "Hotel", "Marquee", "Jumu'ah", "Jumuah", "Urdu", "English", "Pakistan",
+  "InshaAllah", "Inshallah", "InshAllah", "Insha'Allah", "MashaAllah", "Mashallah", "Alhamdulillah", "Bismillah", "Salaam", "Assalam", "Ameen",
 ]);
 const isName = (w: string) => /^\p{Lu}[\p{L}'-]{1,20}$/u.test(w) && !STOP.has(w) && !CITIES.some((c) => c.split(" ")[0] === w);
 
@@ -254,7 +278,15 @@ export function parseNames(s: string, occasion: Occasion | null): { a: string; b
       if (!isName(w)) break;
       right.push(w);
     }
+    // "Hamid and Rameen Siddiqui" (a couple's anniversary): the family name is shared, so first names.
+    if (occasion === "anniversary" && left.length === 1 && right.length > 1) right.splice(1);
     if (left.length && left.every(isName) && right.length) return { a: left.join(" "), b: right.join(" ") };
+  }
+  // "Laraib's nikah … Hamid ke sath", "my cousin Eman's engagement to Shayan": the one named with "'s" / "ka" and their partner.
+  const partner = /(\p{Lu}[\p{L}'-]+)\s+(?:k|ke|kay)\s+(?:sath|saath|satth)\b/u.exec(s)?.[1] ?? /\b(?:engagement|engaged|wedding|marriage|nikah|married|marrying)\s+(?:is\s+)?(?:to|with)\s+(\p{Lu}[\p{L}'-]+)/u.exec(s)?.[1];
+  if (partner && isName(partner)) {
+    const main = [...s.matchAll(/(\p{Lu}[\p{L}-]+?)(?:['’]s\b|\s+(?:ka|ki|ke)\b)/gu)].map((m) => m[1]).find((w) => isName(w) && w !== partner);
+    if (main) return { a: main, b: partner };
   }
   // "It's my birthday! I'm Alishba".
   const me = /\b(?:I'?m|I am|my name is|mera naam|this is)\s+(\p{Lu}[\p{L}'-]+)/u.exec(s);
@@ -283,7 +315,7 @@ export function parseNames(s: string, occasion: Occasion | null): { a: string; b
   if (known.length >= 1 && /\b(of|for|named|called|baby|son|daughter|beti|beta|betay|betey|bete|bhai|behn|behan|bhen|cousin|sister|brother|father|mother|dad|mom|abbu|ammi|abba|amma|husband|wife|uncle|aunty|aunt|khala|phuppo|chacha|mamu|nana|nani|dada|dadi|grandfather|grandmother|friend)\b/i.test(s.slice(Math.max(0, known[0].at - 25), known[0].at))) return withPartner(s, known[0].en);
   if (known.length >= 1 && /^\s*(?:turning|turns|is turning|ki salgirah|'s birthday|ki|ka|ke)\b/i.test(s.slice(known[0].at + known[0].len))) return withPartner(s, known[0].en);
   const single =
-    /\b(?:for|of|named|called|baby|son|daughter|father|mother|dad|mom|abbu|ammi|husband|wife|brother|sister|cousin|friend)(?:\s+(?:boy|girl|our|my|little|dear|beloved))*\s+(\p{Lu}[\p{L}'-]+)/u.exec(s) ?? /\b(\p{Lu}[\p{L}'-]+)(?:'s|\s+turns|\s+turning)\b/u.exec(s);
+    /\b(?:for|of|named|called|name is|baby|son|daughter|father|mother|dad|mom|abbu|ammi|husband|wife|brother|sister|cousin|friend|behen|behan|bhai|beti|beta)(?:\s+(?:boy|girl|our|my|little|dear|beloved))*\s+(\p{Lu}[\p{L}'-]+)/u.exec(s) ?? /\b(\p{Lu}[\p{L}'-]+)(?:'s|\s+turns|\s+turning)\b/u.exec(s);
   if (single && isName(single[1])) {
     // "Areej's wedding … the groom is Daniyal".
     return withPartner(s, bare(single[1]));
@@ -391,7 +423,9 @@ export function recipeFromSentence(s: string, today = new Date()): Understanding
     understood.push(city);
   } else missing.push("city");
 
-  const dates = parseDates(s, today);
+  // "Kindly RSVP by 10 February": a reply-by date, not another event.
+  const rsvpBy = /\b(?:kindly\s+|please\s+)?(?:rsvp|reply|respond|confirm)\s+(?:by|before|till|until|latest by|no later than)\s+[^.;\n]{3,30}/i.exec(s);
+  const dates = parseDates(rsvpBy ? s.replace(rsvpBy[0], " ") : s, today);
   if (dates.length) {
     // Several dates → one event per date, kinds from the words near each date (or the occasion's defaults).
     const kinds = occasions.find((o) => o.id === occasion)!.kinds;
@@ -411,6 +445,9 @@ export function recipeFromSentence(s: string, today = new Date()): Understanding
     understood.push(dates.length > 1 ? `${dates.length} dates` : new Date(`${dates[0]}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }));
   } else missing.push("the date");
 
+  const deadline = rsvpBy ? parseDates(rsvpBy[0], today)[0] : undefined;
+  if (deadline && deadline <= r.events[0].date) r = { ...r, rsvp: { ...r.rsvp, deadline }, sections: { ...r.sections, rsvp: true } };
+
   const time = parseTime(s);
   if (time) {
     r = { ...r, events: r.events.map((e, i) => (i === 0 ? { ...e, time } : e)) };
@@ -423,7 +460,9 @@ export function recipeFromSentence(s: string, today = new Date()): Understanding
     understood.push(venue);
   } else missing.push("the venue");
 
-  const tone = parseTone(s) ?? "warm";
+  // Business events read formal, and a child's party playful, unless they say otherwise.
+  const child = occasion === "birthday" && (/\b(?:turns?|turning)\s+([1-9]|1[0-2])\b/i.test(s) || /\b(kids?|unicorn|cartoon|princess|superhero|dinosaur)\b/i.test(s));
+  const tone = parseTone(s) ?? (occasion === "corporate" ? "formal" : child ? "playful" : "warm");
   r = applyWording({ ...r, tone }, tone);
   // "turning 30", "30th birthday", "25th anniversary" → the number goes into the invitation line.
   const age = /\bturning\s+(\d{1,3})\b|\b(\d{1,3})(?:st|nd|rd|th)\s+(?:birthday|anniversary)\b/i.exec(s);
