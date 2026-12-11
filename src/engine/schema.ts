@@ -182,6 +182,10 @@ export const cardEvent = z.object({
 });
 export type CardEvent = z.infer<typeof cardEvent>;
 
+export const layoutBlock = z.enum(["blessing", "scratch", "countdown", "events", "farewell"]);
+export type LayoutBlock = z.infer<typeof layoutBlock>;
+export const defaultLayoutOrder: LayoutBlock[] = ["blessing", "scratch", "countdown", "events", "farewell"];
+
 export const cardColors = z.object({
   page: z.string(),
   pageDeep: z.string(),
@@ -297,6 +301,13 @@ export const cardConfig = z.object({
     farewell: z.boolean().default(true),
     rsvp: z.boolean().default(true),
   }),
+  /** Page order between the opening and the closing, and where schedules sit. */
+  layout: z
+    .object({
+      order: z.array(layoutBlock).min(1).max(5).default([...defaultLayoutOrder]),
+      schedules: z.enum(["after-each", "together"]).default("after-each"),
+    })
+    .default({ order: [...defaultLayoutOrder], schedules: "after-each" }),
   rsvp: z.object({ deadline: z.iso.date(), maxGuests: z.number().int().min(1).max(50).default(10) }),
   share: z.object({ message: text }),
   /** Farewell note shown before the closing. */

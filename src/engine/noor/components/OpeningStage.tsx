@@ -348,7 +348,7 @@ export default function OpeningStage({ reducedMotion, onBegin, onStoryReady }: P
     >
       {hasVideo ? (
         <>
-          <video
+          <video controlsList="nodownload noremoteplayback" disablePictureInPicture onContextMenu={(e) => e.preventDefault()}
             ref={attachCurtain}
             src={curtainSrc}
             poster={posterSrc}
@@ -356,7 +356,6 @@ export default function OpeningStage({ reducedMotion, onBegin, onStoryReady }: P
             muted
             preload="auto"
             controls={false}
-            disablePictureInPicture
             onPlaying={markVideoPainted}
             onTimeUpdate={markVideoPainted}
             onEnded={() => {

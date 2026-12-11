@@ -173,8 +173,8 @@ export default function Home() {
             <Link href="/invitations" className="btn btn-primary">
               Choose a design
             </Link>
-            <Link href="/custom" className="btn btn-ghost">
-              Start a custom design
+            <Link href="/create" className="btn btn-ghost">
+              Create your own
             </Link>
           </div>
         </section>

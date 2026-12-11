@@ -36,6 +36,7 @@ export default async function DesignPage({ params }: { params: Params }) {
   const tier = getTiers().find((t) => t.slug === design.tier);
   const src = demoUrl(design);
   const orderable = design.engine === "noor";
+  const studioBrief = design.category === "websites" ? "/create/website" : design.category === "cinematic" ? "/create/cinematic" : "/create";
   const external = isExternal(design) && Boolean(src?.startsWith("http"));
 
   // QR to open the full-screen demo on a phone (same host as this request).
@@ -60,7 +61,7 @@ export default async function DesignPage({ params }: { params: Params }) {
       <SiteHeader
         profile={profile}
         navigation={getNavigation()}
-        ctaHref={orderable ? `/order/${design.slug}` : "/custom"}
+        ctaHref={orderable ? `/order/${design.slug}` : studioBrief}
         ctaLabel={orderable ? "Make it yours" : "Start a project"}
       />
       <main id="main" className="content-page sf-page">
@@ -123,11 +124,16 @@ export default async function DesignPage({ params }: { params: Params }) {
             {isQuote(design) && <p className="fine-print">Every website is scoped to your business — we reply with a fixed quote.</p>}
             <div className="hero-actions">
               {orderable ? (
-                <Link href={`/order/${design.slug}`} className="btn btn-primary">
-                  Make it yours
-                </Link>
+                <>
+                  <Link href={`/order/${design.slug}`} className="btn btn-primary">
+                    Make it yours
+                  </Link>
+                  <Link href={`/create/card?from=${design.slug}`} className="btn btn-ghost">
+                    Customise everything
+                  </Link>
+                </>
               ) : (
-                <Link href="/custom" className="btn btn-primary">
+                <Link href={studioBrief} className="btn btn-primary">
                   {isQuote(design) ? "Request a quote" : "Start a project like this"}
                 </Link>
               )}

@@ -11,7 +11,7 @@ export function SiteFooter({ profile }: { profile: Profile }) {
         {profile.brand} · {profile.tagline}
       </p>
       <p>
-        <Link href="/invitations">Collection</Link> · <Link href="/#packages">Packages</Link> · <Link href="/custom">Custom</Link> · <Link href="/contact">Contact</Link>
+        <Link href="/invitations">Collection</Link> · <Link href="/#packages">Packages</Link> · <Link href="/custom">Custom</Link> · <Link href="/create">Create your own</Link> · <Link href="/contact">Contact</Link>
       </p>
       <p>Invitations from {formatPKR(from)} · Websites on quote</p>
       <p>All names, venues and companies in our samples are fictional.</p>

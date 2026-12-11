@@ -24,8 +24,8 @@ export default function ContactPage() {
           <Link href="/invitations" className="btn btn-primary">
             Request This Design
           </Link>
-          <Link href="/custom" className="btn btn-ghost">
-            Start a custom brief
+          <Link href="/create" className="btn btn-ghost">
+            Create your own
           </Link>
         </div>
         {contact.email || contact.whatsapp ? (

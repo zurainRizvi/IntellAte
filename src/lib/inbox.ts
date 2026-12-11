@@ -1,0 +1,42 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+/**
+ * Where visitor requests go. The site never shows the owner's contact details:
+ * requests are posted to the owner's own inbox (a Google Apps Script web app
+ * that writes to their Sheet and emails them; see docs/request-inbox.md).
+ * Set REQUEST_INBOX_URL (+ REQUEST_INBOX_SECRET) in the hosting env.
+ * In development, every request is also saved to .data/requests/.
+ */
+export type InboxResult = { delivered: boolean; stored: boolean };
+
+export async function deliver(id: string, payload: Record<string, unknown>): Promise<InboxResult> {
+  let stored = false;
+  if (process.env.NODE_ENV !== "production") {
+    try {
+      const dir = path.join(process.cwd(), ".data", "requests");
+      await mkdir(dir, { recursive: true });
+      await writeFile(path.join(dir, `${id}.json`), JSON.stringify(payload, null, 2), "utf8");
+      stored = true;
+    } catch {}
+  }
+
+  const url = process.env.REQUEST_INBOX_URL;
+  if (!url) return { delivered: false, stored };
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "text/plain;charset=utf-8" }, // Apps Script reads the raw body
+      body: JSON.stringify({ secret: process.env.REQUEST_INBOX_SECRET ?? "", ...payload }),
+      redirect: "follow",
+      signal: AbortSignal.timeout(15000),
+      cache: "no-store",
+    });
+    // Apps Script answers 200 even when it refuses; it says "ok" only when the row and email are done.
+    return { delivered: res.ok && (await res.text()).startsWith("ok"), stored };
+  } catch {
+    return { delivered: false, stored };
+  }
+}
+
+export const inboxConfigured = () => Boolean(process.env.REQUEST_INBOX_URL);

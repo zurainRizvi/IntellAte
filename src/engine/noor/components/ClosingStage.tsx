@@ -228,7 +228,7 @@ export default function ClosingStage({ showRsvpForm }: { showRsvpForm: boolean }
       style={{ position: "relative", width: "100%", overflow: "hidden", background: hasVideo ? config.look.colors.ink : config.look.colors.page }}
     >
       {hasVideo ? (
-        <video
+        <video controlsList="nodownload noremoteplayback" disablePictureInPicture onContextMenu={(e) => e.preventDefault()}
           ref={videoRef}
           src={videoSrc}
           poster={posterSrc}
@@ -236,11 +236,10 @@ export default function ClosingStage({ showRsvpForm }: { showRsvpForm: boolean }
           muted
           preload="auto"
           controls={false}
-          disablePictureInPicture
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }}
         />
       ) : (
-        <div className={`nc-code-close${codeClosing ? " is-closing" : ""}`} aria-hidden style={{ position: "absolute", inset: 0 }}>
+        <div className={`nc-code-close${codeClosing ? " is-closing" : ""}`} aria-hidden style={{ position: "absolute", inset: 0, ...(posterSrc ? { background: `center / cover no-repeat url("${posterSrc}")` } : {}) }}>
           <span className="nc-code-door" />
           <span className="nc-code-door" />
         </div>
