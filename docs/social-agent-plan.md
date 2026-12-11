@@ -83,8 +83,20 @@ Every new role goes to the owner for approval before it runs.
 
 ## Owner setup (free, done once)
 
-1. Switch Instagram to a **professional (Business) account** and link it to the IntellAte Facebook Page.
-2. Create a free app at developers.facebook.com and add yourself as admin. Then generate a long-lived
-   Page token and put it in `~/LLM/settings.json` (never in git).
-3. Create a Meta Pixel in Events Manager and give its ID to the site (`NEXT_PUBLIC_META_PIXEL_ID` in Vercel).
-4. Write the payment reply template in Gmail with your bank, SadaPay and Raast details.
+Done on 11 Dec 2026:
+
+- Instagram **@intell_ate** is a Business account (category Software company), linked to the
+  IntellAte Facebook Page. Instagram DMs show in the Page inbox.
+- Business portfolio **IntellAte** (ID 963374746713723) holds the Page and the Instagram account.
+- Meta Pixel **IntellAte Website** (ID 1185383104437076) is live on the site through
+  `NEXT_PUBLIC_META_PIXEL_ID` in Vercel (production).
+- Meta developer app **IntellAte Studio** (App ID 1498756452184962), in development mode, in the
+  IntellAte portfolio. Use cases: Instagram API (content publish, comments, messages) and Page
+  management. Development mode is enough to post to our own accounts.
+
+Still to do:
+
+1. When the agent is built (M1), the owner generates a never-expiring system-user token in
+   Business settings → Users → System users, with the Page and @intell_ate assigned, and pastes it
+   into `~/LLM/settings.json` (never in git, never in chat).
+2. Write the payment reply template in Gmail with your bank, SadaPay and Raast details.
