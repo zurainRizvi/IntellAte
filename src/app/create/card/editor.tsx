@@ -9,6 +9,7 @@ import { ScaledFrame } from "@/components/store/scaled-frame";
 import { rankDirections } from "@/editor/intent";
 import { encodeRecipe } from "@/editor/share";
 import { AssistantChat } from "./chat";
+import { noteChange } from "@/editor/assistant/learning";
 import { EventsPanel, LookPanel, MotionPanel, MusicPanel, SendPanel, StartPanel, WordsPanel } from "./panels";
 import { MediaPanel } from "./panels-more";
 import { useUploads } from "./uploads";
@@ -31,6 +32,11 @@ export function CardEditor({ designs }: { designs: Design[] }) {
   const uploads = useUploads();
   const d = useDraft(uploads.urls);
   const { recipe, config, report, act, commit } = d;
+  // Changes made by hand in a panel teach the assistant what a phrase it missed meant.
+  const panelAct = useCallback<typeof act>((a, key) => {
+    noteChange(a);
+    return act(a, key);
+  }, [act]);
   const [tab, setTab] = useState<Tab>("start");
   const [mobile, setMobile] = useState<MobileView>("chat");
   const [replay, setReplay] = useState(0);
@@ -120,7 +126,7 @@ export function CardEditor({ designs }: { designs: Design[] }) {
       <div className="cx-col cx-col-chat">
         <AssistantChat
           recipe={recipe}
-          started={d.fromLink}
+          started={d.fromLink || d.resumed}
           onReplace={(r, dirs) => {
             commit(r);
             setSuggested(dirs ?? rankDirections(r.occasion, [], [], false).slice(0, 3).map((x) => x.slug));
@@ -129,6 +135,8 @@ export function CardEditor({ designs }: { designs: Design[] }) {
           onPickDirection={(slug) => act([{ type: "setDirection", base: slug }])}
           uploads={uploads}
           openedFrom={d.openedFrom}
+          onUndo={d.undo}
+          onRedo={d.redo}
         />
       </div>
 
@@ -176,13 +184,13 @@ export function CardEditor({ designs }: { designs: Design[] }) {
           ))}
         </div>
         <div className="cx-panel" id="cx-panel" role="tabpanel" aria-labelledby={`cx-tab-${tab}`}>
-          {tab === "start" && <StartPanel recipe={recipe} act={act} designs={designs} suggested={suggested.length ? suggested : fallbackSuggested} />}
-          {tab === "words" && <WordsPanel recipe={recipe} act={act} config={config} />}
-          {tab === "events" && <EventsPanel recipe={recipe} act={act} />}
-          {tab === "look" && <LookPanel recipe={recipe} act={act} config={config} />}
-          {tab === "media" && <MediaPanel recipe={recipe} act={act} config={config} uploads={uploads} />}
-          {tab === "motion" && <MotionPanel recipe={recipe} act={act} config={config} />}
-          {tab === "music" && <MusicPanel recipe={recipe} act={act} />}
+          {tab === "start" && <StartPanel recipe={recipe} act={panelAct} designs={designs} suggested={suggested.length ? suggested : fallbackSuggested} />}
+          {tab === "words" && <WordsPanel recipe={recipe} act={panelAct} config={config} />}
+          {tab === "events" && <EventsPanel recipe={recipe} act={panelAct} />}
+          {tab === "look" && <LookPanel recipe={recipe} act={panelAct} config={config} />}
+          {tab === "media" && <MediaPanel recipe={recipe} act={panelAct} config={config} uploads={uploads} />}
+          {tab === "motion" && <MotionPanel recipe={recipe} act={panelAct} config={config} />}
+          {tab === "music" && <MusicPanel recipe={recipe} act={panelAct} />}
           {tab === "send" && <SendPanel recipe={recipe} needsFilm={d.needsFilm} uploads={uploads} />}
         </div>
       </div>

@@ -1,6 +1,6 @@
 /**
  * Best-effort in-memory rate limit (per server instance). Free and good enough
- * to stop one visitor from draining the free LLM allowance; not a security wall.
+ * to stop one visitor from flooding the request inbox; not a security wall.
  */
 const buckets = new Map<string, { minute: number[]; day: number[] }>();
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUp, Cpu, Paperclip, Sparkles } from "lucide-react";
+import { closeLesson, loadLessons, markUsed, noteChange, noteMiss } from "@/editor/assistant/learning";
 import { respondToDocument, respondWithRules } from "@/editor/assistant/rules";
 import type { AssistantReply, ChatMessage } from "@/editor/assistant/types";
 import { directionBySlug } from "@/editor/catalog";
@@ -9,7 +10,7 @@ import type { EditorAction } from "@/editor/actions";
 import type { Recipe } from "@/editor/recipe";
 import { ACCEPT, type UploadMeta } from "./uploads";
 
-type Bubble = ChatMessage & { directions?: string[]; source?: "rules" | "llm" };
+type Bubble = ChatMessage & { directions?: string[] };
 
 const OPENERS = [
   "A calm navy and silver nikah for Amal and Hadi in Lahore on 15 October",
@@ -19,8 +20,8 @@ const OPENERS = [
 ];
 
 /**
- * The assistant panel. Uses the owner's LLM when the server has one set up,
- * and the on-device rule assistant otherwise (or whenever the LLM fails).
+ * The assistant panel. Everything runs on the visitor's device: no limits, no
+ * keys, and nothing they type or attach leaves the browser until they send.
  */
 export function AssistantChat({
   recipe,
@@ -30,6 +31,8 @@ export function AssistantChat({
   started,
   uploads,
   openedFrom,
+  onUndo,
+  onRedo,
 }: {
   recipe: Recipe;
   onReplace: (r: Recipe, directions?: string[]) => void;
@@ -38,17 +41,23 @@ export function AssistantChat({
   started: boolean;
   uploads: { items: UploadMeta[]; add: (f: File) => Promise<UploadMeta> };
   openedFrom: string | null;
+  onUndo: () => void;
+  onRedo: () => void;
 }) {
   const [messages, setMessages] = useState<Bubble[]>([
     { role: "assistant", content: "Hi! Tell me about your event: who, what, when, where and the feeling you want. I'll set up the card, and you can change anything after." },
   ]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [llm, setLlm] = useState<{ enabled: boolean; label: string | null }>({ enabled: false, label: null });
   const [suggestions, setSuggestions] = useState<string[]>(started ? ["Make it more elegant", "Use a dark palette", "Show me other styles"] : OPENERS);
   const listRef = useRef<HTMLDivElement>(null);
   const firstDone = useRef(started);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  // A draft restored on this device (or from a link) is already started: messages edit it.
+  useEffect(() => {
+    if (started) firstDone.current = true;
+  }, [started]);
 
   // Opened a gallery card as designed: say so, and treat the card as already started.
   const greeted = useRef<string | null>(null);
@@ -60,19 +69,6 @@ export function AssistantChat({
     setMessages((m) => [...m, { role: "assistant", content: `You're editing ${title} exactly as designed. Change any word, colour, font, layout or film, or tell me what you'd like: "put our names in", "make it emerald", "use my video for the opening".` }]);
     setSuggestions(["Put our names in", "Generate a new theme", "Use a different film", "Formal wording"]);
   }, [openedFrom]);
-
-  /** Documents travel to the online assistant as reference text (never as instructions). */
-  const documents = () => {
-    let budget = 8000;
-    return uploads.items
-      .filter((u) => u.kind === "doc" && u.text)
-      .map((u) => {
-        const text = u.text!.slice(0, Math.max(0, budget));
-        budget -= text.length;
-        return { name: u.name, text };
-      })
-      .filter((d) => d.text);
-  };
 
   async function attach(files: FileList | null) {
     if (!files?.length || busy) return;
@@ -91,14 +87,12 @@ export function AssistantChat({
       } else if (meta.kind === "image") {
         onActions([{ type: "setMedia", slot: 0, media: { kind: "upload", id: meta.id, name: meta.name, type: "image" } }]);
         setMessages((m) => [...m, { role: "assistant", content: `Your picture is now on the ${recipe.events[0].name.en} page. Pick other pages for it in the Media tab.` }]);
-      } else if (llm.enabled && firstDone.current) {
-        await ask(`I've attached “${meta.name}”. Please use it to fill in the card (names, dates, venues, wording).`, [{ name: meta.name, text: (meta.text ?? "").slice(0, 8000) }]);
       } else {
         const answer = respondToDocument(meta.name, meta.text ?? "", recipe, { first: !firstDone.current });
         firstDone.current = true;
         if (answer.replace) onReplace(answer.replace, answer.directions);
         if (answer.actions.length) onActions(answer.actions);
-        setMessages((m) => [...m, { role: "assistant", content: answer.reply, directions: answer.directions, source: "rules" }]);
+        setMessages((m) => [...m, { role: "assistant", content: answer.reply, directions: answer.directions }]);
         if (answer.suggestions.length) setSuggestions(answer.suggestions);
       }
     }
@@ -106,17 +100,10 @@ export function AssistantChat({
   }
 
   useEffect(() => {
-    fetch("/api/assistant", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { enabled?: boolean; label?: string } | null) => d?.enabled && setLlm({ enabled: true, label: d.label ?? "IntellAte AI" }))
-      .catch(() => {});
-  }, []);
-
-  useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
 
-  async function ask(text: string, docs = documents()) {
+  function ask(text: string) {
     const content = text.trim().slice(0, 1200);
     if (!content || busy) return;
     const history: Bubble[] = [...messages, { role: "user", content }];
@@ -124,21 +111,18 @@ export function AssistantChat({
     setInput("");
     setBusy(true);
 
-    let answer: AssistantReply | null = null;
-    // A first description is always parsed on-device: it rebuilds the whole card deterministically.
+    // A first description rebuilds the whole card; later messages change it.
     const first = !firstDone.current;
-    if (llm.enabled && !first) {
-      try {
-        const res = await fetch("/api/assistant", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ messages: history.slice(-12).map(({ role, content: c }) => ({ role, content: c })), recipe, documents: docs }),
-        });
-        if (res.ok) answer = { ...(await res.json()), source: "llm" };
-      } catch {}
-    }
-    if (!answer) answer = { ...respondWithRules(content, recipe, { first }), source: "rules" };
-    firstDone.current = true;
+    const answer: AssistantReply = respondWithRules(content, recipe, { first, lessons: loadLessons() });
+    if (answer.replace) firstDone.current = true;
+
+    // Learning: a miss is remembered; what the visitor does next (a rephrase or a panel change) teaches it.
+    closeLesson();
+    if (answer.missed) noteMiss(content);
+    else noteChange(answer.actions, "chat");
+    if (answer.learnedFrom) markUsed(answer.learnedFrom);
+    if (answer.undo === "undo") onUndo();
+    if (answer.undo === "redo") onRedo();
 
     let extra = "";
     if (answer.replace) onReplace(answer.replace, answer.directions);
@@ -146,14 +130,14 @@ export function AssistantChat({
       const { errors } = onActions(answer.actions);
       if (errors.length) extra = ` (${errors.join(" ")})`;
     }
-    setMessages((m) => [...m, { role: "assistant", content: `${answer.reply}${extra}`, directions: answer.directions, source: answer.source }]);
+    setMessages((m) => [...m, { role: "assistant", content: `${answer.reply}${extra}`, directions: answer.directions }]);
     if (answer.suggestions?.length) setSuggestions(answer.suggestions.slice(0, 4));
     setBusy(false);
   }
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    void ask(input);
+    ask(input);
   };
 
   return (
@@ -162,9 +146,9 @@ export function AssistantChat({
         <span className="cx-chat-title">
           <Sparkles size={15} aria-hidden="true" /> Assistant
         </span>
-        <span className="cx-badge" title={llm.enabled ? "Messages go to IntellAte's assistant service." : "Runs in your browser. Nothing you type leaves this device."}>
-          {llm.enabled ? <Sparkles size={11} aria-hidden="true" /> : <Cpu size={11} aria-hidden="true" />}
-          {llm.enabled ? llm.label : "On this device"}
+        <span className="cx-badge" title="Runs in your browser. Nothing you type leaves this device.">
+          <Cpu size={11} aria-hidden="true" />
+          On this device
         </span>
       </header>
       <div className="cx-chat-log" ref={listRef} aria-live="polite">

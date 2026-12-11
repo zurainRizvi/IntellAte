@@ -29,7 +29,8 @@ export type Visual = z.infer<typeof visualId>;
 export const paletteChoice = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("base") }),
   z.object({ kind: z.literal("house"), slug: z.string().regex(/^[a-z0-9-]+$/) }),
-  z.object({ kind: z.literal("custom"), color: hex, mode: z.enum(["light", "dark"]) }),
+  /** `accent`: a second colour for lines, initials and buttons ("maroon and gold"). */
+  z.object({ kind: z.literal("custom"), color: hex, mode: z.enum(["light", "dark"]), accent: hex.optional() }),
 ]);
 export type PaletteChoice = z.infer<typeof paletteChoice>;
 
@@ -141,8 +142,10 @@ export const addDays = (iso: string, n: number) => {
 
 /* ----------------------------------------------------------------- builders */
 
+/** Initials skip titles: "Dr. Hamza" → H. */
+const untitled = (n: string) => n.trim().replace(/^(?:(?:Dr|Prof|Engr|Eng|Mr|Mrs|Ms|Miss|Capt|Col|Brig|Major|Hafiz|Syed|Syeda|Mufti|Maulana|Barrister|Justice|Advocate)\.?\s+)+/i, "");
 export const initialsOf = (a: string, b?: string) =>
-  b ? `${a.trim()[0] ?? ""}${b.trim()[0] ?? ""}`.toUpperCase() : (a.trim().match(/\b\p{L}/gu) ?? []).slice(0, 2).join("").toUpperCase() || "I";
+  b ? `${untitled(a)[0] ?? ""}${untitled(b)[0] ?? ""}`.toUpperCase() : (a.trim().match(/\b\p{L}/gu) ?? []).slice(0, 2).join("").toUpperCase() || "I";
 
 export function newEvent(kind: CardConfig["events"][number]["kind"], date: string, city: string, index: number): EventContent {
   const p = eventPresets[kind];

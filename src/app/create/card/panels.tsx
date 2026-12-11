@@ -6,6 +6,7 @@ import { cardConfigs } from "@/cards";
 import type { Design } from "@/content/schema";
 import { DesignCover } from "@/components/store/primitives";
 import type { EditorAction } from "@/editor/actions";
+import { lessonsForOwner } from "@/editor/assistant/learning";
 import { directions, entrances, fontPairs, motifs, musicTracks, namedColours, occasions, scenes } from "@/editor/catalog";
 import { defaultVisual, type EventContent, type Recipe } from "@/editor/recipe";
 import { encodeRecipe } from "@/editor/share";
@@ -468,6 +469,8 @@ export function SendPanel({
     };
   }, [recipe]);
   const names = [recipe.people.primary.en, recipe.people.secondary?.en].filter(Boolean).join(" & ");
+  // What the assistant missed and learned on this device travels with the request, to improve it for everyone.
+  // Read on the device when the form is sent (it lives in this browser's storage).
 
   if (state?.ok) {
     return (
@@ -483,7 +486,14 @@ export function SendPanel({
   }
 
   return (
-    <form action={action} className="cx-send-form">
+    <form
+      action={(fd: FormData) => {
+        // What the assistant learned on this device, read at the moment of sending.
+        fd.set("assistantLessons", JSON.stringify(lessonsForOwner()));
+        return action(fd);
+      }}
+      className="cx-send-form"
+    >
       <input type="hidden" name="kind" value="card" />
       <input type="hidden" name="recipe" value={JSON.stringify(recipe)} />
       <input type="hidden" name="draftLink" value={link} />

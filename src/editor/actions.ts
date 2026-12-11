@@ -19,9 +19,8 @@ import {
 } from "./recipe";
 
 /**
- * EditorAction is the editor's skill API. Panels, the rule assistant and an
- * LLM all change a card only through these, so every change is typed,
- * validated and undoable. An LLM never writes raw card config.
+ * EditorAction is the editor's skill API. Panels and the assistant change a
+ * card only through these, so every change is typed, validated and undoable.
  */
 
 const s = (max = 600) => z.string().trim().min(1).max(max);
@@ -251,7 +250,7 @@ function shiftEventKeys<T>(rec: Record<string, T>, removed: number): Record<stri
   return out;
 }
 
-/** Apply a list, collecting notes and errors. Invalid actions (from an LLM) are skipped. */
+/** Apply a list, collecting notes and errors. Invalid actions are skipped. */
 export function applyAll(r: Recipe, actions: unknown[]): { recipe: Recipe; notes: string[]; errors: string[] } {
   const notes: string[] = [];
   const errors: string[] = [];

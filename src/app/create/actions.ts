@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { editorAction } from "@/editor/actions";
 import { directionBySlug } from "@/editor/catalog";
 import { estimateTier } from "@/editor/estimate";
 import { composeCard, parseRecipe } from "@/editor/recipe";
@@ -23,6 +24,13 @@ const contact = z.object({
   preferredChannel: z.enum(["whatsapp", "call", "email"]),
   notes: z.string().max(4000).default(""),
 });
+
+/** What the on-device assistant missed and learned (no names, numbers or contact details). */
+const lessons = z.object({
+  missed: z.array(z.string().max(160)).max(30).default([]),
+  learned: z.array(z.object({ phrase: z.string().max(160), actions: z.array(editorAction).max(6) })).max(30).default([]),
+});
+const scrub = (t: string) => t.replace(/\S+@\S+\.\w+/g, "").replace(/\+?\d[\d\s-]{6,}\d/g, "").replace(/\d+/g, "#").trim();
 
 const brief = z.record(z.string().max(60), z.union([z.string().max(2000), z.array(z.string().max(200)).max(24)]));
 
@@ -73,6 +81,11 @@ export async function submitCreation(_prev: CreateState, fd: FormData): Promise<
     const est = estimateTier(recipe);
     const link = str(fd, "draftLink");
     const names = [recipe.people.primary.en, recipe.people.secondary?.en].filter(Boolean).join(" & ");
+    let taught: z.infer<typeof lessons> = { missed: [], learned: [] };
+    try {
+      const l = lessons.safeParse(JSON.parse(str(fd, "assistantLessons") || "{}"));
+      if (l.success) taught = { missed: l.data.missed.map(scrub).filter(Boolean), learned: l.data.learned.map((x) => ({ ...x, phrase: scrub(x.phrase) })).filter((x) => x.phrase) };
+    } catch {}
     payload = {
       ...base,
       title: `${names} · ${recipe.occasion} · ${directionBySlug(recipe.base)?.title ?? recipe.base}`,
@@ -86,7 +99,11 @@ export async function submitCreation(_prev: CreateState, fd: FormData): Promise<
         ...recipe.wishes.map((w) => `Wish: ${w}`),
         ...files.map((f) => `File: ${f.name} (${f.kind}, ${(f.size / 1048576).toFixed(1)} MB) arriving in Drive`),
         report.fixed.length ? `Legibility auto-fixes: ${report.fixed.length}` : "",
+        // For improving the assistant (and the IntellAte LLM): one line each, machine-readable after the label.
+        ...taught.missed.map((m) => `Assistant missed: ${m}`),
+        ...taught.learned.map((x) => `Assistant lesson: ${JSON.stringify(x)}`),
       ].filter(Boolean),
+      assistant: taught,
       draftLink: /^https?:\/\/[^\s]+#d=[A-Za-z0-9_-]+$/.test(link) ? link : "",
       recipe,
     };

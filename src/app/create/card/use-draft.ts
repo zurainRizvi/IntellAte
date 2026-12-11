@@ -6,6 +6,7 @@ import { composeCard, parseRecipe, recipeFromCard, starterRecipe, type Recipe } 
 import { decodeRecipe } from "@/editor/share";
 
 const STORAGE = "intellate-create:v1";
+const TOUCHED = "intellate-create:touched";
 
 const composes = (r: Recipe) => {
   try {
@@ -26,6 +27,8 @@ export function useDraft(uploadUrls: Record<string, string> = {}) {
   const [ready, setReady] = useState(false);
   const [fromLink, setFromLink] = useState(false);
   const [openedFrom, setOpenedFrom] = useState<string | null>(null);
+  /** A draft the visitor already worked on (restored on this device): the chat edits it rather than starting over. */
+  const [resumed, setResumed] = useState(false);
   const recipe = stack.items[stack.at];
   // Kept across React's double-run of effects in development, which would otherwise lose ?from=.
   const fromParam = useRef<string | null | undefined>(undefined);
@@ -45,6 +48,9 @@ export function useDraft(uploadUrls: Record<string, string> = {}) {
         } catch {}
       }
       if (cancelled) return;
+      try {
+        if (restored && !hash && localStorage.getItem(TOUCHED) === "1") setResumed(true);
+      } catch {}
       // ?from=<design>: open a gallery card as it is. An earlier draft stays one undo away.
       const url = new URL(window.location.href);
       if (fromParam.current === undefined) fromParam.current = url.searchParams.get("from");
@@ -74,6 +80,9 @@ export function useDraft(uploadUrls: Record<string, string> = {}) {
   }, [recipe, ready]);
 
   const commit = useCallback((next: Recipe | ((r: Recipe) => Recipe), key: string | null = null) => {
+    try {
+      localStorage.setItem(TOUCHED, "1");
+    } catch {}
     setStack((s) => {
       const cur = s.items[s.at];
       const value = typeof next === "function" ? next(cur) : next;
@@ -111,6 +120,7 @@ export function useDraft(uploadUrls: Record<string, string> = {}) {
     recipe,
     ready,
     fromLink,
+    resumed,
     openedFrom,
     commit,
     act,

@@ -41,21 +41,48 @@ Redeploy. Until these are set, the live site can't deliver requests and tells
 the visitor to try again later. On your own computer (`npm run dev`) every
 request, with its files, is also saved to `.data/requests/` so you can test without the script.
 
-## 3. The free assistant (optional)
+## 3. The assistant
 
-The editor's assistant works fully on the visitor's device with no setup. To
-let it use your free LLM keys from `~/LLM` as well, add any of these in Vercel:
+The editor's assistant runs entirely on the visitor's device. It has no API
+keys, no paid service and no usage limits, so a visitor can never run up a bill
+or talk it into spending anything. Nothing they type leaves their browser until
+they press Send. No environment variables are needed for it. If `GROQ_API_KEY`
+is still set in Vercel, it's unused and can be deleted.
 
-| Name | What |
-| --- | --- |
-| `GROQ_API_KEY` | your Groq key (free tier) |
-| `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` | Cloudflare Workers AI (free tier), used if Groq is busy |
-| `INTELLATE_LLM_BASE_URL` + `INTELLATE_LLM_MODEL` (+ `INTELLATE_LLM_API_KEY`) | any other OpenAI-compatible endpoint, tried first |
+### How it learns
 
-Gemini is deliberately not used here: its free tier may use prompts for
-training, and visitors type names and dates. When the free allowance runs out
-or a provider is down, the editor quietly falls back to the on-device assistant.
+- **On each device.** When the assistant doesn't understand a message and the
+  visitor then shows it (by rephrasing, or by making the change in a tab), it
+  remembers that for next time, on that device only. It learns looks
+  (colours, fonts, openings, music and similar), never names, dates or venues.
+- **For everyone, through you.** When a visitor presses Send, what the
+  assistant missed and learned on their device travels with the request, with
+  digits, phone numbers and emails removed. In the Sheet these are the
+  `Assistant missed:` and `Assistant lesson:` lines. Nothing a stranger types
+  changes the assistant for other visitors until you decide it should.
+- **Into the code and your LLM.** To collect them, download the Sheet as CSV
+  and run:
 
-The assistant's "skills" (system prompt + action schema) are generated from the
-editor's code and published at `/api/assistant/skills`, so you can reuse them
-in your own `~/LLM` setup.
+  ```
+  npx tsx scripts/editor/export-lessons.ts path/to/sheet.csv
+  ```
+
+  This writes `.data/assistant-lessons.jsonl` (also reading local test
+  requests in `.data/requests/`). Each line is a phrase and what it should do.
+  Good ones become new rules in `src/editor/assistant/` and examples for the
+  model in `~/LLM`.
+
+### Checking it
+
+```
+npx tsx scripts/editor/check-assistant.ts
+npx tsx scripts/editor/check-assistant-blind.ts
+npx tsx scripts/editor/check-assistant-blind.ts scripts/editor/assistant-holdout.json
+npx tsx scripts/editor/check-assistant-blind.ts scripts/editor/assistant-fresh.json
+npx tsx scripts/editor/check-editor.ts
+```
+
+The first is the assistant's own regression list. The three case files were
+written by separate reviewers who never saw the code, from how people actually
+type (English, Roman Urdu, Urdu script, typos). When a new kind of message
+fails, add it as a case before fixing it, so it stays fixed.

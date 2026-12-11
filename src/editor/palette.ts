@@ -8,11 +8,11 @@ import { hexToOklch, mixHex, oklchToHex } from "./color";
  * editor draft passes through (the same pairs scripts/media/check-cards.ts tests).
  */
 
-export type CustomPalette = { color: string; mode: "light" | "dark" };
+export type CustomPalette = { color: string; mode: "light" | "dark"; accent?: string };
 
 /** A complete look block + one event look from a single chosen colour. */
 export function paletteFromColour(
-  { color, mode }: CustomPalette,
+  { color, mode, accent }: CustomPalette,
   extra: { fonts: { display: string; body: string }; motif: MotifKind; scene: SceneKind; scrim?: number },
 ): { look: CardConfigInput["look"]; eventLook: EventLook } {
   const o = hexToOklch(color) ?? { l: 0.5, c: 0.1, h: 30 };
@@ -20,14 +20,19 @@ export function paletteFromColour(
   const c = Math.min(o.c, 0.2);
   const C = (l: number, chroma: number, hue = h) => oklchToHex({ l, c: chroma, h: hue });
   const h2 = (h + 35) % 360;
+  // The accent (lines, initials, buttons): the second colour if one was chosen, else the main colour's own hue.
+  const a = accent ? hexToOklch(accent) : null;
+  const ah = a?.h ?? h;
+  const ac = a ? Math.min(Math.max(a.c, 0.02), 0.16) : c;
+  const A = (l: number, chroma: number) => oklchToHex({ l, c: chroma, h: ah });
 
   if (mode === "light") {
     const page = C(0.975, 0.012);
     const pageDeep = C(0.925, Math.max(0.025, c * 0.25));
     const ink = C(0.24, Math.min(0.04, c * 0.4));
     const inkSoft = C(0.36, Math.min(0.045, c * 0.45));
-    const gold = C(Math.min(0.45, o.l), Math.max(0.06, c));
-    const metal = C(Math.max(0.68, Math.min(0.8, o.l)), Math.max(0.06, c));
+    const gold = a ? A(Math.min(0.5, a.l), Math.max(a.c < 0.03 ? 0.01 : 0.06, ac)) : C(Math.min(0.45, o.l), Math.max(0.06, c));
+    const metal = a ? A(Math.max(0.68, Math.min(0.8, a.l)), Math.max(a.c < 0.03 ? 0.01 : 0.06, ac)) : C(Math.max(0.68, Math.min(0.8, o.l)), Math.max(0.06, c));
     const blush = C(0.42, Math.max(0.06, c * 0.8), h2);
     const deep = C(0.3, Math.max(0.05, c * 0.7));
     const lk = palette({
@@ -73,8 +78,8 @@ export function paletteFromColour(
   const pageDeep = C(0.13, Math.min(0.04, c * 0.35));
   const ink = C(0.96, 0.012);
   const inkSoft = C(0.87, 0.025);
-  const gold = C(0.82, Math.max(0.06, c * 0.8));
-  const metal = C(0.76, Math.max(0.06, c * 0.8));
+  const gold = a ? A(Math.max(0.76, Math.min(0.86, a.l + 0.1)), Math.max(a.c < 0.03 ? 0.01 : 0.06, ac)) : C(0.82, Math.max(0.06, c * 0.8));
+  const metal = a ? A(Math.max(0.7, Math.min(0.8, a.l)), Math.max(a.c < 0.03 ? 0.01 : 0.06, ac)) : C(0.76, Math.max(0.06, c * 0.8));
   const blush = C(0.8, Math.max(0.06, c * 0.7), h2);
   const lk = palette({
     page,

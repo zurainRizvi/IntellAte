@@ -40,13 +40,20 @@ const palettes: PaletteChoice[] = [
     { kind: "custom" as const, color, mode: "light" as const },
     { kind: "custom" as const, color, mode: "dark" as const },
   ]),
+  // Two colours ("maroon and gold"): every colour with a gold, silver, white and black accent.
+  ...Object.values(namedColours).flatMap((color) =>
+    ["#B08A3E", "#AEB7C2", "#FFFFFF", "#111111"].flatMap((accent) => [
+      { kind: "custom" as const, color, mode: "light" as const, accent },
+      { kind: "custom" as const, color, mode: "dark" as const, accent },
+    ]),
+  ),
 ];
 
 for (const o of occasions) {
   const start = starterRecipe(o.id, new Date("2027-01-01T12:00:00"));
   for (const d of directions) {
     for (const p of palettes) {
-      const label = `${o.id} × ${d.slug} × ${p.kind === "custom" ? `${p.color}/${p.mode}` : p.kind === "house" ? p.slug : "own"}`;
+      const label = `${o.id} × ${d.slug} × ${p.kind === "custom" ? `${p.color}/${p.mode}${p.accent ? `+${p.accent}` : ""}` : p.kind === "house" ? p.slug : "own"}`;
       check(label, { ...start, base: d.slug, palette: p });
     }
     check(`${o.id} × ${d.slug} × backdrop`, { ...start, base: d.slug, visual: "backdrop" });

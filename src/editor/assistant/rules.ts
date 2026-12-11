@@ -1,341 +1,1073 @@
-import type { EntranceKind } from "@/engine/schema";
+import type { EntranceKind, LayoutBlock } from "@/engine/schema";
+import { defaultLayoutOrder } from "@/engine/schema";
+import { applyAll, type EditorAction } from "../actions";
 import { directions, entrances, fontPairs, motifs, musicTracks, occasions, scenes, type Mood } from "../catalog";
 import { hexToOklch } from "../color";
-import type { EditorAction } from "../actions";
-import { darkWanted, parseCity, parseColours, parseDates, parseKind, parseMoods, parseNames, parseOccasion, parseTime, parseTone, parseVenue, rankDirections, recipeFromSentence } from "../intent";
-import { type Recipe } from "../recipe";
+import { darkWanted, parseCity, parseColours, parseDates, parseKind,
+  parseKinds, parseMoods, parseNames, parseOccasion, parseTime, parseTone, parseVenue, rankDirections, recipeFromSentence } from "../intent";
+import { mediaLibrary } from "../media";
+import { textEntries } from "../paths";
+import { composeCard, initialsOf, type Recipe } from "../recipe";
+import { OPENERS, pick, STUDIO_ONLY, TOPICS } from "./knowledge";
+import { recall, type Lesson } from "./learning";
+import { hasContact, normalize, stripContact, titleCase, urduNames } from "./language";
+import { genderOf, lookupName } from "../names";
 import type { AssistantReply } from "./types";
 
 /**
- * The on-device assistant. Deterministic: phrase tables → EditorActions.
- * Several requests in one message are all applied. Anything it can't do
- * becomes a wish for the studio, never a pretend answer.
+ * The on-device assistant. No network, no model, no limits: it reads what the
+ * visitor wrote (English, Roman Urdu or Urdu script), turns every request in
+ * the message into typed EditorActions, and answers like a designer who knows
+ * the collection and Pakistani events well. Anything it can't do becomes a
+ * wish for the studio, never a pretend answer.
  */
 
-const has = (s: string, re: RegExp) => re.test(s);
-const urduScript = /[؀-ۿ]/;
+export type RuleOptions = { first?: boolean; today?: Date; lessons?: Lesson[] };
 
-/** Things the editor can't make; captured as wishes. */
-const UNSUPPORTED: [RegExp, string][] = [
-  [/\b(photo|picture|pic|image|selfie|upload)s?\b/i, "Your own photos aren't in the editor yet."],
-  [/\b(our|my|own) (video|film|clip|footage)\b/i, "Your own video needs the studio."],
-  [/\b(3d|three.?d|cinematic journey|walk.?through)\b/i, "A 3D cinematic journey is made by the studio."],
-  [/\b(website|web site|landing page|domain)\b/i, "Websites are made by the studio."],
-  [/\b(guest list|send to (all|everyone)|bulk|whatsapp (blast|broadcast))\b/i, "Sending to your guest list is arranged by the studio."],
-  [/\b(print|printed|paper card|hard copy)\b/i, "Printed cards aren't something we make in the editor."],
-  [/\b(caricature|portrait|illustrat\w* (of )?us|draw us|cartoon of)\b/i, "A custom illustration of you is studio work."],
-  [/\b(new|different|custom) (song|track|nasheed|qawwali)\b|\bour song\b/i, "A specific song needs the studio (and the rights to it)."],
-  [/\b(logo|brand guide|brand colou?rs file)\b/i, "Your own logo is placed by the studio."],
-];
+const urduScript = /[؀-ۿ]/;
+const fmtDay = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+const fmtFull = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const isoToday = (t: Date) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 
 const SECTION_WORDS: [RegExp, "blessing" | "scratch" | "countdown" | "schedule" | "farewell" | "rsvp"][] = [
-  [/\b(blessing|bismillah|verse|ayat|quran)\b/i, "blessing"],
-  [/\b(scratch|reveal)\b/i, "scratch"],
+  [/\b(blessing|bismillah)( page)?\b/i, "blessing"],
+  [/\b(scratch( card)?|reveal)\b/i, "scratch"],
   [/\bcount ?down\b/i, "countdown"],
-  [/\b(schedule|timeline|programme|program)\b/i, "schedule"],
-  [/\b(farewell|thank you page|goodbye)\b/i, "farewell"],
-  [/\b(rsvp|reply form)\b/i, "rsvp"],
+  [/\b(schedule|timeline|programme|program|itinerary)\b/i, "schedule"],
+  [/\b(farewell|thank you page|goodbye page|closing page)\b/i, "farewell"],
+  [/\b(rsvp|reply form|attendance form)\b/i, "rsvp"],
 ];
 
 const ENTRANCE_WORDS: [RegExp, EntranceKind][] = [
   [/\bcurtains?\b/i, "curtain"],
   [/\b(wax )?seal\b/i, "seal"],
-  [/\bjharoka|shutters?|window\b/i, "jharoka"],
+  [/\b(jharoka|shutters?|window)\b/i, "jharoka"],
   [/\bribbon\b/i, "ribbon"],
   [/\b(scroll|parchment|nikahnama)\b/i, "scroll"],
   [/\b(lantern|kandeel|qandeel)\b/i, "lantern"],
   [/\b(bloom|flower|petals? burst)\b/i, "petals"],
   [/\b(gate|doors?)\b/i, "gate"],
-  [/\b(stars|night sky|starfield)\b/i, "starfield"],
+  [/\b(stars|starry|night sky|starfield|star field)\b/i, "starfield"],
 ];
 
 const SCENE_WORDS: [RegExp, (typeof scenes)[number]["id"]][] = [
   [/\bfireworks?\b/i, "fireworks"],
   [/\b(kaleidoscope|mirror.?work|truck art)\b/i, "kaleidoscope"],
   [/\b(rings?|bangles?)\b/i, "sketch-rings"],
-  [/\b(arch|gold ink|calligraph)/i, "lineart-arch"],
+  [/\b(arch|gold ink|calligraph\w*)\b/i, "lineart-arch"],
   [/\b(mobile|crib|paper.?cut)\b/i, "papercut-mobile"],
   [/\b(sketch|pencil|couple drawing)\b/i, "sketch-couple"],
   [/\bblueprint\b/i, "blueprint"],
-  [/\b(blocks?|house build|isometric)\b/i, "isometric-house"],
+  [/\b(building blocks|house build|isometric)\b/i, "isometric-house"],
+];
+
+const LAYOUT_WORDS: [RegExp, LayoutBlock][] = [
+  [/\b(blessing|bismillah)\b/i, "blessing"],
+  [/\b(scratch|reveal)\b/i, "scratch"],
+  [/\bcount ?down\b/i, "countdown"],
+  [/\b(events?|event pages?|details)\b/i, "events"],
+  [/\b(farewell|thank you|goodbye|closing page)\b/i, "farewell"],
+];
+
+/** Curated palettes for "a new theme" / "surprise me". */
+const THEMES: { color: string; mode: "light" | "dark"; mood: Mood }[] = [
+  { color: "#6B1A26", mode: "dark", mood: "royal" }, { color: "#145C43", mode: "dark", mood: "elegant" }, { color: "#16264C", mode: "dark", mood: "dreamy" },
+  { color: "#E7CF94", mode: "light", mood: "elegant" }, { color: "#E7A4B4", mode: "light", mood: "romantic" }, { color: "#7C9474", mode: "light", mood: "calm" },
+  { color: "#5E3B8C", mode: "dark", mood: "royal" }, { color: "#E4B416", mode: "light", mood: "festive" }, { color: "#0E7C7B", mode: "dark", mood: "modern" },
+  { color: "#9CC0EA", mode: "light", mood: "calm" }, { color: "#B65B3C", mode: "light", mood: "warm" }, { color: "#2E3035", mode: "dark", mood: "minimal" },
 ];
 
 const bestFont = (m: Mood, current?: string) => fontPairs.filter((p) => p.moods.includes(m)).find((p) => p.display !== current) ?? fontPairs.find((p) => p.moods.includes(m));
 const bestTrack = (m: Mood) => musicTracks.find((t) => t.moods[0] === m) ?? musicTracks.find((t) => t.moods.includes(m));
+const kindLabel = (r: Recipe, kind: string) => r.events.find((e) => e.kind === kind)?.name.en ?? kind[0].toUpperCase() + kind.slice(1);
 
-export function respondWithRules(message: string, recipe: Recipe, opts: { first?: boolean } = {}): AssistantReply {
-  const s = message.trim();
-  const actions: EditorAction[] = [];
-  const said: string[] = [];
-  const suggestions = new Set<string>();
+export function respondWithRules(message: string, recipe: Recipe, opts: RuleOptions = {}): AssistantReply {
+  const today = opts.today ?? new Date();
+  const raw = message.trim().slice(0, 1200);
+  if (!raw) return { reply: "Tell me about your event: who, what, when and where, and the feeling you want.", actions: [], suggestions: ["A nikah in Lahore", "A fun mehndi", "A birthday party"] };
 
-  if (!s) return { reply: "Tell me about your event: who, what, when and where, and the feeling you want.", actions, suggestions: ["A nikah in Lahore", "A fun mehndi", "A birthday party"] };
+  const contact = hasContact(raw);
+  const original = stripContact(raw);
+  const s = normalize(original);
 
-  // 1. A description of the whole event → rebuild the card from it.
-  const describes = parseOccasion(s) && (parseDates(s).length > 0 || parseNames(s, parseOccasion(s)) !== null || s.split(/\s+/).length > 7);
-  const editing = /\b(add|another|also|change|instead|remove|move|moved|reschedule|shift|postpone|push|bring forward|update|edit|fix|correct|rename|set)\b/i.test(s);
-  if (opts.first || (describes && !editing)) {
-    const u = recipeFromSentence(s);
-    const top = u.ranked.slice(0, 3);
-    const got = u.understood.length ? `Got it: ${u.understood.join(", ")}.` : "Here's a first draft.";
-    const ask = u.missing.length ? ` Tell me ${u.missing.join(" and ")} when you can.` : "";
-    const urdu = u.recipe.people.primary.ur ? "" : " If you'd like the names in Urdu too, type them in Urdu.";
+  // Small talk and questions on a fresh card are answered, not turned into a card.
+  const topic = TOPICS.find((t) => t.when.test(s));
+  if (topic === TOPICS[0]) return topicReply(topic.answer(recipe, s), recipe, s); // attempts to change its rules: never act on the rest
+  if (opts.first && topic && !parseOccasion(s)) return topicReply(topic.answer(recipe, s), recipe, s);
+
+  // 1. A description of a whole event → build the card from it.
+  if (opts.first || startsOver(s, recipe)) return describe(s, original, today);
+
+  // Undo / redo by chat.
+  if (/^\s*(undo|undo (that|it|this|the last( change)?)|take (that|it) back|revert( that| it)?|go back( one step)?|that'?s wrong,? undo)[\s!.]*$/i.test(s)) return { reply: "Undone. Say “redo” if you want it back.", actions: [], suggestions: ["Redo"], undo: "undo" };
+  if (/^\s*(redo|redo (that|it)|bring it back|put it back)[\s!.]*$/i.test(s)) return { reply: "Redone.", actions: [], suggestions: ["Undo"], undo: "redo" };
+
+  // 2. Something this visitor taught me before.
+  const lesson = opts.lessons?.length ? recall(raw, opts.lessons) : null;
+  if (lesson) {
     return {
-      reply: `${got} I started you in ${top[0].title} (${top[0].blurb.toLowerCase()}). You can also try ${top[1].title} or ${top[2].title} below.${ask}${urdu}`,
+      reply: `${pick(OPENERS, raw)} I did what you showed me last time for “${lesson.phrase}”.`,
+      actions: lesson.actions,
+      suggestions: ["Undo", "Show me other styles"],
+      learnedFrom: lesson.phrase,
+    };
+  }
+
+  const ctx = new Turn(recipe, s, original, today);
+  ctx.run();
+
+  if (contact) ctx.say.unshift("I've left your number out of the card. The studio collects contact details privately when you press Send.");
+  if (!ctx.actions.length && !ctx.directions) {
+    if (contact) return { reply: ctx.say.join(" ") + " Anything you'd like to change on the card?", actions: [], suggestions: ["How do I send it?"] };
+    if (ctx.special) return ctx.special;
+    if (topic) return topicReply(topic.answer(recipe, s), recipe, s);
+    return miss(s, recipe);
+  }
+  const out = ctx.reply();
+  // "change the time to 4:30, and how much is this?": do the change, and answer the question too.
+  const q = TOPICS.find((t) => t.also && t.when.test(s));
+  if (q) out.reply = `${out.reply} ${q.answer(recipe, s).reply}`;
+  return out;
+}
+
+function topicReply(a: { reply: string; suggestions?: string[]; offerStyles?: boolean }, r: Recipe, s: string): AssistantReply {
+  const dirs = a.offerStyles ? rankDirections(r.occasion, parseMoods(s), parseColours(s), darkWanted(s)).slice(0, 3).map((d) => d.slug) : undefined;
+  return { reply: a.reply, actions: [], suggestions: a.suggestions ?? [], directions: dirs };
+}
+
+/** A clearly new event on a card already started ("start over: a mehndi for…"). */
+function startsOver(s: string, r: Recipe): boolean {
+  if (/\b(start over|start again|new card|new invitation|from scratch|another card|different event)\b/i.test(s)) return true;
+  const occ = parseOccasion(s);
+  const n = parseNames(s, occ);
+  const current = [r.people.primary.en, r.people.secondary?.en].join("|").toLowerCase();
+  const editing = /\b(add|another|also|change|instead|remove|move|moved|reschedule|shift|postpone|push|bring forward|update|edit|fix|correct|rename|set|make|names?|will be|is on|is at|starts?)\b/i;
+  return Boolean(occ && n && parseDates(s).length && !editing.test(s) && !current.includes(n.a.toLowerCase()));
+}
+
+function describe(s: string, original: string, today: Date): AssistantReply {
+  // "14 feb? no wait 15 feb": the corrected detail wins.
+  s = s.replace(/\b\d[\w:./-]*(?:\s+(?:[a-z]{3,9}\.?|am|pm))?(?:\s+\d{4})?\s*[?,.!]*\s*(?:no,?\s*wait|wait,?\s*no|sorry|i mean|oops|correction|actually|nahi nahi|no no)[,:.]?\s+/gi, " ");
+  const u = recipeFromSentence(s, today);
+  // Keep family names typed with the first names ("Sidra & Hamza Raza").
+  for (const slot of ["primary", "secondary"] as const) {
+    const p = u.recipe.people[slot];
+    const at = p ? s.search(new RegExp(`\\b${p.en}\\b`, "i")) : -1;
+    const whole = at >= 0 ? fullNameAt(s.slice(at)) : null;
+    if (p && whole && whole.split(" ").length > 1 && whole.split(" ").slice(1).every((w) => SURNAME.test(w))) {
+      const people = { ...u.recipe.people, [slot]: { ...p, en: [p.en, ...whole.split(" ").slice(1).map(titleCase)].join(" ") } };
+      u.recipe = { ...u.recipe, people };
+      u.understood = u.understood.map((x) => x.replace(new RegExp(`\\b${p.en}\\b`), people[slot]!.en));
+    }
+  }
+  // "i want a card": nothing to build from yet, so ask rather than guess.
+  if (!u.understood.length && s.split(/\s+/).length <= 8) {
+    return {
+      reply: "Happy to make one with you! What's the occasion, and whose names go on it? For example: “Nikah of Amal & Hadi, 16 October, Pearl Garden Hall, Lahore.” Add the date, city and any colours you love, and I'll set it all up.",
       actions: [],
-      replace: u.recipe,
-      directions: top.map((d) => d.slug),
-      suggestions: ["Make it more elegant", "Use a dark palette", "Formal wording", "Open with a wax seal"],
+      suggestions: ["A nikah in Lahore", "A fun mehndi", "A birthday party"],
     };
   }
-
-  // 1b. Exact wording for one line: "make the headline: Two hearts, one promise".
-  const line = /\b(headline|heading|title|tagline|greeting|invitation line|main message|message|farewell(?: title)?|whatsapp message|share message)\b\s*(?:to|:|=|should be|should say|says?|as|reads?)\s*["“'‘]?(.{2,200}?)["”'’]?\s*$/i.exec(s);
-  if (line && !(parseTone(line[2]) && line[2].trim().split(/\s+/).length <= 3)) {
-    const which = line[1].toLowerCase();
-    const field =
-      /headline|heading|title|tagline/.test(which) && !/farewell/.test(which)
-        ? "headline"
-        : /greeting|invitation line/.test(which)
-          ? "wording.greeting"
-          : /farewell/.test(which)
-            ? "farewell.title"
-            : /whatsapp|share/.test(which)
-              ? "share.message"
-              : "wording.body";
-    const value = line[2].trim();
-    return {
-      reply: `Done: the ${which} now reads “${value}”. Add the Urdu version in the Words tab if you'd like both languages.`,
-      actions: [{ type: "setText", field, value: { en: value } }],
-      suggestions: ["Formal wording", "Show me other styles"],
-    };
+  let r = u.recipe;
+  let urdu = "";
+  // Names typed in Urdu script: use them on both sides until the English spelling is given.
+  const ur = urduScript.test(original) ? urduNames(original) : [];
+  if (ur.length) {
+    const named = ur.map((w) => ({ en: lookupName(w)?.en ?? w, ur: w }));
+    const solo = r.occasion === "birthday" || r.occasion === "aqiqah" || r.occasion === "corporate";
+    r = { ...r, people: { primary: named[0], secondary: solo ? undefined : named[1] ?? r.people.secondary, initials: initialsOf(named[0].en, solo ? undefined : named[1]?.en) }, locale: { default: "ur", bilingual: true } };
+    const shown = (solo ? named.slice(0, 1) : named.slice(0, 2)).map((x) => x.en).join(" & ");
+    const at = u.understood.findIndex((x) => /&|^\p{Lu}/u.test(x) && !/^(an?|the) /.test(x) && x !== r.city);
+    if (at >= 0 && !occasions.some((o) => x(o.label, u.understood[at]))) u.understood[at] = shown;
+    else u.understood.splice(1, 0, shown);
+    const i = u.missing.indexOf("names");
+    if (i >= 0) u.missing.splice(i, 1);
+    if (named.some((x) => x.en === x.ur)) urdu = " How are the names spelled in English? Type them and I'll add the English side.";
+  } else if (!/[؀-ۿ]/.test(original)) {
+    urdu = " If you'd like the names in Urdu too, just type them in Urdu.";
   }
-
-  // 2. Unsupported requests become wishes.
-  for (const [re, why] of UNSUPPORTED) {
-    if (has(s, re)) {
-      // Keep just the clause that asks for it ("…, and can you add our couple photo?" → "can you add our couple photo").
-      const clause = s.split(/[,;.!?]|\band\b|\balso\b/i).map((x) => x.trim()).find((x) => re.test(x)) ?? s;
-      actions.push({ type: "addWish", text: clause.replace(/^(can|could|would) you (please )?/i, "").replace(/^./, (c) => c.toUpperCase()).slice(0, 300) });
-      said.push(`${why} I've added it to your wish list, and the studio will follow up when you send the card.`);
-      break;
-    }
-  }
-
-  // 3. Occasion switch.
-  const occ = /\b(make it|switch to|change to|it'?s (an?|actually)|instead)\b/i.test(s) ? parseOccasion(s) : null;
-  if (occ && occ !== recipe.occasion) {
-    actions.push({ type: "setOccasion", occasion: occ });
-    said.push(`Switched to a ${occasions.find((o) => o.id === occ)!.label.toLowerCase()}.`);
-  }
-
-  // 4. Names (Latin or Urdu script).
-  if (urduScript.test(s)) {
-    const parts = s.split(/\s+(?:اور|&|و)\s+|,\s*/).map((x) => x.replace(/[^؀-ۿ\s]/g, "").trim()).filter(Boolean);
-    if (parts.length) {
-      actions.push({
-        type: "setPeople",
-        primary: { ...recipe.people.primary, ur: parts[0] },
-        ...(recipe.people.secondary && parts[1] ? { secondary: { ...recipe.people.secondary, ur: parts[1] } } : {}),
-      });
-      said.push("Added the Urdu spelling.");
-    }
-  } else if (/\b(names? (is|are)|call (us|them|him|her)|rename|it'?s for)\b/i.test(s)) {
-    const n = parseNames(s.replace(/names? (is|are)/i, "for"), recipe.occasion);
-    if (n) {
-      actions.push({ type: "setPeople", primary: { en: n.a }, secondary: n.b ? { en: n.b } : recipe.occasion === "corporate" ? null : undefined });
-      said.push(`Names set to ${n.b ? `${n.a} & ${n.b}` : n.a}.`);
-      suggestions.add("Type the names in Urdu");
-    }
-  }
-
-  // 5. Events: add / remove / date / time / venue.
-  const kind = parseKind(s);
-  const dates = parseDates(s);
-  const time = parseTime(s);
-  const findIndex = () => {
-    if (kind) {
-      const i = recipe.events.findIndex((e) => e.kind === kind);
-      if (i >= 0) return i;
-    }
-    const ord = /\b(first|second|third|fourth|fifth|sixth|1st|2nd|3rd|4th|5th|6th)\b/i.exec(s)?.[1].toLowerCase();
-    const map: Record<string, number> = { first: 0, "1st": 0, second: 1, "2nd": 1, third: 2, "3rd": 2, fourth: 3, "4th": 3, fifth: 4, "5th": 4, sixth: 5, "6th": 5 };
-    return ord ? map[ord] : 0;
+  const top = u.ranked.slice(0, 3);
+  const got = u.understood.length ? `Got it: ${u.understood.join(", ")}.` : "Here's a first draft to start from.";
+  const ask = u.missing.length ? ` Tell me ${u.missing.join(" and ")} when you can.` : "";
+  const past = r.events.find((e) => e.date < isoToday(today));
+  const warn = past ? ` One thing: ${fmtFull(past.date)} has already passed. Did you mean next year?` : "";
+  return {
+    reply: `${got} I started you in ${top[0].title} (${top[0].blurb.toLowerCase()}); ${top[1].title} and ${top[2].title} would suit it too.${warn}${ask}${urdu}`,
+    actions: [],
+    replace: r,
+    directions: top.map((d) => d.slug),
+    suggestions: ["Make it more elegant", "Use a dark palette", "Formal wording", "Open with a wax seal"],
   };
-  if (/\b(add|plus|also have|another)\b/i.test(s) && kind && !SECTION_WORDS.some(([re]) => re.test(s))) {
-    actions.push({ type: "addEvent", kind, date: dates[0] });
-    said.push(`Added a ${kind}${dates[0] ? ` on ${new Date(`${dates[0]}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}` : ""}.`);
-  } else if (/\b(remove|delete|drop|no)\b/i.test(s) && kind && recipe.events.some((e) => e.kind === kind)) {
-    actions.push({ type: "removeEvent", index: recipe.events.findIndex((e) => e.kind === kind) });
-    said.push(`Removed the ${kind}.`);
-  } else {
-    const i = findIndex();
-    const patch: Record<string, string> = {};
-    if (dates[0] && !/\b(rsvp|reply by)\b/i.test(s)) patch.date = dates[0];
-    if (time) patch.time = time;
-    const venue = parseVenue(s);
-    if (venue) patch.venue = venue;
-    if (Object.keys(patch).length && recipe.events[i]) {
-      actions.push({ type: "setEvent", index: i, patch });
-      said.push(`Updated the ${recipe.events[i].name.en}${patch.date ? " date" : ""}${patch.time ? " time" : ""}${patch.venue ? " venue" : ""}.`);
-      if (patch.date) {
-        const fmt = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-        const before = recipe.events.slice(0, i).find((e) => e.date > patch.date);
-        const after = recipe.events.slice(i + 1).find((e) => e.date < patch.date);
-        const clash = before ?? after;
-        if (clash) said.push(`Heads up: the ${clash.name.en} is on ${fmt(clash.date)}, so the order looks off. Tell me its new date too, e.g. "move the ${clash.name.en.toLowerCase()} to …".`);
+}
+
+const x = (label: string, s: string) => s.toLowerCase().includes(label.toLowerCase());
+
+function miss(s: string, r: Recipe): AssistantReply {
+  const nearest = /\b(nice|better|good|pretty|beautiful|gorgeous|wow|attractive|appealing|fancy|classy)\b/i.test(s);
+  return {
+    reply: nearest
+      ? "Happy to make it lovelier. Do you want it more elegant, more festive, or a whole new look? Or pick one of these styles."
+      : pick(
+          [
+            "I'm not sure what to change there. You can say things like “make it emerald and gold”, “move the mehndi to 14 November”, “open with curtains” or “formal wording”. If it's something special, describe it and I'll pass it to the studio. And if you make the change yourself in a tab, I'll remember what you meant next time.",
+            "I didn't quite get that one. Try naming what to change: the names, a date or venue, the colours, the font, the opening or the music. Or make the change in a tab and I'll learn what you meant.",
+          ],
+          s,
+        ),
+    actions: [],
+    suggestions: nearest ? ["More elegant", "More festive", "Generate a new theme"] : ["Make it more elegant", "Use a dark palette", "Show me other styles"],
+    directions: nearest ? rankDirections(r.occasion, [], [], undefined).filter((d) => d.slug !== r.base).slice(0, 3).map((d) => d.slug) : undefined,
+    missed: !nearest,
+  };
+}
+
+/** Common family names, so "Hadi Raza" stays one name. */
+const SURNAME = /^(khan|malik|sheikh|shaikh|qureshi|raza|hassan|hasan|hussain|husain|ahmed|ahmad|ali|butt|chaudhry|chaudhary|choudhry|siddiqui|abbasi|awan|mirza|baig|rana|syed|shah|jamil|iqbal|akhtar|anwar|aslam|javed|rehman|rahman|farooq|haider|zaidi|rizvi|naqvi|bukhari|gillani|gilani|hashmi|ansari|memon|bhatti|cheema|gondal|janjua|niazi|khattak|afridi|yousaf|yusuf|saeed|nawaz|sharif|tariq|nadeem|kamal|rashid|kazmi|jafri|durrani|lodhi|kiyani|kayani|tiwana|warraich|sandhu|dar|lone|mughal|paracha|sethi|soomro|talpur|baloch|chohan|chauhan|zafar|aziz|latif|karim|kareem|majeed|hameed|khalid|asif|imran|sultan|nasir|naseer|mahmood|mehmood|masood|jilani|usmani|farooqi|khawaja|khwaja|pirzada|qazi|kazi)$/i;
+const NAME_STOP = /^(the|our|my|in|to|and|is|are|names?|urdu|english|card|please|change|it|this|that|date|time|venue|colou?rs?|font|music|style|first|spelling|name|hai|ka|ki|ko|ke|wrong|galat|incorrect|correct|right|fine|ok|okay|same|both|them|us|keep|everything|else|also|not|nahi|nahin|instead|should|be|with|on|at|for|from|of|weds|aur|plus|make|set|put|add|remove|bride|groom|double|single|letter|spelled|spelt|please|thanks|thank|plz|thx|likhna|likho|kar|kr|do|se|hai|change|changed|baraat|mehndi|walima|nikah|dholki|engagement|lahore|karachi|islamabad|hall|hotel)$/i;
+const nameLike = (w: string) => !NAME_STOP.test(w) && !parseCity(w) && (!!lookupName(w) || SURNAME.test(w) || /^\p{Lu}\p{Ll}/u.test(w));
+/** The name starting a piece of text, with up to two family names after it ("Hadi Raza", "ayaan ahmed"). */
+function fullNameAt(text: string): string | null {
+  const words = text.trim().split(/\s+/);
+  if (!words[0] || !/^\p{L}[\p{L}'.-]*$/u.test(words[0]) || NAME_STOP.test(words[0])) return null;
+  const out = [words[0].replace(/[.,!?]+$/, "")];
+  for (const w of words.slice(1, 3)) {
+    const clean = w.replace(/[.,!?]+$/, "");
+    if (!/^\p{L}[\p{L}'-]*$/u.test(clean) || !(SURNAME.test(clean) || (/^\p{Lu}/u.test(clean) && nameLike(clean)) || (lookupName(clean) && SURNAME.test(clean)))) break;
+    out.push(clean);
+    if (clean !== w) break;
+  }
+  return out.join(" ");
+}
+/** The name ending a piece of text ("names should be Ayaan Malik" → "Ayaan Malik"). */
+function fullNameBefore(text: string): string | null {
+  const words = text.trim().split(/\s+/);
+  const last = words[words.length - 1];
+  if (!last || !/^\p{L}[\p{L}'-]*$/u.test(last) || !nameLike(last)) return null;
+  const prev = words[words.length - 2];
+  if (prev && /^\p{L}[\p{L}'-]*$/u.test(prev) && nameLike(prev) && (SURNAME.test(last) || lookupName(prev)) && !SURNAME.test(prev)) return `${prev} ${last}`;
+  return last;
+}
+
+/** Split a message into its separate requests ("mehndi 18 nov, baraat 8pm, remove walima"). */
+export function splitClauses(text: string): string[] {
+  const verbs = "(?:also\\s+)?(?:add|remove|delete|make|change|set|switch|move|put|use|turn|show|hide|no|open|then|it|its|it's|walima|mehndi|baraat|nikah|dholki|engagement|rsvp|music|font|colou?r|headline|date|time|venue|lanterns?|petals|confetti|stars|birds|fireworks|countdown|blessing|groom|bride|names?|formal|urdu)";
+  // Sentences first (case matters here, and "Dr." or "Mr." doesn't end one), then the joins inside each.
+  return text
+    .split(/(?<!\b(?:Dr|Mr|Mrs|Ms|Prof|Engr|Capt|Col|Brig|St|No|Sr|Jr))\.\s+(?=\p{Lu})/u)
+    .flatMap((part) => part.split(new RegExp(`\\s*(?:[;\\n]|,(?!\\s*\\d{4})|\\s+(?:and|also|plus|aur|then|&)\\s+(?=${verbs}\\b))\\s*`, "iu")))
+    .map((c) => c.trim())
+    .filter(Boolean);
+}
+
+/** One message's worth of edits, clause by clause. Each understood part is removed from `rest` so it isn't read twice. */
+class Turn {
+  actions: EditorAction[] = [];
+  say: string[] = [];
+  tips: string[] = [];
+  suggestions = new Set<string>();
+  directions?: string[];
+  special?: AssistantReply;
+  /** The clause being read: normalized (`rest`) and as typed (`o`). */
+  rest: string;
+  o: string;
+  /** What's left of the message after whole-message patterns (exact words, address, dress code). */
+  leftover: string;
+  /** The event the last clause was about, so "add a walima on 18 Oct, 1 pm, same hall" all lands on the walima. */
+  focus: number | null = null;
+  cur: Recipe;
+
+  constructor(
+    readonly start: Recipe,
+    readonly s: string,
+    readonly original: string,
+    readonly today: Date,
+  ) {
+    this.rest = s;
+    this.o = original;
+    this.leftover = original;
+    this.cur = start;
+  }
+
+  push(a: EditorAction, said?: string) {
+    const res = applyAll(this.cur, [a]);
+    if (res.errors.length) {
+      this.say.push(res.errors[0]);
+      return false;
+    }
+    this.cur = res.recipe;
+    this.actions.push(a);
+    if (said) this.say.push(said);
+    return true;
+  }
+  consume(part: string | undefined) {
+    if (part) this.rest = this.rest.replace(part, " ");
+  }
+  has(re: RegExp) {
+    return re.test(this.rest);
+  }
+
+  run() {
+    this.media();
+    if (this.special) return;
+    this.studioOnly();
+    this.exactWords();
+    this.details();
+    for (const clause of splitClauses(this.leftover)) {
+      this.o = clause;
+      this.rest = normalize(clause);
+      if (!this.rest.replace(/[^\p{L}\d]/gu, "")) continue;
+      this.names();
+      this.events();
+      this.occasion();
+      this.wording();
+      this.language();
+      this.style();
+      this.colour();
+      this.fonts();
+      this.motion();
+      this.sections();
+      this.layout();
+      this.films();
+    }
+  }
+
+  // ── Photos and videos of their own ──
+  media() {
+    const own = /\b(photo|picture|pic|image|selfie|upload)s?\b|\b(our|my|own)\b(?:\s+[\w-]+){0,2}\s+(video|film|clip|footage|shoot|reel)s?\b/i;
+    if (own.test(this.s) && !/\b(library|gallery|collection|sitara|sehra|gulnar|noor e safar|rang mahal)\b/i.test(this.s)) {
+      this.special = {
+        reply:
+          "Yes, you can! Tap the paperclip below this chat, or open the Media tab, and choose your photo or video. A video plays at the opening (or any page you pick); a photo goes on an event page. It stays on this device until you press Send.",
+        actions: [],
+        suggestions: ["Use a different film", "Show me other styles"],
+      };
+    }
+  }
+
+  // ── Wishes for the studio ──
+  studioOnly() {
+    for (const [re, why] of STUDIO_ONLY) {
+      if (!re.test(this.rest)) continue;
+      const clause = this.original.split(/[,;.!?]|\band\b|\balso\b/i).map((x) => x.trim()).find((x) => re.test(normalize(x))) ?? this.original;
+      this.push({ type: "addWish", text: clause.replace(/^(can|could|would) you (please )?/i, "").replace(/^(we|i) (also )?(want|need|would like)\s+/i, "").replace(/^./, (c) => c.toUpperCase()).slice(0, 300) }, `${why} I've added it to your wish list, and they'll follow up when you send the card.`);
+      this.leftover = this.leftover.replace(clause, " ");
+      return;
+    }
+  }
+
+  // ── Exact words: any quoted line, headline, message, host line ──
+  exactWords() {
+    const s = this.leftover;
+    // "change 'Pull the ribbon' to 'Open our invitation'": any line on the card, by its current words.
+    const swap = /["“'‘]([^"”'’]{2,120})["”'’][^"“'‘]{0,30}?\b(?:to|with|into|as)\b\s*["“'‘]([^"”'’]{1,200})["”'’]/i.exec(s);
+    if (swap) {
+      const [, from, to] = swap;
+      const entry = textEntries(composeCard(this.cur).config).find((t) => t.value.en.trim().toLowerCase() === from.trim().toLowerCase() || t.value.ur === from.trim());
+      if (entry) this.push({ type: "setTextAt", path: entry.path, value: { ...entry.value, en: to.trim() } }, `Changed “${from}” to “${to.trim()}”.`);
+      else this.say.push(`I couldn't find “${from}” on the card. Check the exact words in the Words tab (Every word).`);
+      this.leftover = s.replace(swap[0], " ");
+      return;
+    }
+
+    const line = /\b(headline|heading|main title|title|tagline|greeting|invitation line|main message|message|body text|farewell(?: title)?|closing line|whatsapp message|share message)\b\s*(?:should|to|will|can)?\s*(?:be|say|says|read|reads|to|as|=|likho|likh do|likhein|likhna|likhen|mein likho|par likho)?\s*(?:to\s+)?[:=]?\s*(.{2,300})$/i.exec(s);
+    if (line) {
+      let value = line[2].trim();
+      let after = "";
+      const quoted = /^["“'‘]([^"”'’]{1,200})["”'’]/.exec(value);
+      if (quoted) {
+        after = value.slice(quoted[0].length);
+        value = quoted[1];
+      } else {
+        const cut = /[,;]\s+(?=(?:and\s+)?(?:make|change|use|add|remove|gold|dark|light|font|colou?r|theme|no |open|music|formal|in urdu))/i.exec(value);
+        if (cut) {
+          after = value.slice(cut.index);
+          value = value.slice(0, cut.index);
+        }
+      }
+      value = value.trim().replace(/[.!]+$/, "");
+      const toneOnly = parseTone(value) && value.split(/\s+/).length <= 3;
+      if (value.length >= 2 && !/^(more|less|a bit|bit|be|in urdu|in english|is wrong|wrong)\b/i.test(value) && !toneOnly && !/\b(colou?r|font|bigger|smaller|bold)\b/i.test(value)) {
+        const which = line[1].toLowerCase();
+        const field =
+          /headline|heading|title|tagline/.test(which) && !/farewell/.test(which)
+            ? "headline"
+            : /greeting|invitation line/.test(which)
+              ? "wording.greeting"
+              : /farewell|closing/.test(which)
+                ? "farewell.title"
+                : /whatsapp|share/.test(which)
+                  ? "share.message"
+                  : "wording.body";
+        this.push({ type: "setText", field, value: { en: value } }, `The ${which} now reads “${value}”.`);
+        this.suggestions.add("Add the Urdu version");
+        this.leftover = s.slice(0, line.index) + " " + after;
+        return;
       }
     }
-  }
-  const rsvpDate = /\b(rsvp|reply by)\b/i.test(s) ? dates[0] : undefined;
-  if (rsvpDate) {
-    actions.push({ type: "setRsvp", deadline: rsvpDate });
-    said.push("Updated the reply-by date.");
-  }
 
-  const city = parseCity(s);
-  if (city && city !== recipe.city) {
-    actions.push({ type: "setCity", city });
-    said.push(`Moved it to ${city}.`);
-  }
-
-  // 6. Wording tone.
-  const tone = /\b(wording|words|tone|text|message|language)\b/i.test(s) || /\b(more|less) (formal|fun|playful|warm)\b/i.test(s) ? parseTone(s.replace(/less formal/i, "warm")) : null;
-  if (tone) {
-    actions.push({ type: "setTone", tone });
-    said.push(`Rewrote the wording to sound ${tone}.`);
-  }
-
-  // 7. Language.
-  if (/\b(urdu first|in urdu|urdu default)\b/i.test(s)) {
-    actions.push({ type: "setLocale", default: "ur", bilingual: true });
-    said.push("Urdu now opens first, with an English switch.");
-  } else if (/\b(english only|no urdu|without urdu)\b/i.test(s)) {
-    actions.push({ type: "setLocale", default: "en", bilingual: false });
-    said.push("English only now.");
-  } else if (/\b(add urdu|bilingual|both languages)\b/i.test(s)) {
-    actions.push({ type: "setLocale", bilingual: true });
-    said.push("The English/Urdu switch is on.");
-  }
-
-  // 8. Direction by name, or "show other styles".
-  const named = directions.find((d) => new RegExp(`\\b${d.title}\\b`, "i").test(s));
-  if (named && named.slug !== recipe.base) {
-    actions.push({ type: "setDirection", base: named.slug });
-    said.push(`Switched to the ${named.title} style.`);
-  }
-  let directionsOut: string[] | undefined;
-  if (/\b(other|different|more) (styles?|designs?|options|looks?|ideas)\b|\bshow me\b/i.test(s)) {
-    const ranked = rankDirections(recipe.occasion, parseMoods(s), parseColours(s), darkWanted(s)).filter((d) => d.slug !== recipe.base);
-    directionsOut = ranked.slice(0, 3).map((d) => d.slug);
-    said.push(`Here are three other directions: ${ranked.slice(0, 3).map((d) => d.title).join(", ")}. Tap one to try it.`);
-  }
-
-  // 9. Colour and light/dark.
-  const colours = parseColours(s).filter((c) => !/\b(gold|silver)\b/i.test(s) || parseColours(s).length === 1 || c !== parseColours(s)[1]);
-  const wantDark = /\b(dark|darker|night|moody)\b/i.test(s) ? true : /\b(light|lighter|brighter|airy|pastel)\b/i.test(s) ? false : undefined;
-  const isColourTalk = /\b(colou?rs?|palette|theme|make it|more|use|in|dark|light|shade|tone)\b/i.test(s) || colours.length > 0;
-  if (isColourTalk && (colours.length || wantDark !== undefined) && !SCENE_WORDS.some(([re]) => re.test(s) && /\b(ring|arch)/i.test(s))) {
-    const current = recipe.palette.kind === "custom" ? recipe.palette : null;
-    const baseDark = directions.find((d) => d.slug === recipe.base)?.tone === "dark";
-    const color = colours[0] ?? current?.color ?? "#B08A3E";
-    const mode = wantDark !== undefined ? (wantDark ? "dark" : "light") : current?.mode ?? ((hexToOklch(color)?.l ?? 0.5) < 0.3 || baseDark ? "dark" : "light");
-    actions.push({ type: "setPalette", palette: { kind: "custom", color, mode } });
-    said.push(`New ${mode} palette built around ${colours.length ? "that colour" : "your colour"}. I checked every line is readable.`);
-  } else if (/\b(original|default|designer'?s?) (colou?rs?|palette)\b/i.test(s)) {
-    actions.push({ type: "setPalette", palette: { kind: "base" } });
-    said.push("Back to the designer's palette.");
-  }
-
-  // 10. Mood → fonts (and a direction hint).
-  const moodsAsked = /\b(more|less|make it|feel|look|style|vibe|font|type|typography)\b/i.test(s) ? parseMoods(s) : [];
-  if (moodsAsked.length && !tone) {
-    const pair = bestFont(moodsAsked[0], recipe.fonts?.display);
-    if (pair) {
-      actions.push({ type: "setFonts", pair: pair.id });
-      said.push(`Changed the type to ${pair.display} with ${pair.body} for a ${moodsAsked[0]} feel.`);
-    }
-  }
-  if (/\b(font|typeface|type|lettering)\b/i.test(s) && !moodsAsked.length) {
-    const i = fontPairs.findIndex((p) => p.display === recipe.fonts?.display);
-    const pair = fontPairs[(i + 1) % fontPairs.length];
-    actions.push({ type: "setFonts", pair: pair.id });
-    said.push(`Trying ${pair.display} with ${pair.body}.`);
-  }
-
-  // 11. Entrance, scene, motif, music.
-  const openWords = /\b(open|opens|opening|entrance|start|starts|begin|tap|unlock)\b/i.test(s);
-  if (openWords) {
-    const e = ENTRANCE_WORDS.find(([re]) => re.test(s))?.[1];
-    if (e) {
-      actions.push({ type: "setEntrance", entrance: e });
-      said.push(`It now opens with: ${entrances.find((x) => x.id === e)!.gesture.toLowerCase()}.`);
-    }
-  }
-  const sceneHit = SCENE_WORDS.find(([re]) => re.test(s))?.[1];
-  if (sceneHit && /\b(scene|animation|animated|show|use|with|add|visual|background)\b/i.test(s) && !openWords) {
-    actions.push({ type: "setVisual", visual: sceneHit });
-    said.push(`The signature animation is now ${scenes.find((x) => x.id === sceneHit)!.label.toLowerCase()}.`);
-  } else if (/\b(film|video|footage)\b/i.test(s) && /\b(use|show|want|with|back)\b/i.test(s)) {
-    actions.push({ type: "setVisual", visual: "film" });
-    said.push("Using the film for this design. The studio shoots a fresh version for your order.");
-  } else if (/\b(no animation|simple background|plain background|static)\b/i.test(s)) {
-    actions.push({ type: "setVisual", visual: "backdrop" });
-    said.push("Switched to a calm painted background.");
-  }
-  const motif = motifs.find((m) => m.id !== "none" && new RegExp(`\\b${m.label}\\b`, "i").test(s) && /\b(float|falling|motif|add|with|sprinkle)\b/i.test(s));
-  if (motif) {
-    actions.push({ type: "setMotif", motif: motif.id });
-    said.push(`Added floating ${motif.label.toLowerCase()}.`);
-  } else if (/\bno (motif|floating|petals|confetti)\b/i.test(s)) {
-    actions.push({ type: "setMotif", motif: "none" });
-    said.push("Removed the floating motif.");
-  }
-  if (/\b(no|without|turn off|mute) (music|song|sound)\b/i.test(s)) {
-    actions.push({ type: "setMusic", music: "off" });
-    said.push("Music is off.");
-  } else if (/\b(music|song|track|tune)\b/i.test(s)) {
-    const m = parseMoods(s)[0];
-    const track = m ? bestTrack(m) : musicTracks[(musicTracks.findIndex((t) => t.id === recipe.music) + 1) % musicTracks.length];
-    if (track) {
-      actions.push({ type: "setMusic", music: track.id });
-      said.push(`Music: ${track.label} (${track.mood.toLowerCase()}). Press play on the card to hear it.`);
+    const host = /((?:from |with love,? |by )?the famil(?:y|ies) of .{2,120}?)(?:\s+(?:should|to|will|can) (?:be|go|appear|come).*)?$/i.exec(s);
+    if (host) {
+      const v = host[1].trim().replace(/^./, (c) => c.toUpperCase());
+      this.push({ type: "setText", field: "host.line", value: { en: v } }, `The line at the top now reads “${v}”.`);
+      this.leftover = s.slice(0, host.index);
     }
   }
 
-  // 12. Sections on/off.
-  for (const [re, sec] of SECTION_WORDS) {
-    if (!re.test(s)) continue;
-    if (/\b(remove|hide|no|without|turn off|skip|drop)\b/i.test(s)) {
-      actions.push({ type: "setSection", section: sec, on: false });
-      said.push(`Hid the ${sec} page.`);
-    } else if (/\b(add|show|include|turn on|with)\b/i.test(s)) {
-      actions.push({ type: "setSection", section: sec, on: true });
-      said.push(`Added the ${sec} page.`);
-    }
-  }
-
-  if (!actions.length && !directionsOut) {
-    return {
-      reply:
-        "I didn't catch a change there. Try things like \"make it emerald and gold\", \"more playful\", \"add a mehndi on 14 November\", \"open with curtains\", \"formal wording\" or \"no music\". If it's something special, describe it and I'll add it to your wish list for the studio.",
-      actions,
-      suggestions: ["Make it more elegant", "Use a dark palette", "Add another event", "Show me other styles"],
+  /** Address and dress code run to the end of the message, commas included. */
+  details() {
+    const s = this.leftover;
+    const n = normalize(s);
+    const target = (k: string | null) => {
+      const kind = k ? parseKind(normalize(k)) : parseKind(n.split(/dress ?code|address/i)[0]) ?? parseKind(n);
+      const i = kind ? this.cur.events.findIndex((e) => e.kind === kind) : 0;
+      return i >= 0 ? i : 0;
     };
+    const dress = /\bdress ?code(?: for (?:the )?(\p{L}+))?(?: is| will be|:| should be| =)?\s+(.{2,100}?)\s*$/iu.exec(s);
+    if (dress) {
+      const i = target(dress[1] ?? null);
+      const value = dress[2].trim().replace(/[.!]+$/, "").replace(/^./, (c) => c.toUpperCase());
+      this.push({ type: "setEvent", index: i, patch: { dressCode: { en: value } } }, `Dress code for the ${this.cur.events[i].name.en}: ${value}.`);
+      this.leftover = s.slice(0, dress.index);
+      return;
+    }
+    const addr = /\baddress(?: for (?:the )?(\p{L}+))?(?: is|:| =)\s*(.{4,160}?)\s*$/iu.exec(s);
+    if (addr) {
+      const i = target(addr[1] ?? null);
+      this.push({ type: "setEvent", index: i, patch: { address: addr[2].trim().replace(/[.!]+$/, "") } }, `Address added for the ${this.cur.events[i].name.en}.`);
+      this.leftover = s.slice(0, addr.index);
+    }
   }
-  for (const x of ["Show me other styles", "Formal wording", "Try a different font", "Change the music"]) if (suggestions.size < 3) suggestions.add(x);
-  return { reply: said.join(" "), actions, suggestions: [...suggestions], directions: directionsOut };
+
+  // ── Names ──
+  names() {
+    const o = this.o;
+    const n = this.rest;
+    const r = this.cur;
+    const people = () => [r.people.primary, r.people.secondary].filter(Boolean) as { en: string; ur?: string }[];
+    const slotOf = (word: string): "primary" | "secondary" | null => {
+      const w = word.toLowerCase();
+      const known = lookupName(word);
+      const match = (p?: { en: string; ur?: string }) => !!p && (p.en.toLowerCase() === w || p.ur === word || (known !== null && p.en === known.en));
+      const hit = match(this.cur.people.primary) ? "primary" : match(this.cur.people.secondary) ? "secondary" : null;
+      // "ayaans name" (no apostrophe).
+      return hit ?? (/[^s]s$/i.test(word) ? slotOf(word.slice(0, -1)) : null);
+    };
+    const asName = (word: string): { en: string; ur?: string } => {
+      if (/\s/.test(word.trim()) && !/[؀-ۿ]/.test(word)) {
+        const [first, ...restWords] = word.trim().split(/\s+/);
+        const f = asName(first);
+        return { en: [f.en, ...restWords.map((w) => titleCase(w))].join(" "), ...(f.ur && !restWords.length ? { ur: f.ur } : {}) };
+      }
+      const k = lookupName(word);
+      if (/[؀-ۿ]/.test(word)) return k ? { en: k.en, ur: word } : { en: word, ur: word };
+      return k ? { en: k.en === word.toLowerCase() ? k.en : titleCase(word), ur: k.ur } : { en: titleCase(word) };
+    };
+    const set = (patch: { primary?: { en: string; ur?: string }; secondary?: { en: string; ur?: string } }, said: string) => {
+      this.push({ type: "setPeople", ...patch }, said);
+      this.rest = "";
+      if (!patch.primary?.ur && !patch.secondary?.ur) this.suggestions.add("Type the names in Urdu");
+    };
+    const NOT = /^(the|our|my|in|to|and|is|are|names?|urdu|english|card|please|change|it|this|that|date|time|venue|colou?rs?|font|music|style|first|spelling|name|hai|ka|ki|ko|wrong|galat|incorrect|correct|right|fine|ok|okay|same|both|them|us|please|thanks|thank|likhna|likho|kar|kr|se)$/i;
+    void people;
+
+    const bySex = (w: "bride" | "groom") => {
+      const g = (p?: { en: string }) => (p ? genderOf(p.en.split(" ")[0]) : null);
+      const brideSlot = g(r.people.primary) === "f" || g(r.people.secondary) === "m" ? "primary" : g(r.people.secondary) === "f" || g(r.people.primary) === "m" ? "secondary" : "primary";
+      return w === "bride" ? brideSlot : brideSlot === "primary" ? "secondary" : "primary";
+    };
+    const slotFor = (w: string) => (/^(bride|dulhan)$/i.test(w) ? bySex("bride") : /^(groom|dulha)$/i.test(w) ? bySex("groom") : slotOf(w));
+
+    // "put the groom's name first", "Hadi first".
+    const first = /\b(?:put|show|keep|write|have)\s+(?:the\s+)?(\p{L}+?)(?:'s)?(?:\s+name)?\s+(?:first|on top|before)\b/iu.exec(n);
+    if (first && r.people.secondary) {
+      const slot = slotFor(first[1]);
+      if (slot === "secondary") {
+        set({ primary: r.people.secondary, secondary: r.people.primary }, `Swapped: ${r.people.secondary.en} now comes first.`);
+        return;
+      }
+      if (slot === "primary") {
+        this.say.push(`${r.people.primary.en} already comes first.`);
+        this.rest = "";
+        return;
+      }
+    }
+
+    // Titles: "add Dr. before Hadi", "Hadi should be Dr. Hadi".
+    const title = /\badd\s+(Dr\.?|Doctor|Prof\.?|Engr\.?|Eng\.?|Mr\.?|Mrs\.?|Miss|Ms\.?|Hafiz|Syed|Syeda|Mufti|Maulana|Barrister|Capt\.?|Captain|Major|Col\.?|Brig\.?|Justice|Advocate)\s+(?:before|in front of|to|with)\s+(?:the\s+)?(\p{L}+)(?:'s)?(?:\s+name)?/iu.exec(n);
+    if (title) {
+      const slot = slotFor(title[2]);
+      const p = slot ? r.people[slot] : undefined;
+      if (slot && p) {
+        const t = title[1].replace(/^doctor$/i, "Dr.").replace(/^(dr|prof|engr|eng|mr|mrs|ms|capt|col|brig)$/i, "$1.");
+        const label = t[0].toUpperCase() + t.slice(1);
+        set({ [slot]: { ...p, en: `${label} ${p.en.replace(/^(Dr|Prof|Engr|Mr|Mrs|Ms)\.?\s+/i, "")}` } }, `Added the title: ${label} ${p.en}.`);
+        return;
+      }
+    }
+
+    // Family names: "Zara ka surname: Zara Qureshi", "add Raza to Hadi's name", "Hadi's surname is Raza".
+    if (/\b(surname|last name|family name|full name|poora naam|pura naam)\b/i.test(n)) {
+      for (const m of n.matchAll(/(\p{L}[\p{L}'-]*)\s+(\p{L}[\p{L}'-]*)/gu)) {
+        const slot = slotOf(m[1]);
+        if (slot && !slotOf(m[2]) && (SURNAME.test(m[2]) || (/^\p{Lu}/u.test(m[2]) && nameLike(m[2])))) {
+          const v = asName(fullNameAt(n.slice(m.index)) ?? `${m[1]} ${m[2]}`);
+          set({ [slot]: v }, `Name set to ${v.en}.`);
+          return;
+        }
+      }
+      const sur = /(\p{L}+)(?:'s|\s+(?:ka|ki|ke))?\s+(?:surname|last name|family name)\s+(?:is\s+|hai\s+|:\s*|=\s*|should be\s+)?(\p{L}[\p{L}'-]*)/iu.exec(n);
+      const slot = sur ? slotFor(sur[1]) : null;
+      if (sur && slot && r.people[slot] && !NAME_STOP.test(sur[2])) {
+        const v = { ...r.people[slot]!, en: `${r.people[slot]!.en.split(" ")[0]} ${titleCase(sur[2])}` };
+        set({ [slot]: v }, `Name set to ${v.en}.`);
+        return;
+      }
+    }
+
+    // "Amal nahi Amaal hai" (Urdu order: not Amal, Amaal).
+    const nahi = /(\p{L}[\p{L}'-]*)\s+(?:nahi|nahin|nai)\s*,?\s+(\p{L}[\p{L}'-]*)/iu.exec(n);
+    if (nahi && slotOf(nahi[1]) && nameLike(nahi[2]) && nahi[2].toLowerCase() !== nahi[1].toLowerCase()) {
+      const v = asName(fullNameAt(n.slice(nahi.index + nahi[0].length - nahi[2].length)) ?? nahi[2]);
+      set({ [slotOf(nahi[1])!]: v }, `Fixed it: ${v.en}.`);
+      return;
+    }
+    // "zara spelling is wrong, it's Zaara".
+    const wrong = /(\p{L}[\p{L}'-]*)(?:'s)?\s+(?:spelling|name|ka naam|ki spelling)\s+(?:is\s+)?(?:wrong|galat|incorrect|misspelled)\W*(?:(?:it'?s|its|it is|should be|correct is|sahi)\s+)?(\p{L}[\p{L}'-]*)/iu.exec(n);
+    if (wrong && slotOf(wrong[1]) && nameLike(wrong[2]) && wrong[2].toLowerCase() !== wrong[1].toLowerCase()) {
+      const v = asName(wrong[2]);
+      set({ [slotOf(wrong[1])!]: v }, `Fixed the spelling: ${v.en}.`);
+      return;
+    }
+
+    // One name changed: "change Hadi to Taimur", "Amal -> Areeba", "Hadi ki jagah Haadi". (Both names at once is handled below.)
+    const pairArrow = /(\p{L}+)\s*(?:weds|and|&|aur|\/)\s*(\p{L}+)\s*->\s*(\p{L}+)\s*(?:weds|and|&|aur|\/)\s*(\p{L}+)/iu.exec(n);
+    const both = !!pairArrow && !!slotOf(pairArrow[1]) && !!slotOf(pairArrow[2]);
+    const renames: { primary?: { en: string; ur?: string }; secondary?: { en: string; ur?: string } } = {};
+    const told: string[] = [];
+    if (!both)
+      for (const m of n.matchAll(/(\p{L}[\p{L}'-]*)(?:'s)?(?:\s+(?:spelling|name|ka names|ki spelling|names))?\s+(?:->|to|should be|ko|se|as|into|is spelled|spelled|spelt|spelling)\s+(\p{L}[\p{L}'-]*)/giu)) {
+        const slot = slotOf(m[1]);
+        const whole = fullNameAt(n.slice(m.index! + m[0].length - m[2].length)) ?? m[2];
+        if (slot && !renames[slot] && !NOT.test(m[2]) && !NAME_STOP.test(m[2]) && whole.toLowerCase() !== m[1].toLowerCase()) {
+          renames[slot] = asName(whole);
+          told.push(`${m[1][0].toUpperCase() + m[1].slice(1)} to ${renames[slot]!.en}`);
+        }
+      }
+    if (told.length) {
+      set(renames, `Changed ${told.join(" and ")}.`);
+      return;
+    }
+
+    // Swap the order.
+    if (/\b(swap|switch|reverse|flip)\b.{0,12}\b(names|order)\b|\b(\p{L}+) (should )?(come|go|be) first\b/iu.test(n)) {
+      const lead = /\b(\p{L}+) (?:should )?(?:come|go|be) first\b/iu.exec(n)?.[1];
+      const wantSwap = !lead || slotOf(lead) === "secondary";
+      if (r.people.secondary && wantSwap) {
+        set({ primary: r.people.secondary, secondary: r.people.primary }, `Swapped: ${r.people.secondary.en} now comes first.`);
+        return;
+      }
+    }
+
+    // "Ayaan weds Zara -> Danish weds Komal".
+    const pairs = /(\p{L}+)\s*(?:weds|and|&|aur|\/)\s*(\p{L}+)\s*->\s*(\p{L}+)\s*(?:weds|and|&|aur|\/)\s*(\p{L}+)/iu.exec(n);
+    if (pairs && slotOf(pairs[1]) && slotOf(pairs[2])) {
+      const a = asName(pairs[3]);
+      const b = asName(pairs[4]);
+      set({ [slotOf(pairs[1])!]: a, [slotOf(pairs[2])!]: b }, `Names changed to ${slotOf(pairs[1]) === "primary" ? `${a.en} & ${b.en}` : `${b.en} & ${a.en}`}.`);
+      return;
+    }
+
+    // Bride / groom, by who is who on the card (names know their gender).
+    const role = (w: "bride" | "groom") => {
+      const m = new RegExp(`\\b${w}(?:'?s)?(?: ka| ki)?(?: names?)?(?:\\s*(?:is|hai|will be|:|=|should be|to|ko|change|changed|update|updated|now))*\\s+(\\p{L}[\\p{L}'-]+)`, "iu").exec(n);
+      return m ? fullNameAt(n.slice(m.index + m[0].length - m[1].length)) ?? m[1] : undefined;
+    };
+    const bride = role("bride");
+    const groom = role("groom");
+    const okWord = (w?: string) => !!w && !NOT.test(w.split(" ")[0]);
+    if (okWord(bride) || okWord(groom)) {
+      const brideSlot = bySex("bride");
+      const groomSlot = bySex("groom");
+      const patch: { primary?: { en: string; ur?: string }; secondary?: { en: string; ur?: string } } = {};
+      if (okWord(bride)) patch[brideSlot] = asName(bride!);
+      if (okWord(groom)) patch[groomSlot] = asName(groom!);
+      set(patch, `Names set: ${[patch.primary?.en ?? r.people.primary.en, patch.secondary?.en ?? r.people.secondary?.en].filter(Boolean).join(" & ")}.`);
+      return;
+    }
+
+    // Urdu script: spellings for the names on the card, or new names.
+    if (urduScript.test(o) && !/->/.test(n)) {
+      const ur = urduNames(o);
+      const onlyNames = o.replace(/[^؀-ۿ\s]/g, " ").trim().split(/\s+/).every((w) => ur.join(" ").includes(w) || ["اور", "و", "نام"].includes(w));
+      if (ur.length && (onlyNames || /\bnames?\b/i.test(n))) {
+        const mapped = ur.map(asName);
+        const same = mapped.every((m, i) => people()[i] && people()[i].en === m.en) || mapped.every((m) => /[؀-ۿ]/.test(m.en));
+        if (same && !/\bnames?\b/i.test(n.replace(/[؀-ۿ]/g, ""))) {
+          set({ primary: { ...r.people.primary, ur: ur[0] }, ...(r.people.secondary && ur[1] ? { secondary: { ...r.people.secondary, ur: ur[1] } } : {}) }, `Added the Urdu spelling${ur[1] ? "s" : ""}: ${ur.join(" اور ")}.`);
+        } else {
+          set({ primary: mapped[0], ...(mapped[1] && r.occasion !== "corporate" ? { secondary: mapped[1] } : {}) }, `Names set to ${mapped.map((m) => (m.ur && m.ur !== m.en ? `${m.en} (${m.ur})` : m.en)).join(" & ")}.`);
+        }
+        this.suggestions.add("Urdu first");
+        return;
+      }
+    }
+
+    const fix = /\b(?:it'?s|its) (\p{L}+),? not (\p{L}+)\b/iu.exec(n);
+    if (fix && slotOf(fix[2])) {
+      const v = asName(fix[1]);
+      set({ [slotOf(fix[2])!]: v }, `Fixed the spelling: ${v.en}.`);
+      return;
+    }
+
+    // Just two names: "Komal & Usman", "Komal & Usman, Lahore".
+    const bare = /^\s*(?:[^:]{0,30}:\s*)?(?:(?:it'?s|its|it is|they are|names are|should be|actually)\s+)?(\p{L}[\p{L}'-]+(?:\s+\p{L}[\p{L}'-]+)?)\s*(?:&|and|aur|\/|weds|\+)\s*(\p{L}[\p{L}'-]+(?:\s+\p{L}[\p{L}'-]+)?)\s*[.!]?\s*$/iu.exec(n);
+    if (bare && (fullNameBefore(bare[1]) !== bare[1] || fullNameAt(bare[2]) !== bare[2])) bare.splice(0, 3, bare[0], "", "");
+    if (bare && bare[1] && (lookupName(bare[1].split(" ")[0]) || /^\p{Lu}/u.test(bare[1])) && (lookupName(bare[2].split(" ")[0]) || /^\p{Lu}/u.test(bare[2])) && !parseColours(n).length && !NOT.test(bare[1].split(" ")[0]) && !NOT.test(bare[2].split(" ")[0])) {
+      const a = asName(bare[1]);
+      const b = asName(bare[2]);
+      set({ primary: a, secondary: b }, `Names set to ${a.en} & ${b.en}.`);
+      return;
+    }
+
+    // "names are hiba and saad", "change the names to …", "the couple is …", "put our names in: …", "it's for …".
+    const trigger = /\b(names?|couple|it'?s for|this is for|rename|call (us|them))\b/i;
+    if (!trigger.test(n)) return;
+    const after = n.split(trigger).slice(-1)[0] ?? "";
+    const link = /\s*(?:&|\band\b|\bweds\b|\+|,|\/|\baur\b)\s*/iu.exec(after);
+    const left = link ? fullNameBefore(after.slice(0, link.index)) : null;
+    const right = link ? fullNameAt(after.slice(link.index + link[0].length)) : null;
+    const pair = left && right && !NOT.test(left.split(" ")[0]) && !NOT.test(right.split(" ")[0]) ? [`${left}${link![0]}${right}`, left, right] : null;
+    const single = /(?:is|are|to|:|in)?\s*(\p{L}[\p{L}'-]+)\s*$/iu.exec(after.trim());
+    if (pair) {
+      const a = asName(pair[1]);
+      const b = asName(pair[2]);
+      this.push({ type: "setPeople", primary: a, secondary: r.occasion === "corporate" ? null : b }, `Names set to ${a.en} & ${b.en}.`);
+      this.consume(pair[0]);
+      if (!a.ur) this.suggestions.add("Type the names in Urdu");
+    } else if (single && !NOT.test(single[1]) && !NAME_STOP.test(single[1]) && single[1].length > 1) {
+      const a = asName(single[1]);
+      this.push({ type: "setPeople", primary: a }, `Name set to ${a.en}.`);
+      this.consume(single[0]);
+    } else if (/\b(change|edit|fix|update|rename|correct)\b/i.test(n) && !this.actions.length) {
+      const who = [r.people.primary.en, r.people.secondary?.en].filter(Boolean).join(" & ");
+      this.special = { reply: `Sure. What should the names be? Right now it says ${who}. You can type both (“Amal & Hadi”) or just one (“groom Hadi Raza”).`, actions: [], suggestions: [] };
+      this.rest = "";
+    }
+  }
+
+  // ── Events: add, remove, move, date, time, venue, RSVP, city ──
+  events() {
+    const s = this.rest;
+    const r = () => this.cur;
+    // "nikah bhi add karo, baraat wale din 5 baje": the baraat's day, for the event being talked about.
+    const sameDay = /\bon the (\w+) day\b/i.exec(s);
+    const dayOf = sameDay ? parseKind(sameDay[1]) : null;
+    const kind = dayOf && this.focus !== null ? null : parseKind(s);
+    let dates = parseDates(s, this.today);
+    if (dayOf && this.focus !== null && !dates.length) {
+      const d = this.cur.events.find((e) => e.kind === dayOf)?.date;
+      if (d) dates = [d];
+    }
+    // "16/10 is wrong, it should be 17/10": the corrected date is the last one.
+    if (dates.length > 1 && /\b(should be|instead|not|wrong|correct(ed)? date|actually)\b/i.test(s)) dates = [dates[dates.length - 1]];
+    if (/\b(is wrong|wrong|incorrect|galat)\b/i.test(s) && !/\b(should|instead|actually)\b/i.test(s)) dates = [];
+    const time = parseTime(s);
+    const indexOf = (): number => {
+      if (kind) {
+        const i = r().events.findIndex((e) => e.kind === kind);
+        if (i >= 0) return i;
+      }
+      if (/\b(last|final)\b/i.test(s)) return r().events.length - 1;
+      const ord = /\b(first|second|third|fourth|fifth|sixth|1st|2nd|3rd|4th|5th|6th)\s+(event|day|function|page)\b/i.exec(s)?.[1].toLowerCase();
+      const map: Record<string, number> = { first: 0, "1st": 0, second: 1, "2nd": 1, third: 2, "3rd": 2, fourth: 3, "4th": 3, fifth: 4, "5th": 4, sixth: 5, "6th": 5 };
+      if (ord) return map[ord];
+      return this.focus ?? 0;
+    };
+
+    // RSVP deadline, guest count, on/off.
+    if (/\b(rsvp|reply by|respond by|confirm by)\b/i.test(s)) {
+      const guests = /\b(\d{1,2})\s+(guests?|people|persons?)\b/i.exec(s)?.[1];
+      if (dates[0] || guests) {
+        this.push({ type: "setRsvp", ...(dates[0] ? { deadline: dates[0] } : {}), ...(guests ? { maxGuests: Number(guests) } : {}) }, `${dates[0] ? `Guests can reply until ${fmtDay(dates[0])}.` : ""}${guests ? ` Each reply can bring up to ${guests}.` : ""}`.trim());
+        if (dates[0] && dates[0] >= r().events[0].date) this.tips.push("Heads up: that reply-by date is on or after the first event. About 10 days before usually works best.");
+        this.rest = "";
+        return;
+      }
+    }
+
+    // Remove.
+    if (kind && /\b(remove|delete|drop|cancel|cancelled|no longer|don'?t need|do not need|skip|without the|get rid of|not having)\b|\bno (mehndi|baraat|walima|dholki|nikah|engagement)\b/i.test(s)) {
+      const i = r().events.findIndex((e) => e.kind === kind);
+      if (i >= 0) this.push({ type: "removeEvent", index: i }, `Removed the ${r().events[i].name.en}.`);
+      else this.say.push(`There's no ${kindLabel(r(), kind)} on the card, so nothing to remove.`);
+      this.focus = null;
+      this.rest = "";
+      return;
+    }
+
+    // Shift by days or weeks: "postpone by one week", "bring the mehndi forward 2 days".
+    const shift =
+      /\b(postpone|delay|push|move|shift|prepone|bring|pull)\b.*?\b(?:by|forward|back|ahead|earlier|later)?\s*(a|an|one|two|three|four|\d{1,2})\s+(days?|weeks?)\b/i.exec(s) ??
+      /()\b(a|an|one|two|three|four|\d{1,2})\s+(days?|weeks?)\b.{0,20}\b(postpone|later|earlier|bring forward|ahead|back|forward)\b/i.exec(s);
+    if (shift && !dates.length) {
+      const num: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4 };
+      const n = (num[shift[2].toLowerCase()] ?? Number(shift[2])) * (/week/i.test(shift[3]) ? 7 : 1);
+      const sign = /\b(prepone|forward|earlier|bring)\b/i.test(s) && !/\b(later|back)\b/i.test(s) ? -1 : 1;
+      const targets = kind ? [indexOf()] : r().events.map((_, i) => i);
+      const add = (d: string, k: number) => {
+        const x = new Date(`${d}T12:00`);
+        x.setDate(x.getDate() + k);
+        return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+      };
+      const plan = targets.map((i) => ({ i, date: add(r().events[i].date, sign * n) }));
+      for (const p of plan) this.push({ type: "setEvent", index: p.i, patch: { date: p.date } });
+      this.say.push(`${targets.length > 1 ? "Moved every event" : `Moved the ${r().events[targets[0]].name.en}`} ${sign > 0 ? "later" : "earlier"} by ${n % 7 === 0 ? `${n / 7} week${n > 7 ? "s" : ""}` : `${n} day${n > 1 ? "s" : ""}`}${targets.length === 1 ? `, to ${fmtDay(plan[0].date)}` : ""}.`);
+      this.order();
+      this.rest = "";
+      return;
+    }
+
+    // Add (explicitly, or an event the card doesn't have yet but now has a date).
+    const wantsAdd = /\b(add|plus|also have|another|include|there'?s also|there will also be|new event)\b/i.test(s);
+    if (kind && (wantsAdd || (dates[0] && !r().events.some((e) => e.kind === kind))) && !SECTION_WORDS.some(([re]) => re.test(s) && !/\b(event|function)\b/i.test(s))) {
+      if (this.push({ type: "addEvent", kind, date: dates[0] }, `Added a ${kindLabel(r(), kind)}${dates[0] ? ` on ${fmtDay(dates[0])}` : ""}.`)) {
+        const i = r().events.findIndex((e) => e.kind === kind && (!dates[0] || e.date === dates[0]));
+        this.focus = i >= 0 ? i : null;
+        const patch: Record<string, string> = {};
+        if (time) patch.time = time;
+        const venue = this.venue(s);
+        if (venue) patch.venue = venue;
+        if (Object.keys(patch).length && i >= 0) this.push({ type: "setEvent", index: i, patch });
+        if (!dates[0]) this.suggestions.add(`Set the ${kind} date`);
+      }
+      this.order();
+      this.rest = this.rest.replace(new RegExp(`\\b${kind}\\b`, "i"), " ");
+      return;
+    }
+
+    // Change date / time / venue of one event.
+    const i = indexOf();
+    const e = r().events[i];
+    if (!e) return;
+    if (kind) this.focus = i;
+    // "mehndi 18 ko kar do": a day on its own keeps the event's month.
+    if (kind && !dates.length && !time) {
+      const day = /(?<![:.\d])\b(\d{1,2})(?:st|nd|rd|th)?\b(?!\s*(?:am|pm|:|\.\d|baje|guests?|people|days?|weeks?))/i.exec(s.replace(new RegExp(kind, "i"), ""));
+      if (day && Number(day[1]) >= 1 && Number(day[1]) <= 31) {
+        const d = `${e.date.slice(0, 8)}${String(Number(day[1])).padStart(2, "0")}`;
+        if (!Number.isNaN(new Date(`${d}T12:00`).getTime()) && new Date(`${d}T12:00`).getDate() === Number(day[1])) dates = [d];
+      }
+    }
+    const patch: Record<string, string> = {};
+    if (dates[0] && !/\b(date|tareekh) (is wrong|wrong)\b/i.test(s)) patch.date = dates[0];
+    if (time) patch.time = time;
+    const venue = this.venue(s);
+    if (venue) patch.venue = venue;
+    if (/\b(same|that) (hall|venue|place|marquee|location|spot)\b/i.test(s)) {
+      const other = r().events.find((x, j) => j !== i && x.venue && x.venue !== "Venue name");
+      if (other) patch.venue = other.venue;
+    }
+    // "all events at Serena Hotel": one venue for every event.
+    if (patch.venue && !kind && (/\b(all|every|each|both)\b.{0,15}\b(events?|functions?|days?)\b|\beverything\b|^\s*(both|all|all three)\b/i.test(s)) && r().events.length > 1) {
+      const named = parseKinds(this.s);
+      const targets = r().events.map((e, j) => ({ e, j })).filter(({ e }) => named.length < 2 || named.includes(e.kind));
+      targets.forEach(({ j }) => this.push({ type: "setEvent", index: j, patch: { venue: patch.venue! } }));
+      this.say.push(`${targets.length === r().events.length ? "Every event" : targets.map(({ e }) => e.name.en).join(" and ")} ${targets.length > 1 ? "are" : "is"} now at ${patch.venue}.`.replace("Every event are", "Every event is"));
+      delete patch.venue;
+      this.consume(venue ?? undefined);
+    }
+    if (Object.keys(patch).length) {
+      const prayer = /\bafter (asr|maghrib|isha|jumu'?ah|jummah|juma|zuhr)\b/i.exec(s)?.[1];
+      const timeSaid = patch.time && prayer ? `at ${patch.time} (after ${prayer[0].toUpperCase() + prayer.slice(1).toLowerCase()}; prayer times shift through the year, so check closer to the day)` : patch.time && `at ${patch.time}`;
+      const what = [patch.date && `on ${fmtDay(patch.date)}`, timeSaid, patch.venue && `at ${patch.venue}`].filter(Boolean).join(", ");
+      if (patch.date !== undefined || patch.time !== undefined || patch.venue !== undefined) this.push({ type: "setEvent", index: i, patch }, `The ${e.name.en} is now ${what}.`);
+      if (patch.date && patch.date < isoToday(this.today)) this.tips.push(`${fmtFull(patch.date)} has already passed. Did you mean next year?`);
+      this.order();
+      if (venue) this.consume(venue);
+    }
+    const city = parseCity(s);
+    if (city && city !== r().city) this.push({ type: "setCity", city }, `Moved everything to ${city}.`);
+  }
+
+  /** Venue from the clause, written as the visitor wrote it. */
+  venue(s: string): string | null {
+    const o = this.o;
+    const named = parseVenue(o);
+    if (named) return named;
+    const lower = /\bvenue (?:is|will be|:|=)?\s*(?:the\s+)?([\p{L}'&. -]{3,80}?)\s*(?:[,.;]|$|\b(?:in|on|at) )/iu.exec(o)?.[1];
+    if (lower && !parseCity(lower) && !/^(same|that|the same)\b/i.test(lower)) return titleCase(lower.trim());
+    if (/\b(at|in) (our|my|the) (home|house|place|residence|ghar)\b/i.test(s) || /\bat home\b|\bghar (par|pe)\b/i.test(s)) return "Our home";
+    return null;
+  }
+
+  /** Warn when the events are no longer in a sensible order (e.g. walima before baraat). */
+  order() {
+    const ev = this.cur.events;
+    const pos = (k: string) => ev.find((e) => e.kind === k)?.date;
+    const b = pos("baraat");
+    const w = pos("waleema");
+    const m = pos("mehndi");
+    if (b && w && w < b) this.tips.push("Heads up: the walima is before the baraat. Usually it's the day after; want me to move it?");
+    else if (b && m && m > b) this.tips.push("Heads up: the mehndi is after the baraat. It's usually a day or two before.");
+  }
+
+  // ── Occasion switch ──
+  occasion() {
+    if (/\b(film|video|clip|footage|open with|opens with)\b/i.test(this.rest)) return;
+    const occ = /\b(make it|switch to|change to|change it to|it'?s (an?|actually)|instead|convert to)\b/i.test(this.rest) ? parseOccasion(this.rest) : null;
+    if (occ && occ !== this.cur.occasion && !this.actions.some((a) => a.type === "addEvent" || a.type === "removeEvent" || a.type === "setEvent")) {
+      this.push({ type: "setOccasion", occasion: occ }, `Switched to a ${occasions.find((o) => o.id === occ)!.label.toLowerCase()}; I kept your names, city and venue.`);
+    }
+  }
+
+  // ── Tone of the wording ──
+  wording() {
+    const s = this.rest;
+    const tone = /\b(wording|words|tone|text|message|language|write|written|sound)\b/i.test(s) || /\b(more|less|bit|very) (formal|fun|playful|warm|casual|respectful)\b/i.test(s) ? parseTone(s.replace(/less formal/i, "warm")) : null;
+    if (tone) {
+      this.push({ type: "setTone", tone }, pick([`Rewrote the wording to sound ${tone}.`, `The words now feel ${tone}.`], s));
+      this.consume(s.match(/\b(more |less |bit |very )?(formal|fun|playful|warm|casual|respectful|heartfelt|funny)\b/i)?.[0]);
+    }
+  }
+
+  // ── Language ──
+  language() {
+    const s = this.rest;
+    if (/\b(english only|no urdu|without urdu|remove urdu)\b/i.test(s)) this.push({ type: "setLocale", default: "en", bilingual: false }, "English only now.");
+    else if (/\b(add urdu|bilingual|both languages|urdu (and|&) english|english (and|&) urdu|urdu (option|switch|too|also))\b/i.test(s)) this.push({ type: "setLocale", bilingual: true }, "Guests can now switch between English and Urdu.");
+    else if (/\burdu\b/i.test(s) && !/\b(names?|type|spell)\b/i.test(s)) this.push({ type: "setLocale", default: "ur", bilingual: true }, "The card now opens in Urdu, with an English switch for guests who need it.");
+    else if (/\benglish first\b|\bin english\b/i.test(s)) this.push({ type: "setLocale", default: "en", bilingual: true }, "English opens first now.");
+  }
+
+  // ── Whole style ──
+  style() {
+    const s = this.rest;
+    const film = /\b(film|video|clip|footage)\b/i.test(s);
+    const named = directions.find((d) => new RegExp(`\\b${d.title}\\b`, "i").test(s));
+    if (named && !film && named.slug !== this.cur.base) {
+      this.push({ type: "setDirection", base: named.slug }, `Switched to ${named.title}: ${named.blurb.toLowerCase()}. Your names and words stayed.`);
+      this.consume(named.title);
+    }
+    if (/\b(other|different|more|alternative|another) (styles?|designs?|options|looks?|ideas|themes?)\b|\bshow me\b|\bsuggest(ions)?\b/i.test(s)) {
+      const ranked = rankDirections(this.cur.occasion, parseMoods(s), parseColours(s), darkWanted(s)).filter((d) => d.slug !== this.cur.base);
+      this.directions = ranked.slice(0, 3).map((d) => d.slug);
+      this.say.push(`Here are three that suit a ${occasions.find((o) => o.id === this.cur.occasion)!.label.toLowerCase()}: ${ranked.slice(0, 3).map((d) => d.title).join(", ")}. Tap one to try it.`);
+    }
+    if (/\b(new|random|fresh|surprise)\b.*\b(theme|look|palette|colou?rs?)\b|\bsurprise me\b|\bgenerate\b/i.test(s)) {
+      const current = this.cur.palette.kind === "custom" ? this.cur.palette.color : "";
+      const options = THEMES.filter((t) => t.color !== current);
+      const t = options[Math.floor(Math.random() * options.length)];
+      this.push({ type: "setPalette", palette: { kind: "custom", color: t.color, mode: t.mode } });
+      const pair = bestFont(t.mood, this.cur.fonts?.display);
+      if (pair) this.push({ type: "setFonts", pair: pair.id });
+      this.say.push(`Here's a fresh ${t.mode} theme with ${pair?.display ?? "new"} type, a ${t.mood} feel. Ask again for another.`);
+      this.suggestions.add("Generate another theme");
+      this.rest = this.rest.replace(/\b(theme|look|palette|colou?rs?)\b/gi, " ");
+    }
+    if (/\b(prettier|nicer|more beautiful|better looking|look better|more attractive|fancier|classier|wow)\b/i.test(s) && !this.actions.length) {
+      const pair = bestFont("elegant", this.cur.fonts?.display);
+      if (pair) this.push({ type: "setFonts", pair: pair.id }, `I gave it more refined type (${pair.display}).`);
+      if (!this.cur.motif || this.cur.motif === "none") this.push({ type: "setMotif", motif: this.cur.occasion === "birthday" || this.cur.occasion === "corporate" ? "confetti" : "petals" }, "Added a gentle floating motif.");
+      const ranked = rankDirections(this.cur.occasion, ["elegant"], [], undefined).filter((d) => d.slug !== this.cur.base);
+      this.directions = ranked.slice(0, 3).map((d) => d.slug);
+      this.say.push("Or try one of these styles for a bigger change.");
+    }
+  }
+
+  // ── Colour and light/dark ──
+  colour() {
+    const s = this.rest;
+    const all = parseColours(s);
+    const metal = (c: string) => c === "#B08A3E" || c === "#AEB7C2";
+    // "emerald and gold": the first non-metal colour leads; gold/silver alone can lead too.
+    const colours = all.filter((c) => !metal(c)).concat(all.filter(metal));
+    const lighter = /\b(lighter|brighter|light|airy|pastel|softer|too dark|less dark|white background)\b/i.test(s);
+    const darker = /\b(darker|dark|night|moody|deeper|richer|too light|too bright|black background|on black)\b/i.test(s);
+    const wantDark = /\btoo dark|less dark\b/i.test(s) ? false : /\btoo (light|bright)\b/i.test(s) ? true : lighter && !darker ? false : darker && !lighter ? true : undefined;
+    const talk = /\b(colou?rs?|palette|theme|make it|more|use|in|dark|darker|light|lighter|shade|tone|background|go|try)\b/i.test(s) || colours.length > 0;
+    if (talk && (colours.length || wantDark !== undefined) && !this.has(/\b(ring|arch)s?\b/i)) {
+      const current = this.cur.palette.kind === "custom" ? this.cur.palette : null;
+      const baseDark = directions.find((d) => d.slug === this.cur.base)?.tone === "dark";
+      const color = colours[0] ?? current?.color ?? (wantDark ? "#16264C" : "#B08A3E");
+      const l = hexToOklch(color)?.l ?? 0.5;
+      // Deep colours make a dark card and pale ones a light card; in-between keeps the current feel.
+      const mode = wantDark !== undefined ? (wantDark ? "dark" : "light") : l < 0.45 ? "dark" : l > 0.78 ? "light" : current?.mode ?? (baseDark && l < 0.6 ? "dark" : "light");
+      // "maroon and gold", "gold on black": the second colour becomes the accent.
+      const accent = colours.length > 1 && colours[1] !== color ? colours[1] : undefined;
+      if (this.push({ type: "setPalette", palette: { kind: "custom", color, mode, ...(accent ? { accent } : {}) } })) {
+        const name = colours.length ? (all.length > 1 ? "those colours" : "that colour") : "your colour";
+        this.say.push(pick([`New ${mode} palette built around ${name}; every line still passes the readability check.`, `Recoloured it in a ${mode} palette around ${name}, and checked every line is easy to read.`], s));
+        if (/#(E4B416|2E7D4F)/.test(colours.join()) && this.cur.occasion === "mehndi") this.tips.push("Yellow and green is the classic mehndi pairing, good choice.");
+        else if (mode === "dark" && !current) this.tips.push("Dark palettes look especially rich on phones at night.");
+      }
+    } else if (/\b(original|default|designer'?s?|old|previous|initial) (colou?rs?|palette|look)\b|\b(reset|undo) (the )?colou?rs?\b/i.test(s)) {
+      this.push({ type: "setPalette", palette: { kind: "base" } }, "Back to the designer's own palette.");
+    }
+  }
+
+  // ── Fonts ──
+  fonts() {
+    const s = this.rest;
+    if (this.actions.some((a) => a.type === "setFonts")) return;
+    const named = fontPairs.find((p) => new RegExp(`\\b(${p.display}|${p.body})\\b`, "i").test(s));
+    if (named && /\b(font|type|use|try|in|with|typeface)\b/i.test(s)) {
+      this.push({ type: "setFonts", pair: named.id }, `Now in ${named.display} with ${named.body}.`);
+      return;
+    }
+    const script = /\b(script|handwritten|hand.?written|cursive|calligraphy font|signature)\b/i.test(s);
+    if (script) {
+      const pair = fontPairs.find((p) => /script|vibes/i.test(p.id) && p.display !== this.cur.fonts?.display) ?? fontPairs.find((p) => p.id === "pinyon-manrope")!;
+      this.push({ type: "setFonts", pair: pair.id }, `Switched to ${pair.display}, a flowing hand script.`);
+      return;
+    }
+    const bolder = /\b(bolder|heavier|thicker|stronger) (font|type|text|letters)\b|\bbold font\b/i.test(s);
+    const moods: Mood[] = bolder ? ["bold"] : /\b(more|less|make it|feel|look|style|vibe|font|type|typography|lettering)\b/i.test(s) && !this.actions.some((a) => a.type === "setTone") ? parseMoods(s) : [];
+    if (moods.length) {
+      const pair = bestFont(moods[0], this.cur.fonts?.display);
+      if (pair) this.push({ type: "setFonts", pair: pair.id }, `Changed the type to ${pair.display} with ${pair.body} for a ${moods[0]} feel.`);
+      return;
+    }
+    if (/\b(font|typeface|lettering|typography)\b/i.test(s)) {
+      const i = fontPairs.findIndex((p) => p.display === this.cur.fonts?.display);
+      const pair = fontPairs[(i + 1) % fontPairs.length];
+      this.push({ type: "setFonts", pair: pair.id }, `Trying ${pair.display} with ${pair.body}. Say “another font” to keep going.`);
+    }
+  }
+
+  // ── Opening, animation, motif, music ──
+  motion() {
+    const s = this.rest;
+    const openWords = /\b(open|opens|opening|entrance|entry|intro|start|starts|begin|tap|unlock|reveal with)\b/i.test(s) && !/\b(film|video|clip)\b/i.test(s);
+    if (openWords) {
+      const e = ENTRANCE_WORDS.find(([re]) => re.test(s))?.[1];
+      if (e) {
+        this.push({ type: "setEntrance", entrance: e }, `It now opens with: ${entrances.find((x) => x.id === e)!.gesture.toLowerCase()}.`);
+        if (e === "seal") this.tips.push("Guests love the little moment of breaking the seal.");
+      } else if (/\b(no|skip|without|plain|simple) (opening|entrance|animation at the start)\b/i.test(s)) {
+        this.push({ type: "setEntrance", entrance: null }, "Back to the design's own opening.");
+      }
+    }
+    const sceneHit = SCENE_WORDS.find(([re]) => re.test(s))?.[1];
+    const short = s.trim().split(/\s+/).length <= 3;
+    if (sceneHit && (short || /\b(scene|animation|animated|show|use|with|add|visual|background|want)\b/i.test(s)) && !openWords) {
+      this.push({ type: "setVisual", visual: sceneHit }, `The animation is now ${scenes.find((x) => x.id === sceneHit)!.label.toLowerCase()}.`);
+    } else if (/\b(no animation|simple background|plain background|static|calm background|less busy|too busy)\b/i.test(s)) {
+      this.push({ type: "setVisual", visual: "backdrop" }, "Switched to a calm painted background.");
+    }
+    const motif = motifs.find((m) => m.id !== "none" && new RegExp(`\\b${m.label.replace(/s$/, "")}s?\\b`, "i").test(s) && (short || /\b(float|floating|falling|flying|motif|add|with|sprinkle|some|want|background)\b/i.test(s)));
+    if (motif && !/\bno\b/i.test(s)) this.push({ type: "setMotif", motif: motif.id }, `Added floating ${motif.label.toLowerCase()}.`);
+    else if (/\bno (motif|floating|petals|confetti|leaves|birds|stars|lanterns|fireflies)\b|\bremove the (petals|confetti|floating)|\b(no|nothing|without|remove( the)?|stop( the)?) (moving|floating|flying|falling) (things|stuff|objects|bits|elements)?|\bnothing (moving|floating)\b/i.test(s)) this.push({ type: "setMotif", motif: "none" }, "Removed the floating motif.");
+
+    // A particular song by name ("add Tum Hi Ho song"): needs the studio (and the rights).
+    const title =
+      /\b(?:add|play|use|put|want|with)\s+(?:the\s+)?(?:song\s+)?["“']?((?:\p{Lu}[\p{L}']*\s?){1,6}?)["”']?\s*(?:song|track|gaana|in the background)\b/u.exec(this.o) ??
+      /\b(?:song|gaana|gana|track)\s*:?\s+["“']?((?:\p{Lu}[\p{L}']*\s?){1,6})["”']?/u.exec(this.o);
+    if (title && !musicTracks.some((t) => new RegExp(t.label.split(" ")[0], "i").test(title[1])) && !directions.some((d) => new RegExp(d.title, "i").test(title[1]))) {
+      this.push({ type: "addWish", text: `Song: ${title[1].trim()}` }, `A particular song like “${title[1].trim()}” is something the studio arranges (it needs the rights). I've added it to your wish list.`);
+      this.rest = "";
+      return;
+    }
+    if (/\b(no|without|turn off|mute|stop|remove|off)\b.{0,12}\b(music|song|sound|audio)\b|\b(music|sound|audio)\b.{0,6}\boff\b|\bno music\b/i.test(s)) {
+      this.push({ type: "setMusic", music: "off" }, "Music is off.");
+    } else if (/\b(music|song|track|tune|audio|sound)\b/i.test(s)) {
+      const byName = musicTracks.find((t) => new RegExp(`\\b(${t.label.split(" ")[0]}|${t.id.replace(/-/g, " ")})\\b`, "i").test(s.replace(/\b(music|song|track)\b/gi, "")));
+      const m = parseMoods(s)[0];
+      const track = byName ?? (m ? bestTrack(m) : musicTracks[(musicTracks.findIndex((t) => t.id === this.cur.music) + 1) % musicTracks.length]);
+      if (track) this.push({ type: "setMusic", music: track.id }, `Music: ${track.label} (${track.mood.toLowerCase()}). Press play on the card to hear it.`);
+    }
+  }
+
+  // ── Pages on and off ──
+  sections() {
+    const s = this.rest;
+    for (const [re, sec] of SECTION_WORDS) {
+      if (!re.test(s)) continue;
+      if (/\b(first|last|before|after|top|end|order|move)\b/i.test(s)) continue; // that's layout
+      if (/\b(remove|hide|no|without|turn off|switch off|off|skip|drop|don'?t (want|need)|get rid of|band)\b/i.test(s)) this.push({ type: "setSection", section: sec, on: false }, `Hid the ${sec} page.`);
+      else if (/\b(add|show|include|turn on|with|bring back|want)\b/i.test(s)) this.push({ type: "setSection", section: sec, on: true }, `The ${sec} page is on.`);
+    }
+  }
+
+  // ── Page order ──
+  layout() {
+    const s = this.rest;
+    if (/\b(schedules?|timelines?|programmes?)\b.*\b(together|one page|single page|same page|combined)\b|\ball (the )?schedules\b|\b(all|every)\b.{0,20}\b(events?|functions?)\b.{0,25}\b(together|one page|one schedule|single page)\b|\bone schedule\b/i.test(s)) {
+      this.push({ type: "setLayout", schedules: "together" }, "All the schedules now sit together on one page.");
+      return;
+    }
+    if (/\b(schedules?|timelines?)\b.*\b(after each|with each|separate|under each)\b/i.test(s)) {
+      this.push({ type: "setLayout", schedules: "after-each" }, "Each event now has its schedule right after it.");
+      return;
+    }
+    const blocks = LAYOUT_WORDS.map(([re, b]) => ({ b, at: s.search(re) })).filter((x) => x.at >= 0).sort((a, z) => a.at - z.at);
+    if (!blocks.length || !/\b(first|last|before|after|top|end|start|beginning|order|move)\b/i.test(s)) return;
+    const order = [...(this.cur.layout?.order ?? defaultLayoutOrder)];
+    const subject = blocks[0].b;
+    const other = blocks[1]?.b;
+    const move = (to: number) => {
+      const from = order.indexOf(subject);
+      if (from < 0) return;
+      order.splice(from, 1);
+      order.splice(Math.max(0, Math.min(order.length, to)), 0, subject);
+    };
+    if (/\b(first|top|start|beginning)\b/i.test(s)) move(0);
+    else if (/\b(last|end|bottom)\b/i.test(s)) move(order.length);
+    else if (other && /\bbefore\b/i.test(s)) move(order.indexOf(other) - (order.indexOf(subject) < order.indexOf(other) ? 1 : 0));
+    else if (other && /\bafter\b/i.test(s)) move(order.indexOf(other) + (order.indexOf(subject) < order.indexOf(other) ? 0 : 1));
+    else return;
+    this.push({ type: "setLayout", order }, `New page order: ${order.join(", ")}.`);
+    // Moving a hidden page means they want to see it.
+    const sec = subject as string;
+    if (sec in this.cur.sections && this.cur.sections[sec as keyof typeof this.cur.sections] === false) this.push({ type: "setSection", section: sec as "blessing", on: true }, `Turned the ${sec} page on too.`);
+  }
+
+  // ── Films from the collection ──
+  films() {
+    const s = this.rest;
+    if (!/\b(film|video|clip|footage|movie)\b/i.test(s)) return;
+    const slot: "opening" | "closing" | number = /\b(closing|end|last page|farewell)\b/i.test(s)
+      ? "closing"
+      : (() => {
+          const k = parseKind(s);
+          const i = k ? this.cur.events.findIndex((e) => e.kind === k) : -1;
+          return i >= 0 ? i : "opening";
+        })();
+    const where = slot === "opening" ? "the opening" : slot === "closing" ? "the closing" : `the ${this.cur.events[slot].name.en} page`;
+    if (/\b(remove|no|without|hide|turn off|delete)\b/i.test(s)) {
+      this.push({ type: "setMedia", slot, media: { kind: "none" } }, `No film on ${where} now.`);
+      return;
+    }
+    const d = directions.find((x) => new RegExp(`\\b${x.title}\\b`, "i").test(s));
+    const clips = mediaLibrary.filter((c) => !d || c.design === d.slug);
+    const want = slot === "opening" ? /opening/i : slot === "closing" ? /closing/i : null;
+    const clip = (want && clips.find((c) => want.test(c.label))) ?? clips.find((c) => c.id !== (this.cur.media.opening as { id?: string } | undefined)?.id) ?? clips[0];
+    if (clip && (d || /\b(different|another|other|new|change)\b/i.test(s))) {
+      this.push({ type: "setMedia", slot, media: { kind: "library", id: clip.id } }, `${where[0].toUpperCase()}${where.slice(1)} now plays ${clip.label}.`);
+      this.suggestions.add("Use a different film");
+    } else if (/\b(use|show|want|with|back)\b/i.test(s) && directions.find((x) => x.slug === this.cur.base)?.footage) {
+      this.push({ type: "setVisual", visual: "film" }, "Using this design's film. The studio shoots a fresh version for your order.");
+    }
+  }
+
+  reply(): AssistantReply {
+    const said = this.say.filter(Boolean);
+    const opener = this.actions.some((a) => a.type !== "addWish") && said.length && !/^(Here|I'|There|The card|Switched|Back|No |Names|Added|Removed)/.test(said[0]) ? `${pick(OPENERS, this.s)} ` : "";
+    const tip = this.tips.length ? ` ${this.tips[0]}` : "";
+    for (const x of ["Show me other styles", "Formal wording", "Try a different font", "Change the music"]) if (this.suggestions.size < 3) this.suggestions.add(x);
+    return { reply: `${opener}${said.join(" ")}${tip}`.trim(), actions: this.actions, suggestions: [...this.suggestions].slice(0, 4), directions: this.directions };
+  }
 }
 
 /**
- * A visitor's document (PDF, Word, text): read on the device. A first document
- * sets up the whole card; later ones fill in names, dates, times and city.
+ * A visitor's document (PDF, Word, text), read on the device. A first document
+ * sets up the whole card; a later one fills in what it says, event by event.
  */
-export function respondToDocument(name: string, text: string, recipe: Recipe, opts: { first?: boolean } = {}): AssistantReply {
-  const clean = text.replace(/\s+/g, " ").trim();
+export function respondToDocument(name: string, text: string, recipe: Recipe, opts: { first?: boolean; today?: Date } = {}): AssistantReply {
+  const today = opts.today ?? new Date();
+  const clean = normalize(stripContact(text.replace(/\s+/g, " ").trim()));
   if (!clean) return { reply: `I couldn't find any text in “${name}”. If it's a scan or a picture, type the key details here instead.`, actions: [], suggestions: [] };
   if (opts.first) {
-    const u = recipeFromSentence(clean.slice(0, 4000));
+    const u = recipeFromSentence(clean.slice(0, 4000), today);
     return {
       reply: `I read “${name}” and set up the card: ${u.understood.join(", ") || "a first draft"}.${u.missing.length ? ` I couldn't find ${u.missing.join(" or ")}; tell me and I'll add it.` : ""}`,
       actions: [],
@@ -346,38 +1078,61 @@ export function respondToDocument(name: string, text: string, recipe: Recipe, op
   }
   const actions: EditorAction[] = [];
   const found: string[] = [];
-  const occ = parseOccasion(clean);
-  const names = parseNames(clean, occ ?? recipe.occasion);
+  let r = recipe;
+  const push = (a: EditorAction) => {
+    const res = applyAll(r, [a]);
+    if (!res.errors.length) {
+      r = res.recipe;
+      actions.push(a);
+    }
+  };
+  const names = parseNames(clean, parseOccasion(clean) ?? recipe.occasion);
   if (names) {
-    actions.push({ type: "setPeople", primary: { en: names.a }, ...(names.b ? { secondary: { en: names.b } } : {}) });
+    push({ type: "setPeople", primary: { en: names.a }, ...(names.b ? { secondary: { en: names.b } } : {}) });
     found.push(names.b ? `${names.a} & ${names.b}` : names.a);
   }
-  const dates = parseDates(clean);
-  dates.slice(0, recipe.events.length).forEach((date, i) => actions.push({ type: "setEvent", index: i, patch: { date } }));
-  if (dates.length) found.push(dates.length === 1 ? "the date" : `${Math.min(dates.length, recipe.events.length)} dates`);
-  const time = parseTime(clean);
-  if (time) {
-    actions.push({ type: "setEvent", index: 0, patch: { time } });
-    found.push(time);
+  // Event by event: each sentence or line that names an event updates that event.
+  const parts = text.split(/\n+|(?<=[.;])\s+/).map((p) => normalize(p)).filter(Boolean);
+  const touched = new Set<number>();
+  for (const p of parts) {
+    const kind = parseKind(p);
+    let i = kind ? r.events.findIndex((e) => e.kind === kind) : -1;
+    const date = parseDates(p, today)[0];
+    if (kind && i < 0 && date) {
+      push({ type: "addEvent", kind, date });
+      i = r.events.findIndex((e) => e.kind === kind);
+      found.push(`a ${kind}`);
+    }
+    if (i < 0) continue;
+    const patch: Record<string, string> = {};
+    if (date) patch.date = date;
+    const time = parseTime(p);
+    if (time) patch.time = time;
+    const venue = parseVenue(p);
+    if (venue) patch.venue = venue;
+    if (Object.keys(patch).length) {
+      push({ type: "setEvent", index: i, patch });
+      touched.add(i);
+      found.push(`the ${r.events[i].name.en} ${Object.keys(patch).join(" and ")}`);
+    }
+  }
+  // No event names at all: dates in order.
+  if (!touched.size) {
+    parseDates(clean, today).slice(0, r.events.length).forEach((date, i) => push({ type: "setEvent", index: i, patch: { date } }));
+    const time = parseTime(clean);
+    const venue = parseVenue(clean);
+    if (time || venue) push({ type: "setEvent", index: 0, patch: { ...(time ? { time } : {}), ...(venue ? { venue } : {}) } });
+    if (actions.length) found.push("dates and details");
   }
   const city = parseCity(clean);
-  if (city && city !== recipe.city) {
-    actions.push({ type: "setCity", city });
+  if (city && city !== r.city) {
+    push({ type: "setCity", city });
     found.push(city);
   }
-  const venue = parseVenue(clean);
-  if (venue) {
-    actions.push({ type: "setEvent", index: 0, patch: { venue } });
-    found.push(venue);
-  }
-  if (!actions.length)
-    return {
-      reply: `I read “${name}” but didn't spot names, dates or a city. Tell me what to take from it, or turn on the online assistant for richer help.`,
-      actions,
-      suggestions: [],
-    };
+  if (!actions.length) return { reply: `I read “${name}” but didn't spot names, dates or venues in it. Tell me what to take from it and I'll fill it in.`, actions, suggestions: [] };
+  const occ = parseOccasion(clean);
   return {
-    reply: `From “${name}” I filled in ${found.join(", ")}. Check the Words and Events tabs to fine-tune.${occ && occ !== recipe.occasion ? ` It looks like a ${occ}: say "make it a ${occ}" to switch.` : ""}`,
+    reply: `From “${name}” I filled in ${found.slice(0, 5).join(", ")}. Have a look at the Events tab to check.${occ && occ !== recipe.occasion ? ` It reads like a ${occ}: say “make it a ${occ}” to switch.` : ""}`,
     actions,
     suggestions: ["Formal wording", "Show me other styles"],
   };
