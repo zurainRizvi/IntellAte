@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { briefKey } from "@/editor/assistant/brief";
 import { submitCreation, type CreateState } from "./actions";
 
 export type BriefField =
@@ -11,7 +12,33 @@ export type BriefField =
 export function BriefForm({ kind, fields, submitLabel }: { kind: "cinematic" | "website"; fields: BriefField[]; submitLabel: string }) {
   const [state, action, pending] = useActionState<CreateState, FormData>(submitCreation, null);
   const [values, setValues] = useState<Record<string, string | string[]>>({});
+  const [fromChat, setFromChat] = useState(false);
   const set = (id: string, v: string | string[]) => setValues((s) => ({ ...s, [id]: v }));
+
+  // Filled in by the assistant: pick it up once, keeping only fields and choices this form has.
+  useEffect(() => {
+    const raw = sessionStorage.getItem(briefKey(kind));
+    if (!raw) return;
+    sessionStorage.removeItem(briefKey(kind));
+    let given: Record<string, unknown>;
+    try {
+      given = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    const clean: Record<string, string | string[]> = {};
+    for (const f of fields) {
+      const v = given[f.id];
+      if (f.type === "chips") {
+        const ok = (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === "string" && f.options.includes(x));
+        if (ok.length) clean[f.id] = f.multi ? ok : ok[0];
+      } else if (typeof v === "string" && v.trim()) clean[f.id] = v.slice(0, f.type === "textarea" ? 2000 : 200);
+    }
+    if (!Object.keys(clean).length) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage only exists in the browser, after the first render
+    setValues(clean);
+    setFromChat(true);
+  }, [kind, fields]);
   const brief = Object.fromEntries(Object.entries(values).filter(([, v]) => (Array.isArray(v) ? v.length : String(v).trim())));
 
   if (state?.ok) {
@@ -28,6 +55,11 @@ export function BriefForm({ kind, fields, submitLabel }: { kind: "cinematic" | "
 
   return (
     <form action={action} className="cx-brief">
+      {fromChat && (
+        <p className="cx-hint cx-brief-prefilled" role="status">
+          Filled in from your chat with the assistant. Check it, add what&apos;s missing, and send.
+        </p>
+      )}
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="brief" value={JSON.stringify(brief)} />
       {fields.map((f) =>

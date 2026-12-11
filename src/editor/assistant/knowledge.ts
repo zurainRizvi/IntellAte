@@ -204,7 +204,7 @@ export const TOPICS: Topic[] = [
 
 /** Things the editor doesn't make; the studio follows up (the visitor's words become a wish). */
 export const STUDIO_ONLY: [RegExp, string][] = [
-  [/\b(3d|three.?d|cinematic journey|walk.?through|drone)\b/i, "A 3D or cinematic film is made by the studio."],
+  [/\b(drone)\b/i, "Drone footage is filmed by the studio."],
   [/\b(website|web site|landing page|domain|microsite)\b/i, "Wedding websites are made by the studio."],
   [/\b(send|share|forward|whatsapp|bhej\w*)\b.{0,20}\b(all|every|each)\b.{0,15}\b(guests?|contacts?|people|relatives|family)\b|\b(all|every)\b.{0,15}\b(guests?|contacts?|relatives)\b.{0,20}\b(send|share|forward|whatsapp|bhej\w*)\b|\bguest list\b|\bbulk (send|message)|\bwhatsapp (blast|broadcast)\b/i, "Sending to your guest list is something the studio arranges."],
   [/\bprint(ed|ing)?\s+(?:\d+\s+)?(cards?|copies|invitations?|version)\b|\bprinted\b|\bpaper cards?\b|\bhard ?cop(y|ies)\b|\bcard stock\b/i, "Printed cards are arranged by the studio."],

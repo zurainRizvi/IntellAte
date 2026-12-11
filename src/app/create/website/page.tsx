@@ -13,6 +13,7 @@ export default function WebsiteBriefPage() {
       examples={[
         { label: "Classic", href: "https://northbeam-classic.vercel.app" },
         { label: "Bold", href: "https://northbeam-viking.vercel.app" },
+        { label: "Cinematic 3D", href: "https://northbeam-cinematic.vercel.app" },
       ]}
       submitLabel="Send my brief for a quote"
       fields={[

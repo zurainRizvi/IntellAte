@@ -8,6 +8,7 @@ import { darkWanted, parseCity, parseColours, parseDates, parseKind,
 import { mediaLibrary } from "../media";
 import { textEntries } from "../paths";
 import { composeCard, initialsOf, type Recipe } from "../recipe";
+import { briefFromChat, briefReply, WALKTHROUGH } from "./brief";
 import { OPENERS, pick, STUDIO_ONLY, TOPICS } from "./knowledge";
 import { recall, type Lesson } from "./learning";
 import { hasContact, normalize, stripContact, titleCase, urduNames } from "./language";
@@ -90,6 +91,13 @@ export function respondWithRules(message: string, recipe: Recipe, opts: RuleOpti
   const typed = selfCorrect(stripContact(raw));
   const original = opts.first ? typed : retract(typed);
   const s = selfCorrect(normalize(original));
+
+  // A 3D walkthrough (like Lantern Journey, or a tour of an office): the studio makes it, so hand over a filled-in brief.
+  if (WALKTHROUGH.test(s)) {
+    const brief = briefFromChat(s, original, recipe, !!opts.first, today);
+    const wish: EditorAction[] = opts.first ? [] : [{ type: "addWish", text: `3D walkthrough: ${original.trim().slice(0, 280)}` }];
+    return { reply: briefReply(brief, !!opts.first, s), actions: wish, suggestions: [], brief };
+  }
 
   // Small talk and questions on a fresh card are answered, not turned into a card.
   const topic = TOPICS.find((t) => t.when.test(s));

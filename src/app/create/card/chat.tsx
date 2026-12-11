@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUp, Cpu, Paperclip, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUp, Cpu, Paperclip, Sparkles } from "lucide-react";
+import { briefKey, type Brief } from "@/editor/assistant/brief";
 import { closeLesson, loadLessons, markUsed, noteChange, noteMiss } from "@/editor/assistant/learning";
 import { respondToDocument, respondWithRules } from "@/editor/assistant/rules";
 import type { AssistantReply, ChatMessage } from "@/editor/assistant/types";
@@ -10,7 +12,7 @@ import type { EditorAction } from "@/editor/actions";
 import type { Recipe } from "@/editor/recipe";
 import { ACCEPT, type UploadMeta } from "./uploads";
 
-type Bubble = ChatMessage & { directions?: string[] };
+type Bubble = ChatMessage & { directions?: string[]; brief?: Brief };
 
 const OPENERS = [
   "A calm navy and silver nikah for Amal and Hadi in Lahore on 15 October",
@@ -130,7 +132,7 @@ export function AssistantChat({
       const { errors } = onActions(answer.actions);
       if (errors.length) extra = ` (${errors.join(" ")})`;
     }
-    setMessages((m) => [...m, { role: "assistant", content: `${answer.reply}${extra}`, directions: answer.directions }]);
+    setMessages((m) => [...m, { role: "assistant", content: `${answer.reply}${extra}`, directions: answer.directions, brief: answer.brief }]);
     if (answer.suggestions?.length) setSuggestions(answer.suggestions.slice(0, 4));
     setBusy(false);
   }
@@ -155,6 +157,17 @@ export function AssistantChat({
         {messages.map((m, i) => (
           <div key={i} className={`cx-msg cx-msg-${m.role}`}>
             <p>{m.content}</p>
+            {m.brief && (
+              <Link
+                href={`/create/${m.brief.kind}`}
+                className="btn btn-primary cx-brief-link"
+                style={{ marginTop: "0.6rem", display: "inline-flex", gap: "0.35rem", alignItems: "center" }}
+                // The details travel in this tab only, never in the link.
+                onClick={() => sessionStorage.setItem(briefKey(m.brief!.kind), JSON.stringify(m.brief!.values))}
+              >
+                {m.brief.kind === "website" ? "Open the website brief" : "Open the 3D walkthrough brief"} <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            )}
             {m.directions && (
               <div className="cx-msg-dirs">
                 {m.directions.map((slug) => {

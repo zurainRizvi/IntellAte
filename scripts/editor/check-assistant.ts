@@ -58,6 +58,9 @@ const cases: Case[] = [
   ["only one event stays", () => say(wedding(), "cancel walima and baraat, only mehndi stays"), ({ r }) => r.events.length === 1 && r.events[0].kind === "mehndi"],
   ["light, not dark", () => say(wedding(), "the colours should be light not dark"), ({ r }) => r.palette.kind === "custom" && r.palette.mode === "light"],
   ["a retracted idea is dropped", () => say(wedding(), "put mehndi at the end, after walima? no actually just change its date to 22 nov"), ({ r }) => r.events.find((e) => e.kind === "mehndi")!.date === "2027-11-22" && r.events.length === 3],
+  ["walkthrough hands over a filled brief", () => say(wedding(), "can we also get a 3d walkthrough like lantern journey?"), ({ a }) => a.brief?.kind === "cinematic" && a.brief.values.name === "Ayaan & Zara" && a.brief.values.firstDate === "2027-11-19" && !(a.brief.values.extras as string[]).includes("Your names in lanterns")],
+  ["first message walkthrough doesn't build a card", () => chat("3D walkthrough invitation for Laraib and Hamid's nikah on 20 March 2027 in Lahore"), ({ a }) => a.brief?.kind === "cinematic" && !a.replace && a.brief.values.occasion === "Nikah"],
+  ["office tour goes to the website brief", () => chat("virtual tour of our office for Northgate Builders, Lahore"), ({ a }) => a.brief?.kind === "website" && a.brief.values.business === "Northgate Builders" && a.brief.values.style === "Cinematic 3D"],
   ["describe urdu script", () => chat("عائشہ اور عمر کا نکاح ۱۵ اکتوبر کو لاہور میں"), ({ r }) => r.occasion === "nikah" && r.city === "Lahore" && !!r.people.primary.ur],
 
   // ── Names ──
