@@ -36,7 +36,7 @@ export async function deliver(id: string, payload: Record<string, unknown>): Pro
     const text = await res.text();
     const delivered = res.ok && text.startsWith("ok");
     // The script's reply ("no" = secret mismatch, or Google's error page) says why; it never holds the secret.
-    if (!delivered) console.error(`[inbox] ${id} refused: ${res.status} ${text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200)}`);
+    if (!delivered) console.error(`[inbox] ${id} refused: ${res.status} ${text.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300)}`);
     return { delivered, stored };
   } catch (err) {
     console.error(`[inbox] ${id} failed: ${err instanceof Error ? err.message : String(err)}`);
