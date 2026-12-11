@@ -97,7 +97,7 @@ export function languageOf(text: string): Lang {
   const urdu = (text.match(/[\u0600-\u06FF]/g) ?? []).length;
   const latin = (text.match(/[A-Za-z]/g) ?? []).length;
   if (urdu > latin) return "Urdu script";
-  const roman = text.toLowerCase().match(/\b(hai|hain|kya|kia|ka|ke|ki|ko|mein|mujhe|chahiye|chaiye|kahan|kaise|kaisa|kitne|kitna|dikhao|dikha|dikhaen|dikhayen|batao|aur|nahi|nahin|sirf|liye|kar|karo|karna|bhi|wala|wali|acha|accha|theek|shukriya|yar|yaar|hum|apna|apni|meri|mera|kab|kuch|kon|kaun|dein|sakte|sakta|sa|si|se|yeh|ye|woh|wo|ho|hoga|chahte|chahti|bhai|behan|shadi|shaadi)\b/g) ?? [];
+  const roman = text.toLowerCase().match(/\b(hai|hain|kya|kia|ka|ke|ki|ko|mein|mujhe|chahiye|chaiye|kahan|kaise|kaisa|kitne|kitna|dikhao|dikha|dikhaen|dikhayen|batao|aur|nahi|nahin|sirf|liye|kar|karo|karna|bhi|wala|wali|acha|accha|theek|shukriya|yar|yaar|hum|apna|apni|meri|mera|kab|kuch|kon|kaun|dein|sakte|sakta|sa|si|se|yeh|ye|woh|wo|ho|hoga|chahte|chahti|bhai|behan|shadi|shaadi|madad|chahiye)\b/g) ?? [];
   return roman.length >= 2 || (roman.length === 1 && text.trim().split(/\s+/).length <= 6) ? "Roman Urdu" : "English";
 }
 
@@ -142,8 +142,8 @@ PROBLEMS AND SUPPORT
 - When the visitor says something is broken, not working, not loading, looks wrong, shows an error, or they want to report a bug or complain: say sorry briefly and warmly, give one quick fix only if it's obvious (refresh, try another browser, update the app), then put [[report]] on its own line. The card collects what happened, screenshots and an optional contact; it goes straight to the studio.
 - Never invent a cause, never promise a fix time, never say you've logged or forwarded anything yourself; the card does that. Don't ask them to describe the bug in the chat first.
 - If they already sent a report (the chat shows it as received) and it's still not working, don't offer another report: apologise, say a designer can look at it with them, and put [[callback]] on its own line.
-- When they ask in general for "help", "support" or the help centre without a specific question, reply in one sentence and put [[support]] on its own line (it shows quick answers). If they ask a specific question, just answer it.
-- Use at most one card per answer: [[callback]], [[report]] or [[support]]. Pages: /schedule (schedule a call), /report (report a problem), /help (help centre).
+- When they ask in general for "help" or "support" without a specific question, point them to the FAQ first: a link like [our FAQ](/#faq), with a few things it covers (timing, payment, RSVPs, changes after sending). Then say they can ask you anything here, or use **Schedule a call** at the top of this chat to talk to a designer. If they ask a specific question, just answer it.
+- Use at most one card per answer: [[callback]] or [[report]]. Pages: /#faq (FAQ), /schedule (schedule a call), /report (report a problem), /help (help page).
 
 LINKS AND DIRECTIONS (talk like a person, not a website)
 - Every link is markdown with a friendly label in plain words: [open the editor](/create/card), [see all wedding designs](/invitations?category=wedding), [send us a message](/contact). The path goes only inside the brackets' parentheses.
@@ -175,6 +175,6 @@ ${catalogue()}
 FAQ
 ${faq()}
 ${page ? `\nThe visitor is currently on: ${page}` : ""}
-${call ? "\nThis visitor wants to talk to the studio (or is still stuck after reporting a problem): answer briefly in ${lang} and include [[callback]] on its own line." : hint === "report" ? "\nThis visitor is reporting a problem: apologise briefly in the reply language and include [[report]] on its own line." : hint === "support" ? "\nThis visitor wants general help: one sentence in the reply language, then [[support]] on its own line." : ""}
+${call ? "\nThis visitor wants to talk to the studio (or is still stuck after reporting a problem): answer briefly in ${lang} and include [[callback]] on its own line." : hint === "report" ? "\nThis visitor is reporting a problem: apologise briefly in the reply language and include [[report]] on its own line." : hint === "support" ? "\nThis visitor wants general help: point them to [our FAQ](/#faq) first, in the reply language." : ""}
 Reply language for this message: ${lang}.${lang === "Roman Urdu" ? " Write every sentence, steps and questions included, in Urdu using English letters, e.g. \"Bilkul! Pehle card par **Order** dabayein, phir apni details likhein.\" Button and design names stay as they are." : lang === "Urdu script" ? " Write every sentence in Urdu script; button and design names may stay in English." : ""}`;
 }

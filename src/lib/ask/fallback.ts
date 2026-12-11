@@ -50,9 +50,9 @@ export function supportReply(kind: "report" | "support" | "callback", question: 
         "معذرت، آپ کو تکلیف ہوئی! نیچے بتا دیں کیا ہوا، یہ سیدھا اسٹوڈیو تک پہنچ جائے گا۔ اسکرین شاٹ ہو تو ضرور لگائیں۔\n[[report]]",
       )
     : t(
-        "Happy to help! Here are the answers people look for most, or just type your question.\n[[support]]",
-        "Zaroor madad karungi! Yeh woh sawal hain jo log sab se zyada poochte hain, ya apna sawal likh dein.\n[[support]]",
-        "ضرور مدد کروں گی! یہ وہ سوال ہیں جو لوگ سب سے زیادہ پوچھتے ہیں، یا اپنا سوال لکھ دیں۔\n[[support]]",
+        "Happy to help! Most answers are in [our FAQ](/#faq): how soon your invitation is ready, how to pay, RSVPs, and changing things after sending. Can't find yours? Just ask me here, or tap **Schedule a call** at the top of this chat to talk to a designer.",
+        "Zaroor madad karungi! Zyada tar jawab [hamare FAQ](/#faq) mein hain: card kitni jaldi tayyar hota hai, payment kaise hoti hai, RSVP, aur bhejne ke baad badlaav. Wahan na mile to mujh se yahin poochein, ya designer se baat ke liye is chat ke upar **Schedule a call** dabayein.",
+        "ضرور مدد کروں گی! زیادہ تر جواب [ہمارے سوال و جواب](/#faq) میں ہیں: کارڈ کتنی جلدی تیار ہوتا ہے، ادائیگی، آر ایس وی پی، اور بھیجنے کے بعد تبدیلی۔ وہاں نہ ملے تو مجھ سے یہیں پوچھیں، یا ڈیزائنر سے بات کے لیے اس چیٹ کے اوپر **Schedule a call** دبائیں۔",
       );
 }
 

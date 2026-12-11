@@ -5,21 +5,20 @@ import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CardWidget } from "@/lib/ask/knowledge";
 import { ProblemReport } from "@/components/support/problem-report";
-import { Icon, SupportHub } from "@/components/support/support-hub";
+import { Icon } from "@/components/support/icon";
 import { WidgetBoundary } from "@/components/support/widget-boundary";
 import { looksLikePath, pageName } from "@/lib/support/pages";
 import { PENDING } from "./ask-launcher";
 import { CallRequest, type CallDone } from "./call-request";
 
 /** The cards Noor can put in the chat, and the line she introduces each with. */
-type Widget = "callback" | "report" | "support";
+type Widget = "callback" | "report";
 const WIDGETS: Record<Widget, { intro: string; href: string; label: string }> = {
   callback: { intro: "Of course! A designer can call you at a time that suits you. Pick a slot below.", href: "/schedule", label: "Schedule a call" },
   report: { intro: "Sorry about that. Tell me what went wrong and it goes straight to the studio.", href: "/report", label: "Report a problem" },
-  support: { intro: "Here are the answers people look for most.", href: "/help", label: "Help & support" },
 };
-const MARK = /\[\[(callback|report|support)(?:-done:([^\]]*))?\]\]/;
-const ANY_MARK = /\[\[(?:callback|report|support)[^\]]*\]\]/g;
+const MARK = /\[\[(callback|report)(?:-done:([^\]]*))?\]\]/;
+const ANY_MARK = /\[\[(?:callback|report|support)[^\]]*\]\]/g; // [[support]] was the old help card: dropped
 
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -131,7 +130,7 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
   // One open card of each kind: the latest unsent one. Older unsent ones are hidden.
   const live = useMemo<Record<Widget, number>>(() => {
     const last = (w: Widget) => messages.findLastIndex((m) => m.role === "assistant" && m.content.includes(`[[${w}]]`));
-    return { callback: last("callback"), report: last("report"), support: last("support") };
+    return { callback: last("callback"), report: last("report") };
   }, [messages]);
   const shown = (m: Msg, i: number) =>
     (Object.keys(live) as Widget[]).reduce((text, w) => (i === live[w] ? text : text.replaceAll(`[[${w}]]`, "")), m.content);
@@ -209,10 +208,6 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
           <Icon d="M12 3 2 20h20L12 3zm0 6v5m0 3v.5" />
           <span>Report a problem</span>
         </button>
-        <button type="button" onClick={() => offer("support")} disabled={busy}>
-          <Icon d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm-2.5-11.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1v.5m0 3v.5" />
-          <span>Help & support</span>
-        </button>
       </nav>
 
       <div className="ask-list" ref={listRef} role="log" aria-live="polite" aria-busy={busy}>
@@ -236,7 +231,7 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
                             done={done ? callDoneOf(done) : null}
                             onDone={(d) => markDone(i, "callback", `${d.id}|${d.when}|${d.how}`)}
                           />
-                        ) : w === "report" ? (
+                        ) : (
                           <ProblemReport
                             page={pathname ?? ""}
                             place={pageName(pathname ?? "/", (slug) => cards.get(slug)?.title)}
@@ -244,8 +239,6 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
                             done={done ? { id: done } : null}
                             onDone={(d) => markDone(i, "report", d.id)}
                           />
-                        ) : (
-                          <SupportHub onAsk={send} onFollow={onFollow} />
                         )}
                       </div>
                     </WidgetBoundary>
@@ -352,7 +345,7 @@ function Answer({
     else if (line) blocks.push({ kind: "text", lines: [line] });
   };
   for (const raw of clean.split("\n")) {
-    // A support card ([[callback]], [[report]], [[support]]) or its confirmation ([[report-done:…]]). One per answer.
+    // A support card ([[callback]], [[report]]) or its confirmation ([[report-done:…]]). One per answer.
     const mark = raw.match(MARK);
     let line = raw;
     if (mark && mark.index !== undefined) {

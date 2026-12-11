@@ -25,7 +25,7 @@ const inFrame = () => {
 export const PENDING = "ask:card";
 
 /** Opens Noor from anywhere on the site, optionally with a support card. */
-export function openNoor(card?: "callback" | "report" | "support") {
+export function openNoor(card?: "callback" | "report") {
   window.dispatchEvent(new CustomEvent("noor:open", { detail: { card } }));
 }
 
