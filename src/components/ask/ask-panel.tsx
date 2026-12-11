@@ -107,8 +107,18 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
   useEffect(() => () => abortRef.current?.abort(), []);
 
   /** Adds Noor's call card without asking the model (the header button). */
+  // Only one call card is ever open: the latest unsent one. Older unsent ones are hidden.
+  const liveCall = messages.findLastIndex((m) => m.role === "assistant" && m.content.includes("[[callback]]"));
+
   const offerCall = () => {
     if (busy) return;
+    if (liveCall >= 0) {
+      // Already open: bring it into view instead of adding another.
+      const card = listRef.current?.querySelector<HTMLElement>(".call-card:not(.call-done)");
+      card?.scrollIntoView({ behavior: "smooth", block: "center" });
+      card?.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true });
+      return;
+    }
     setMessages((list) => [
       ...list,
       { role: "assistant", content: "Of course! A designer can call you at a time that suits you. Pick a slot below.\n[[callback]]" },
@@ -172,7 +182,7 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
             {m.role === "assistant" ? (
               m.content ? (
                 <Answer
-                  text={m.content}
+                  text={i === liveCall ? m.content : m.content.replaceAll("[[callback]]", "")}
                   cards={cards}
                   streaming={busy && i === messages.length - 1}
                   onFollow={onFollow}
