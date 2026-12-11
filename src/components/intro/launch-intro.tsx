@@ -85,6 +85,10 @@ export function LaunchIntro() {
       const fade = reason === "ended" ? DISSOLVE_MS : SKIP_FADE_MS;
       layer.style.transition = `opacity ${fade}ms cubic-bezier(.4,0,.2,1)`;
       layer.style.opacity = "0";
+      // While it dissolves, the overlay is decoration only: clicks and hit-testing
+      // (screen readers, audits) go straight to the page underneath.
+      layer.style.pointerEvents = "none";
+      layer.setAttribute("aria-hidden", "true");
       setStatus(reason === "ended" ? "Intro finished." : "Intro skipped.");
       window.setTimeout(() => {
         setActive(false);

@@ -2031,6 +2031,11 @@ html[data-intro="play"] .launch,
 html[data-intro="play"] body {
   overflow: hidden;
 }
+/* While the film plays, the page under it is covered: keep it out of tab order and the accessibility tree. */
+html[data-intro="play"] main,
+html[data-intro="play"] footer {
+  visibility: hidden;
+}
 .launch-video {
   position: absolute;
   inset: 0;
