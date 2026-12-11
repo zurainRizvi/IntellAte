@@ -33,8 +33,13 @@ export async function deliver(id: string, payload: Record<string, unknown>): Pro
       cache: "no-store",
     });
     // Apps Script answers 200 even when it refuses; it says "ok" only when the row and email are done.
-    return { delivered: res.ok && (await res.text()).startsWith("ok"), stored };
-  } catch {
+    const text = await res.text();
+    const delivered = res.ok && text.startsWith("ok");
+    // The script's reply ("no" = secret mismatch, or Google's error page) says why; it never holds the secret.
+    if (!delivered) console.error(`[inbox] ${id} refused: ${res.status} ${text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200)}`);
+    return { delivered, stored };
+  } catch (err) {
+    console.error(`[inbox] ${id} failed: ${err instanceof Error ? err.message : String(err)}`);
     return { delivered: false, stored };
   }
 }
