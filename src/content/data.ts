@@ -543,7 +543,7 @@ export const faqs: Faq[] = [
   { q: "Can guests RSVP, and where do I see the replies?", a: "Guests reply inside the card. You get a private response list you can check any time, with guest counts and messages." },
   { q: "Can it be in both English and Urdu?", a: "Every wedding and life-event design can switch between English and Urdu with one tap, including right-to-left layout." },
   { q: "Can I change things after sending?", a: "Yes — your link stays the same and updates in place, so a venue or time change never means resending." },
-  { q: "Can I edit the card myself?", a: "Today you fill in your details and preview them live before ordering. A full self-serve editor is on its way." },
+  { q: "Can I edit the card myself?", a: "Yes. In the Create your own editor you describe your event, then change the words, colours, fonts, opening animation, music and photos on a live phone, and send it for a quote when you love it." },
   { q: "Can I add my own photos, videos or GIFs?", a: "Yes. Send us your couple photos, a pre-wedding video, family pictures, GIFs, a voice note — anything you imagine — and our studio builds them into your card: a photo story, a video moment, a GIF on the welcome screen. It's included with every card." },
   { q: "How is a card priced?", a: "By the number of events. One event is PKR 10,000, two events PKR 20,000, and a three-event wedding (Mehndi, Baraat and Walima) PKR 30,000. Lantern Journey, our cinematic 3D wedding, is PKR 25,000 at launch (regular PKR 40,000). 3D tours and websites are quoted per project." },
   { q: "How do I pay?", a: "We confirm your order on WhatsApp or email and share payment details. Nothing is charged on this website." },

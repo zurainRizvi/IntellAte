@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
+import { AskLauncher } from "@/components/ask/ask-launcher";
 import { WhatsAppFab } from "@/components/store/whatsapp-fab";
 import { getProfile } from "@/content";
 import { bootScript } from "@/lib/boot-script";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         {children}
         <WhatsAppFab />
+        <AskLauncher />
       </body>
     </html>
   );
