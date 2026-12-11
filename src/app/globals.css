@@ -1922,3 +1922,10 @@ html[data-intro="reveal"] .scroll-hint {
     transition: none;
   }
 }
+
+/* Sections below the journey skip layout and paint until they near the screen.
+   Jumping to an anchor sets data-cv="off" first (boot script), so positions are exact. */
+html:not([data-cv="off"]) .sf-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

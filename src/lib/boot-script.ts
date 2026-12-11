@@ -46,6 +46,10 @@ var s={scene:live?'live':'static',intro:play?'play':'done',reducedMotion:rm,stat
 window.__intellateBoot=s;
 d.setAttribute('data-js','');d.setAttribute('data-scene',s.scene);d.setAttribute('data-intro',s.intro);
 if(rm)d.setAttribute('data-motion','reduce');
+var cvOff=function(){d.setAttribute('data-cv','off');};
+if(location.hash)cvOff();
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*="#"]');if(a)cvOff();},true);
+window.addEventListener('hashchange',cvOff);
 })();`;
 
 export function applyBootAttributes(s: BootState) {

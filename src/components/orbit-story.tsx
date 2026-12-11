@@ -89,6 +89,22 @@ function Chapter({
 /* ------------------------------------------------------- chapter films */
 
 /**
+ * True once the visitor scrolls, taps or presses a key. The films wait for it,
+ * so a page that is only loading never spends bandwidth or CPU on video.
+ */
+function useEngaged() {
+  const [engaged, setEngaged] = useState(false);
+  useEffect(() => {
+    if (engaged) return;
+    const on = () => setEngaged(true);
+    const events = ["scroll", "pointerdown", "keydown", "touchstart", "wheel"] as const;
+    events.forEach((e) => window.addEventListener(e, on, { once: true, passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, on));
+  }, [engaged]);
+  return engaged;
+}
+
+/**
  * A short, muted, looping film per chapter (made in film/src/chapters). It only
  * loads once its chapter has been active and only plays while it is.
  */
@@ -114,12 +130,13 @@ function ChapterFilm({
     io.observe(v);
     return () => io.disconnect();
   }, [near]);
+  const engaged = useEngaged();
   useEffect(() => {
-    if (active && !armed) {
+    if (active && engaged && !armed) {
       const id = window.setTimeout(() => setArmed(true), 0);
       return () => window.clearTimeout(id);
     }
-  }, [active, armed]);
+  }, [active, engaged, armed]);
   useEffect(() => {
     const v = ref.current;
     if (!v || !armed) return;
