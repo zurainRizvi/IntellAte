@@ -14,6 +14,7 @@ import { DesignCard } from "@/components/design-card";
 import { JourneyTimeline } from "@/components/journey-timeline";
 import { BootAttributes, PauseMotionButton } from "@/components/motion-controls";
 import { SceneMount } from "@/components/scene-mount";
+import { LaunchIntro, ReplayIntroButton } from "@/components/intro/launch-intro";
 import { OrbitStory } from "@/components/orbit-story";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -31,6 +32,7 @@ export default function Home() {
 
   return (
     <>
+      <LaunchIntro />
       <BootAttributes />
       <SiteHeader profile={profile} navigation={getNavigation()} />
       <main id="main">
@@ -62,6 +64,7 @@ export default function Home() {
             </p>
 
             <div className="stage-controls live-only">
+              <ReplayIntroButton className="text-control" />
               <PauseMotionButton className="text-control" />
             </div>
 

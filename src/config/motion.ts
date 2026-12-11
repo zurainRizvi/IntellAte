@@ -16,8 +16,9 @@ export type CameraPose = {
 export type Layout = "desktop" | "mobile";
 
 /**
- * `match` is the calibrated side-view framing used as the mid-point of the
- * arrival → hero camera path (core near centre, major axis rising upper-right).
+ * `match` reproduces the last frame of the launch film at height-fit framing
+ * (core at 52.4% / 55.8% of the portrait frame, major axis rising upper-right),
+ * so the film can dissolve straight into the live galaxy.
  */
 const matchPose: CameraPose = {
   inclination: 73,
@@ -48,6 +49,8 @@ export const motion = {
   fov: 50,
   /** Side approach into the hero framing on first paint. */
   arrivalSeconds: 3.4,
+  /** After the launch film ends, glide from its last frame into the hero framing. */
+  settleSeconds: 2.6,
   /** Scroll length of the journey stage, in viewport heights. */
   stageLengthVh: 560,
   /** Camera damping toward the scroll target (higher settles faster). */

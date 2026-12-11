@@ -9,15 +9,25 @@ export const sceneState = {
   /** 0..1 growth of the smoke branch. Written by ScrollTrigger. */
   branch: 0,
   paused: false,
-  /** Side-approach entrance into the hero framing. */
-  entrance: null as null | { kind: "arrival" | "none"; startedAt: number },
+  /**
+   * How the camera reaches the hero framing. `settle` glides from the intro
+   * film's last frame (the `match` pose); `arrival` is the side approach used
+   * when there is no film or it was skipped.
+   */
+  entrance: null as null | { kind: "arrival" | "settle" | "none"; startedAt: number },
 };
 
 export function beginArrival() {
   sceneState.entrance = { kind: "arrival", startedAt: performance.now() };
 }
 
+export function beginEntrance(kind: "arrival" | "settle") {
+  sceneState.entrance = { kind, startedAt: performance.now() };
+}
+
 export const sceneEvents = {
+  introEnd: "intellate:intro-end",
+  introReplay: "intellate:intro-replay",
   sceneFallback: "intellate:scene-fallback",
   motionPause: "intellate:motion-pause",
 } as const;
