@@ -562,10 +562,7 @@ export function SendPanel({
             ))}
           </div>
         </div>
-        <label className="cx-field">
-          <span className="cx-label">Anything else?</span>
-          <textarea name="notes" rows={3} maxLength={4000} placeholder="Timings, songs you love, how many guests…" />
-        </label>
+        <NotesWithIdeas />
         <label className="cx-hp" aria-hidden="true">
           Website <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
@@ -595,5 +592,35 @@ export function FileProgressList({ progress, finished }: { progress: FileProgres
       ))}
       {finished && !progress.some((p) => p.error) && <li className="cx-hint">All files sent.</li>}
     </ul>
+  );
+}
+
+/** Ideas a buyer can tap into their notes: a start, not a menu. */
+const NOTE_IDEAS = [
+  "A live stream of the nikah",
+  "A voice note from family",
+  "Our own video",
+  "A photo story of how we met",
+  "Our song as it opens",
+  "A letter from our parents",
+  "A 3D walk-through of the venue",
+];
+
+function NotesWithIdeas() {
+  const [notes, setNotes] = useState("");
+  const add = (idea: string) => setNotes((n) => (n.includes(idea) ? n : n.trim() ? `${n.trim()}\n${idea}` : idea));
+  return (
+    <div className="cx-field">
+      <label className="cx-label" htmlFor="cx-notes">Anything else?</label>
+      <p className="cx-note-ideas-hint">Tap an idea to add it, or write your own. If you can imagine it, we can build it.</p>
+      <div className="cx-note-ideas">
+        {NOTE_IDEAS.map((idea) => (
+          <button key={idea} type="button" className="cx-note-idea" aria-pressed={notes.includes(idea)} onClick={() => add(idea)}>
+            + {idea}
+          </button>
+        ))}
+      </div>
+      <textarea id="cx-notes" name="notes" rows={4} maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Timings, songs you love, how many guests, anything you dream up…" />
+    </div>
   );
 }

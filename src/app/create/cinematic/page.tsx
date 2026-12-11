@@ -17,10 +17,10 @@ export default function CinematicBriefPage() {
         { id: "occasion", label: "Occasion", type: "chips", options: ["Wedding", "Nikah", "Engagement", "Anniversary", "Birthday", "Business event"] },
         { id: "events", label: "Events to include", type: "chips", multi: true, options: ["Mehndi", "Baraat", "Walima", "Nikah", "Dholki", "Reception", "Other"] },
         { id: "firstDate", label: "First event date", type: "date" },
-        { id: "places", label: "Places and moments", type: "textarea", placeholder: "Where it happens, what guests should walk through, moments that matter to you…" },
+        { id: "places", label: "Places and moments", type: "textarea", placeholder: "A real venue, your home, or a place that doesn't exist yet. What guests walk through, moments that matter to you…" },
         { id: "mood", label: "Feeling", type: "chips", multi: true, options: ["Royal", "Dreamy", "Traditional", "Modern", "Playful", "Calm"] },
         { id: "colours", label: "Colours you love", type: "text", placeholder: "e.g. deep maroon and antique gold" },
-        { id: "extras", label: "Would you like", type: "chips", multi: true, options: ["Ambient sound", "Your names in lanterns", "RSVP inside", "Urdu & English", "Characters"] },
+        { id: "extras", label: "Would you like", type: "chips", multi: true, options: ["Ambient sound", "Your names in lanterns", "RSVP inside", "Urdu & English", "Characters", "Live stream", "Voice notes", "Your own videos", "Something we dream up together"] },
         { id: "needBy", label: "Needed by", type: "date", hint: "3D work usually takes a few weeks. We'll confirm timing with you." },
       ]}
     />

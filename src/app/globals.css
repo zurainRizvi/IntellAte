@@ -1643,6 +1643,29 @@ body:has(.noor-card) .sf-wa { display: none; }
 @media (max-width: 960px) {
   .cx-chooser { grid-template-columns: 1fr; max-width: 34rem; }
 }
+
+/* Ideas you can add: silent loops of ideas inside real cards, in a row that scrolls on small screens. */
+.cx-ideas { margin-top: 7rem; }
+.cx-ideas-title {
+  margin-top: 0.9rem; max-width: 40rem; font-family: var(--font-serif); font-weight: 400;
+  font-size: clamp(2rem, 4.2vw, 3.4rem); line-height: 1.02; letter-spacing: -0.015em; color: var(--ink-strong);
+}
+.cx-ideas-title em { font-style: italic; color: var(--accent-ink); }
+.cx-ideas-lead { margin-top: 1.1rem; max-width: 38rem; line-height: 1.65; color: var(--ink-soft); }
+.cx-ideas-row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(12.5rem, 1fr); gap: 1.5rem;
+  margin: 2.75rem 0 0; padding: 0 0 1.25rem; list-style: none;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin;
+}
+.cx-idea { display: flex; flex-direction: column; gap: 0.45rem; scroll-snap-align: start; }
+.cx-idea-phone { width: 100%; max-width: 13rem; margin-bottom: 0.9rem; }
+.cx-idea-video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.cx-idea-title { font-family: var(--font-serif); font-weight: 400; font-size: 1.35rem; color: var(--ink-strong); }
+.cx-idea-copy { font-size: 0.9rem; line-height: 1.55; color: var(--ink-soft); max-width: 15rem; }
+@media (max-width: 767px) {
+  .cx-ideas { margin-top: 4.5rem; }
+  .cx-ideas-row { grid-auto-columns: 62%; gap: 1.1rem; margin-inline: calc(-1 * var(--page-gutter, 1.25rem)); padding-inline: var(--page-gutter, 1.25rem); scroll-padding-inline: var(--page-gutter, 1.25rem); }
+}
 @media (max-width: 767px) {
   .cx-chooser-page { padding-top: 9rem; }
   .cx-chooser { margin-top: 2.5rem; }
@@ -2983,3 +3006,14 @@ html[data-motion="reduce"] .ia-logo.is-animated *::after { animation: none !impo
 .legal-body strong { color: var(--ink-strong); font-weight: 500; }
 .legal-body a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
 .legal-body code { font-size: 0.9em; padding: 0.05em 0.35em; border-radius: 0.3rem; background: rgb(var(--ink-rgb) / 0.08); }
+
+/* Card editor: idea chips that fill the order notes. */
+.cx-note-ideas-hint { margin: 0.2rem 0 0.6rem; font-size: 0.82rem; color: var(--color-muted); }
+.cx-note-ideas { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.7rem; }
+.cx-note-idea {
+  padding: 0.4rem 0.8rem; border-radius: 999px; font-size: 0.8rem; color: var(--ink-soft);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14); background: transparent; cursor: pointer;
+  transition: border-color 200ms ease, color 200ms ease, background 200ms ease;
+}
+.cx-note-idea:hover { border-color: rgb(var(--accent-rgb) / 0.5); color: var(--ink-strong); }
+.cx-note-idea[aria-pressed="true"] { border-color: var(--accent-ink); color: var(--accent-ink); background: rgb(var(--accent-rgb) / 0.08); }

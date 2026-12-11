@@ -5,6 +5,7 @@ import { getDesign, getNavigation, getProfile } from "@/content";
 import { DesignCover, PhoneFrame, paletteVars } from "@/components/store/primitives";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { IdeaGallery } from "./idea-gallery";
 
 export const metadata: Metadata = {
   title: "Create your own · IntellAte",
@@ -90,6 +91,7 @@ export default function CreatePage() {
             );
           })}
         </ol>
+        <IdeaGallery />
       </main>
       <SiteFooter profile={profile} />
     </>
