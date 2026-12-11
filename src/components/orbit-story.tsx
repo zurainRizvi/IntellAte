@@ -159,7 +159,7 @@ function ChapterFilm({
       <video
         ref={ref}
         src={armed ? `/orbit/${name}.mp4` : undefined}
-        poster={near || armed ? `/orbit/${name}.jpg` : undefined}
+        poster={near || armed ? `/orbit/${name}.webp` : undefined}
         muted
         loop
         playsInline

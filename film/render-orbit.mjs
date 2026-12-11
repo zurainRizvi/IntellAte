@@ -16,5 +16,7 @@ for (const [id, name, posterFrame] of films) {
   const run = (args) => execFileSync("npx", ["remotion", ...args, "--log=error"], { stdio: "inherit" });
   run(["render", "src/index.ts", id, `${out}${name}.mp4`, "--codec=h264", "--crf=23", "--x264-preset=slow", "--pixel-format=yuv420p", "--muted"]);
   run(["still", "src/index.ts", id, `${out}${name}.jpg`, `--frame=${posterFrame}`, "--image-format=jpeg", "--jpeg-quality=82"]);
+  // The site serves the WebP; the JPEG stays as the source still.
+  run(["node", "-e", `require('sharp')('${out}${name}.jpg').webp({quality:78}).toFile('${out}${name}.webp')`]);
   console.log("rendered", name);
 }

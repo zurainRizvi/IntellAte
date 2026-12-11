@@ -21,7 +21,7 @@ export function CinematicFeature({ design, index }: { design: Design; index: num
 
   return (
     <article className={`sf-cine${index % 2 ? " is-flipped" : ""}`} style={paletteVars(design)}>
-      <button type="button" className="sf-cine-screen" onClick={launch} disabled={!src} aria-label={`Launch ${design.title}`}>
+      <button type="button" className="sf-cine-screen" onClick={launch} disabled={!src}>
         {design.poster ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={smallPoster(design.poster)} alt="" className="sf-cine-img" loading="lazy" decoding="async" />
@@ -34,7 +34,7 @@ export function CinematicFeature({ design, index }: { design: Design; index: num
           </span>
         )}
         <span className="sf-cine-bars" aria-hidden="true" />
-        <span className="sf-cine-title" aria-hidden="true">
+        <span className="sf-cine-title">
           <span className="sf-cine-chapter">{String(index + 1).padStart(2, "0")} · Cinematic</span>
           {design.title}
         </span>
