@@ -37,7 +37,7 @@ export default function Home() {
     <>
       <LaunchIntro />
       <BootAttributes />
-      <SiteHeader profile={profile} navigation={getNavigation()} />
+      <SiteHeader profile={profile} navigation={getNavigation()} animateLogo />
       <main id="main">
         <section id="journey" className="stage" aria-labelledby="hero-title">
           <div className="stage-view">

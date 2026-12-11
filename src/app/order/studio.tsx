@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLeadEvent } from "@/components/tracking/meta-pixel";
 import Link from "next/link";
 import { Lock, RotateCcw } from "lucide-react";
 import type { Design, Tier, TierSlug } from "@/content/schema";
@@ -49,6 +50,7 @@ export function OrderStudio({ design, base, tiers, contact }: Props) {
   const [restored, setRestored] = useState(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [state, formAction, pending] = useActionState<OrderActionState, FormData>(submitOrderRequest, null);
+  useLeadEvent(state?.ok ? state.id : null, "order");
 
   // Restore a saved draft (validated) once on mount.
   useEffect(() => {

@@ -1,23 +1,26 @@
 import Link from "next/link";
 import type { NavItem, Profile } from "@/content/schema";
 import { ThemeToggle } from "./theme-toggle";
+import { Logo } from "./brand/logo";
 
 export function SiteHeader({
   profile,
   navigation,
   ctaHref = "/create",
   ctaLabel = "Create your own",
+  animateLogo = false,
 }: {
   profile: Profile;
   navigation: NavItem[];
   ctaHref?: string;
   ctaLabel?: string;
+  /** Play the logo animation once (home page only). */
+  animateLogo?: boolean;
 }) {
   return (
     <header className="site-header">
       <Link href="/" className="wordmark" aria-label={`${profile.brand} — home`}>
-        <span className="wordmark-brand">{profile.brand}</span>
-        <span className="wordmark-tagline">{profile.tagline}</span>
+        <Logo animate={animateLogo} />
       </Link>
       <nav aria-label="Primary" className="site-nav">
         <ul>

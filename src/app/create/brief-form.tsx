@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { useLeadEvent } from "@/components/tracking/meta-pixel";
 import { Paperclip, Trash2 } from "lucide-react";
 import { briefKey } from "@/editor/assistant/brief";
 import { submitCreation, type CreateState } from "./actions";
@@ -19,6 +20,7 @@ export type BriefField =
 /** A short brief for work the studio makes (cinematic 3D, websites). Ends in a quote request. */
 export function BriefForm({ kind, fields, submitLabel }: { kind: "cinematic" | "website"; fields: BriefField[]; submitLabel: string }) {
   const [state, action, pending] = useActionState<CreateState, FormData>(submitCreation, null);
+  useLeadEvent(state?.ok ? state.id : null, "brief");
   const [values, setValues] = useState<Record<string, string | string[]>>({});
   const [fromChat, setFromChat] = useState(false);
   const set = (id: string, v: string | string[]) => setValues((s) => ({ ...s, [id]: v }));

@@ -2658,3 +2658,117 @@ html[data-intro="reveal"] .scroll-hint {
 .call-ref { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; }
 .call-done p { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .call-done { animation: none; } }
+
+/* ---------------------------------------------------------------- Logo
+ * Resting styles are the finished pose; .is-animated plays the intro once:
+ * the A turns into play (0.3–1.2s), the name is written (1.25–1.95s), the
+ * tagline is typed (2–2.8s). Paused while the launch film covers the page. */
+.ia-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  line-height: 1.05;
+}
+.ia-mark {
+  height: 3rem;
+  width: auto;
+  flex: none;
+  color: var(--ink);
+  overflow: visible;
+}
+.ia-turn {
+  transform-box: view-box;
+  transform-origin: 100px 95px;
+}
+.ia-turn { transform: rotate(90deg); }
+.ia-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.ia-name,
+.ia-tag {
+  position: relative;
+  width: fit-content;
+}
+.ia-name {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 2.6vw, 2.35rem);
+  letter-spacing: -0.01em;
+}
+.ia-gold { color: var(--accent); }
+.ia-tag {
+  font-family: var(--font-serif);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+.ia-name > span,
+.ia-tag > span { display: inline-block; }
+.ia-name::after,
+.ia-tag::after {
+  content: "";
+  position: absolute;
+  top: 0.12em;
+  bottom: 0.06em;
+  left: 100%;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0;
+}
+.ia-tag::after { width: 1.5px; }
+
+.ia-logo.is-animated .ia-turn { animation: ia-turn 0.9s linear 0.3s both; }
+.ia-logo.is-animated .ia-tri { animation: ia-close 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both; }
+.ia-logo.is-animated .ia-name > span { animation: ia-write 0.7s cubic-bezier(0.65, 0, 0.35, 1) 1.25s both; }
+.ia-logo.is-animated .ia-name::after { animation: ia-caret 0.7s cubic-bezier(0.65, 0, 0.35, 1) 1.25s both; }
+.ia-logo.is-animated .ia-tag > span { animation: ia-write 0.8s cubic-bezier(0.45, 0, 0.55, 1) 2s both; }
+.ia-logo.is-animated .ia-tag::after { animation: ia-caret 0.8s cubic-bezier(0.45, 0, 0.55, 1) 2s both; }
+html[data-intro="play"] .ia-logo.is-animated *,
+html[data-intro="play"] .ia-logo.is-animated *::after { animation-play-state: paused; }
+
+/* Eased turn, sampled: at each angle the A shrinks just enough to stay inside the I's height
+   (generated; ease-in-out cubic over 0.9s). */
+@keyframes ia-turn {
+  0% { transform: rotate(0.00deg) scale(1.0000); }
+  5% { transform: rotate(0.05deg) scale(1.0000); }
+  10% { transform: rotate(0.36deg) scale(1.0000); }
+  15% { transform: rotate(1.21deg) scale(1.0000); }
+  20% { transform: rotate(2.88deg) scale(1.0000); }
+  25% { transform: rotate(5.62deg) scale(0.9790); }
+  30% { transform: rotate(9.72deg) scale(0.9230); }
+  35% { transform: rotate(15.43deg) scale(0.8616); }
+  40% { transform: rotate(23.04deg) scale(0.8030); }
+  45% { transform: rotate(32.81deg) scale(0.7566); }
+  50% { transform: rotate(45.00deg) scale(0.7335); }
+  55% { transform: rotate(57.20deg) scale(0.7445); }
+  60% { transform: rotate(66.96deg) scale(0.7792); }
+  65% { transform: rotate(74.56deg) scale(0.8258); }
+  70% { transform: rotate(80.28deg) scale(0.8754); }
+  75% { transform: rotate(84.38deg) scale(0.9207); }
+  80% { transform: rotate(87.12deg) scale(0.9566); }
+  85% { transform: rotate(88.79deg) scale(0.9809); }
+  90% { transform: rotate(89.64deg) scale(0.9942); }
+  95% { transform: rotate(89.95deg) scale(0.9993); }
+  100% { transform: rotate(90.00deg) scale(1.0000); }
+}
+/* Legs are 201.3 long (shown as 200.5 so no corner join peeks out), the base 90: show the legs, then draw the base; a zero gap at the end keeps the corner join clean. */
+@keyframes ia-close { from { stroke-dasharray: 200.5 400; } to { stroke-dasharray: 300 0; } }
+@keyframes ia-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ia-caret {
+  0% { left: 0; opacity: 1; }
+  99% { left: 100%; opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ia-logo.is-animated *,
+  .ia-logo.is-animated *::after { animation: none !important; }
+}
+html[data-motion="reduce"] .ia-logo.is-animated *,
+html[data-motion="reduce"] .ia-logo.is-animated *::after { animation: none !important; }
+@media (max-width: 767px) {
+  .ia-logo { gap: 0.45rem; }
+  .ia-mark { height: 1.9rem; }
+  .ia-name { font-size: clamp(1.3rem, 5.6vw, 1.7rem); }
+  .ia-tag { font-size: clamp(0.52rem, 2.4vw, 0.64rem); letter-spacing: 0; }
+}

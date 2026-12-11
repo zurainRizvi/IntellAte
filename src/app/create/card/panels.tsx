@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { useLeadEvent } from "@/components/tracking/meta-pixel";
 import { Check, Pause, Play, Plus, Trash2 } from "lucide-react";
 import { cardConfigs } from "@/cards";
 import type { Design } from "@/content/schema";
@@ -458,6 +459,7 @@ export function SendPanel({
   uploads: { items: UploadMeta[]; blobFor: (id: string) => Promise<Blob | undefined> };
 }) {
   const [state, action, pending] = useActionState<CreateState, FormData>(submitCreation, null);
+  useLeadEvent(state?.ok ? state.id : null, "custom card");
   const sendable = uploads.items.map((u) => ({ id: u.id, name: u.name, type: u.type, size: u.size, blob: () => uploads.blobFor(u.id) }));
   const sent = useSendFiles(state?.ok ? state.id : null, state?.ok ? state.uploads : [], sendable);
   const [link, setLink] = useState("");

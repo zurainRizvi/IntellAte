@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { submitOrderRequest, type OrderActionState } from "./actions";
 import type { Occasion } from "@/content/schema";
 import { FollowUpChoice } from "@/components/store/follow-up-choice";
+import { useLeadEvent } from "@/components/tracking/meta-pixel";
 
 const initialState: OrderActionState = null;
 
@@ -13,6 +14,7 @@ export function OrderForm({ occasions, defaultOccasion }: { occasions: Occasion[
   const source = "custom";
   const router = useRouter();
   const [state, formAction, pending] = useActionState(submitOrderRequest, initialState);
+  useLeadEvent(state?.ok ? state.id : null, "custom order");
 
   useEffect(() => {
     if (state?.ok) {

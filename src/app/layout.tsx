@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
 import { AskLauncher } from "@/components/ask/ask-launcher";
 import { WhatsAppFab } from "@/components/store/whatsapp-fab";
+import { AttributionCapture } from "@/components/tracking/attribution-capture";
+import { MetaPixel } from "@/components/tracking/meta-pixel";
 import { getProfile } from "@/content";
 import { bootScript } from "@/lib/boot-script";
 import { SITE_URL } from "@/lib/site";
@@ -50,6 +52,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <WhatsAppFab />
         <AskLauncher />
+        <AttributionCapture />
+        <MetaPixel />
       </body>
     </html>
   );

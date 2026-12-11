@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { attributionLine, readAttribution } from "@/lib/attribution";
 
 /**
  * Where visitor requests go. The site never shows the owner's contact details:
@@ -10,7 +11,11 @@ import path from "node:path";
  */
 export type InboxResult = { delivered: boolean; stored: boolean };
 
-export async function deliver(id: string, payload: Record<string, unknown>): Promise<InboxResult> {
+export async function deliver(id: string, request: Record<string, unknown>): Promise<InboxResult> {
+  // Which post or ad brought this visitor (UTM tags saved on arrival), as a field and as a summary line.
+  const attribution = await readAttribution();
+  const summary = Array.isArray(request.summary) ? request.summary : [];
+  const payload = { ...request, attribution, summary: [attributionLine(attribution), ...summary] };
   let stored = false;
   if (process.env.NODE_ENV !== "production") {
     try {
