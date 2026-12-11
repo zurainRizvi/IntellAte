@@ -11,6 +11,18 @@ const digit = (c: string) => String((c.charCodeAt(0) - (c >= "۰" ? 0x6f0 : 0x66
 
 /** Urdu-script words → English keywords. Longest first. */
 const URDU_WORDS: [string, string][] = [
+  ["آخر میں", " at the end "], ["تیسری", " third "], ["تیسرا", " third "], ["چوتھی", " fourth "], ["ہمارے", " our "], ["ہماری", " our "], ["باقی", " baaki "],
+  ["کا میوزک", " music "], ["میوزک", " music "], ["بہت اچھا لگا", " liked "], ["اچھا لگا", " liked "], ["ترتیب", " layout "], ["رنگ نہیں", " not colours "], ["ڈیلیٹ", " delete "], ["چلائیں", " play "], ["حوالے کے لیے", " for reference "], ["والے صفحے", " page "],
+  // Files and references (longest first).
+  ["بالکل ایسا ہی", " exactly like this "], ["ہوبہو", " exactly like this "], ["ایسا ہی", " like this "], ["ایسی ہی", " like this "], ["اسی طرح", " like this "], ["اس طرح", " like this "],
+  [" کے رنگ", " ke colour "], [" کی رنگت", " ke colour "], ["ریفرنس", " reference "], ["حوالے", " reference "], ["آئیڈیا", " idea "], ["آئیڈیے", " ideas "], ["دیکھنے کے لیے", " just to show "],
+  ["یہ والی", " this one "], ["وہ والی", " that one "], ["یہ والا", " this one "], ["وہ والا", " that one "],
+  ["یہ تصویریں", " these photos "], ["یہ تصویر", " this photo "], ["وہ تصویر", " that photo "], ["اس تصویر", " this photo "], ["یہ ویڈیو", " this video "], ["وہ ویڈیو", " that video "], ["اس ویڈیو", " this video "], ["اس کارڈ", " this card "], ["یہ کارڈ", " this card "],
+  ["تصویریں", " photos "], ["تصاویر", " photos "], ["تصویر", " photo "], ["فوٹو", " photo "], ["ویڈیوز", " videos "], ["ویڈیو", " video "],
+  ["آخری صفحے", " last page "], ["آخری صفحہ", " last page "], ["آخری پیج", " last page "], ["شروع میں", " at the opening "], ["آغاز میں", " at the opening "],
+  ["لگا دیں", " put "], ["لگائیں", " put "], ["لگا دو", " put "], ["دونوں", " both "], ["پہلی", " first "], ["پہلا", " first "], ["دوسری", " second "], ["دوسرا", " second "], ["آخری", " last "],
+  ["صرف", " just "], ["تحریر", " wording "], ["الفاظ", " wording "], ["فونٹ", " font "], ["ڈیزائن", " design "], ["پسند آیا", " liked "], ["پسند ہے", " liked "], ["کے لیے", " for "], ["کیلئے", " for "],
+  ["سے ہٹا دیں", " remove from "],
   ["ہلکے رنگ", " lighter colours "], ["ہلکا رنگ", " lighter colours "], ["ہلکا", " lighter "], ["ہلکے", " lighter "], ["گہرا", " darker "], ["گہرے", " darker "],
   ["رنگ", " colour "], ["کر دیں", " make "], ["کردیں", " make "], ["کارڈ", " card "],
   ["کی جگہ", " -> "], ["کے بجائے", " -> "], ["لکھیں", " "], ["لکھ دیں", " "], ["دلہن", " bride "], ["دولہا", " groom "], ["دلہا", " groom "],
@@ -25,6 +37,7 @@ const URDU_WORDS: [string, string][] = [
   ["سنہرا", " gold "], ["سنہری", " gold "], ["کالا", " black "], ["سیاہ", " black "], ["سفید", " white "], ["جامنی", " purple "],
   ["اردو", " urdu "], ["انگریزی", " english "], ["تاریخ", " date "], ["وقت", " time "], ["جگہ", " venue "], ["نام", " names "], ["رنگ", " colour "],
   ["شکریہ", " thanks "], ["سلام", " hello "], ["قیمت", " price "], ["کتنے", " how much "], ["کر دیں", " make "], ["کریں", " make "], ["ہٹا دیں", " remove "],
+  ["ساڑھے", " saadhe "], ["پونے", " paune "], ["ڈھائی", " dhai "], ["ڈیڑھ", " dedh "], ["پانچ", " paanch "], ["چھ", " chay "], ["سات", " saat "], ["آٹھ", " aath "], ["نو بجے", " nau baje "],
   ["شام", " pm "], ["رات", " pm "], ["صبح", " am "], ["بجے", " baje "], ["اور", " and "],
 ];
 /** Urdu-script words that are instructions, never names. */
@@ -103,7 +116,16 @@ const ROMAN: [RegExp, string][] = [
 /** "7 baje shaam" → "7 pm"; "11 baje subah" → "11 am". */
 const HOURS: Record<string, number> = { ek: 1, aik: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chay: 6, chhe: 6, che: 6, saat: 7, aath: 8, ath: 8, nau: 9, das: 10, gyarah: 11, gyara: 11, barah: 12, bara: 12 };
 
-function clockWords(s: string): string {
+function clockWords(s0: string): string {
+  // "saadhe 7" 7:30, "sawa 9" 9:15, "paune 8" 7:45, "dhai" 2:30, "dedh" 1:30.
+  const hour = (w: string) => (/^\d{1,2}$/.test(w) ? Number(w) : HOURS[w.toLowerCase()]);
+  const H = `(\\d{1,2}|${Object.keys(HOURS).join("|")})`;
+  const s = s0
+    .replace(new RegExp(`\\b(?:saadhe|saade|saadhay|sarhe|saarhe|sadhe|saray|sarhay)\\s+${H}\\b(?!:)`, "gi"), (m, w) => (hour(w) ? `${hour(w)}:30` : m))
+    .replace(new RegExp(`\\b(?:sawa|sava|sowa)\\s+${H}\\b(?!:)`, "gi"), (m, w) => (hour(w) ? `${hour(w)}:15` : m))
+    .replace(new RegExp(`\\b(?:paune|pone|paunay|pauney|ponay)\\s+${H}\\b(?!:)`, "gi"), (m, w) => (hour(w) ? `${hour(w) === 1 ? 12 : hour(w) - 1}:45` : m))
+    .replace(/\b(?:dhai|dhaai|dhaayi|dhayi)\b(?=\s*(?:baje|bajay|pm|am|$|,))/gi, "2:30")
+    .replace(/\b(?:dedh|derh|daidh|deydh)\b(?=\s*(?:baje|bajay|pm|am|$|,))/gi, "1:30");
   return s
     // "saat baje" → "7 baje"; "subah 11 baje" → "11 baje subah".
     .replace(new RegExp(`\\b(${Object.keys(HOURS).join("|")})\\s+(baje|bajay)\\b`, "gi"), (_, w, b) => `${HOURS[w.toLowerCase()]} ${b}`)

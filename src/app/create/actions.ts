@@ -14,7 +14,18 @@ export type UploadGrant = { fileId: string; token: string };
 export type CreateState = { ok: true; id: string; uploads: UploadGrant[] } | { ok: false; error: string } | null;
 
 const fileList = z
-  .array(z.object({ id: z.string().regex(/^[a-z0-9-]{6,40}$/), name: z.string().max(120), kind: z.enum(["video", "image", "doc"]), size: z.number().int().min(1).max(MAX_FILE) }))
+  .array(
+    z.object({
+      id: z.string().regex(/^[a-z0-9-]{6,40}$/),
+      name: z.string().max(120),
+      kind: z.enum(["video", "image", "doc"]),
+      size: z.number().int().min(1).max(MAX_FILE),
+      // A reference: for the studio to look at, never on the card.
+      role: z.literal("reference").optional(),
+      aspects: z.array(z.string().max(20)).max(10).optional(),
+      note: z.string().max(280).optional(),
+    }),
+  )
   .max(12);
 
 const contact = z.object({
@@ -33,6 +44,12 @@ const lessons = z.object({
 const scrub = (t: string) => t.replace(/\S+@\S+\.\w+/g, "").replace(/\+?\d[\d\s-]{6,}\d/g, "").replace(/\d+/g, "#").trim();
 
 const brief = z.record(z.string().max(60), z.union([z.string().max(2000), z.array(z.string().max(200)).max(24)]));
+
+/** One line per file for the owner: a reference says what the visitor likes about it. */
+const fileLine = (f: { name: string; kind: string; size: number; role?: string; aspects?: string[]; note?: string }) =>
+  f.role === "reference"
+    ? `Reference (not on the card): ${f.name} (${f.kind}, ${(f.size / 1048576).toFixed(1)} MB)${f.aspects?.length ? `, for the ${f.aspects.join(", ")}` : ""}${f.note ? `: “${f.note}”` : ""}, arriving in Drive`
+    : `File: ${f.name} (${f.kind}, ${(f.size / 1048576).toFixed(1)} MB) arriving in Drive`;
 
 const str = (fd: FormData, k: string) => {
   const v = fd.get(k);
@@ -97,7 +114,7 @@ export async function submitCreation(_prev: CreateState, fd: FormData): Promise<
         needsFilm ? "Needs a new film from the studio" : "Code scene / backdrop (no filming)",
         `Quote guide: ${est.tier} (${est.reasons.join("; ") || "base features"})`,
         ...recipe.wishes.map((w) => `Wish: ${w}`),
-        ...files.map((f) => `File: ${f.name} (${f.kind}, ${(f.size / 1048576).toFixed(1)} MB) arriving in Drive`),
+        ...files.map((f) => fileLine(f)),
         report.fixed.length ? `Legibility auto-fixes: ${report.fixed.length}` : "",
         // For improving the assistant (and the IntellAte LLM): one line each, machine-readable after the label.
         ...taught.missed.map((m) => `Assistant missed: ${m}`),
@@ -108,6 +125,7 @@ export async function submitCreation(_prev: CreateState, fd: FormData): Promise<
       recipe,
     };
   } else if (kind === "cinematic" || kind === "website") {
+    // (files listed below with the brief)
     let b: unknown = null;
     try {
       b = JSON.parse(str(fd, "brief"));
@@ -117,7 +135,7 @@ export async function submitCreation(_prev: CreateState, fd: FormData): Promise<
     payload = {
       ...base,
       title: `${kind === "website" ? "Website" : "Cinematic 3D"} · ${String(parsed.data.name ?? parsed.data.business ?? "brief")}`,
-      summary: Object.entries(parsed.data).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`),
+      summary: [...Object.entries(parsed.data).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`), ...files.map((f) => fileLine(f))],
       brief: parsed.data,
     };
   } else {

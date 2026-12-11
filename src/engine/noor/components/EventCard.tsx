@@ -150,7 +150,7 @@ export default function EventCard({ e, index }: { e: CardEvent; index: number })
             <img src={posterSrc} alt="" draggable={false} onError={() => setMediaFailed(true)} style={fill} />
           )}
           {hasVideo && (
-            <video
+            <video controlsList="nodownload noremoteplayback" disablePictureInPicture onContextMenu={(e) => e.preventDefault()}
               ref={videoRef}
               src={videoSrc}
               poster={posterSrc}
@@ -158,7 +158,6 @@ export default function EventCard({ e, index }: { e: CardEvent; index: number })
               muted
               preload="metadata"
               controls={false}
-              disablePictureInPicture
               onEnded={(ev) => {
                 ev.currentTarget.dataset.done = "1";
                 if (!look.freezeLastFrame) ev.currentTarget.currentTime = 0;

@@ -180,6 +180,17 @@ const CITY_ALIASES: [RegExp, string][] = [
   [/\b(faislabad|faisalbad|fsd|lyallpur)\b/i, "Faisalabad"], [/\b(isb|islo|isloo|islamabd)\b/i, "Islamabad"], [/\b(khi|karachii|karchi)\b/i, "Karachi"],
   [/\b(lhr|lahor|lahroe)\b/i, "Lahore"], [/\b(pindi|rwp)\b/i, "Rawalpindi"], [/\b(multn|mltn)\b/i, "Multan"], [/\b(peshwar|pesh)\b/i, "Peshawar"], [/\b(hyd|hydrabad|hyderbad|haidarabad)\b/i, "Hyderabad"],
 ];
+/** A street address in the message ("House 14, Street 7, F-10/2", "3-C Main Boulevard, Gulberg III", "Club Road, Civil Lines"), or null. */
+export function parseAddress(s: string): string | null {
+  const start = /\b(?:House|H\.?\s?No\.?|Plot|Flat|Apartment|Apt|Shop|Office|Bungalow)\s*#?\s*\d[\w/-]*|\b\d{1,4}(?:-?[A-Za-z])?,?\s+(?:Block|Street|St\.?|Road|Rd|Lane|Main|Canal|Sector|Phase|Jail|Mall)\b|\bKhayaban[\w-]*|\b(?:\p{Lu}[\p{L}-]+\s+){1,2}(?:Road|Boulevard|Avenue)\b|\bThe Mall\b|\b[A-Z]-\d{1,2}\/\d\b/u.exec(s);
+  if (!start) return null;
+  let tail = s.slice(start.index);
+  const cut = tail.search(new RegExp(`[.!?\\n—–]|\\s+(?:mein|me|pe|par|on|at)\\b|,?\\s*\\b(?:${CITIES.join("|")})\\b`, "i"));
+  if (cut > 0) tail = tail.slice(0, cut);
+  const out = tail.replace(/[\s,;:-]+$/, "").trim();
+  return out.length >= 4 ? out.slice(0, 160) : null;
+}
+
 export function parseCity(s: string): string | null {
   return CITIES.find((c) => new RegExp(`\\b${c}\\b`, "i").test(s)) ?? CITY_ALIASES.find(([re]) => re.test(s))?.[1] ?? null;
 }

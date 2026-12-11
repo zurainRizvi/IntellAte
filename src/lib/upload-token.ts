@@ -6,7 +6,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * and only up to the size they declared, for two hours.
  */
 export const CHUNK = 3 * 1024 * 1024;
-export const MAX_FILE = 45 * 1024 * 1024;
+export const MAX_FILE = 100 * 1024 * 1024;
 const TTL = 2 * 60 * 60 * 1000;
 
 const secret = () => process.env.REQUEST_INBOX_SECRET || (process.env.NODE_ENV === "production" ? null : "intellate-dev-only");

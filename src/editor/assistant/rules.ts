@@ -4,11 +4,12 @@ import { applyAll, type EditorAction } from "../actions";
 import { directions, entrances, fontPairs, motifs, musicTracks, occasions, scenes, type Mood } from "../catalog";
 import { hexToOklch } from "../color";
 import { darkWanted, parseCity, parseColours, parseDates, parseKind,
-  parseKinds, parseMoods, parseNames, parseOccasion, parseTime, parseTone, parseVenue, rankDirections, recipeFromSentence } from "../intent";
+  parseAddress, parseKinds, parseMoods, parseNames, parseOccasion, parseTime, parseTone, parseVenue, rankDirections, recipeFromSentence } from "../intent";
 import { mediaLibrary } from "../media";
 import { textEntries } from "../paths";
 import { composeCard, initialsOf, type Recipe } from "../recipe";
 import { briefFromChat, briefReply, WALKTHROUGH } from "./brief";
+import { respondToFiles, type FileContext } from "./files";
 import { OPENERS, pick, STUDIO_ONLY, TOPICS } from "./knowledge";
 import { recall, type Lesson } from "./learning";
 import { hasContact, normalize, stripContact, titleCase, urduNames } from "./language";
@@ -82,6 +83,76 @@ const bestFont = (m: Mood, current?: string) => fontPairs.filter((p) => p.moods.
 const bestTrack = (m: Mood) => musicTracks.find((t) => t.moods[0] === m) ?? musicTracks.find((t) => t.moods.includes(m));
 const kindLabel = (r: Recipe, kind: string) => r.events.find((e) => e.kind === kind)?.name.en ?? kind[0].toUpperCase() + kind.slice(1);
 
+/**
+ * A message that may come with files (or talk about files sent before): the
+ * files are handled first, and whatever else was said goes to the card rules.
+ */
+export function respondWithFiles(message: string, recipe: Recipe, opts: RuleOptions & { files: FileContext }): AssistantReply {
+  const hasFiles = opts.files.attached.length > 0 || opts.files.had.length > 0;
+  // Card changes said in the same breath as a file ("inspo attached, and a gate opening"), kept only when safe.
+  const SAFE = new Set(["setEntrance", "setMotif", "setMusic", "setSection", "setTone", "setEvent", "setPeople", "setVisual", "setFonts", "setLocale", "setCity", "setLayout", "addEvent", "removeEvent"]);
+  const OTHERS = /\b(cousin|friend|sister'?s|brother'?s|her|his|their|someone|behen|bhai|khala|phuppo|last year)\b/i;
+  const extras = (bits: string[] | undefined, base: Recipe, done: EditorAction[]) => {
+    const out: EditorAction[] = [];
+    const said: string[] = [];
+    let r = base;
+    for (const bit of bits ?? []) {
+      const a = respondWithRules(bit, r, { ...opts, first: false });
+      if (a.missed || a.replace) continue;
+      const keep = a.actions.filter((x) => SAFE.has(x.type) && !(x.type === "setPeople" && OTHERS.test(bit)) && !done.some((d) => d.type === x.type && JSON.stringify(d) === JSON.stringify(x)));
+      if (!keep.length) continue;
+      const res = applyAll(r, keep);
+      if (res.errors.length) continue;
+      r = res.recipe;
+      out.push(...keep);
+      said.push(a.reply);
+    }
+    return { actions: out, reply: said.join(" ") };
+  };
+
+  if (opts.first && hasFiles) {
+    // A first description: build the card from the words that aren't about files, then place the files on it.
+    const probe = respondToFiles(message, recipe, opts.files);
+    const words = probe?.rest && probe.rest.split(/\s+/).length >= 4 ? `${probe.rest}. ${(probe.cardBits ?? []).join(". ")}` : message;
+    const built = respondWithRules(words, recipe, opts);
+    const base = built.replace ?? applyAll(recipe, built.actions).recipe;
+    const again = respondToFiles(message, base, opts.files);
+    if (!again) return built;
+    let placed = applyAll(base, again.actions).recipe;
+    const more = extras([...(again.cardBits ?? []), ...(again.rest ? [again.rest] : [])], placed, built.actions);
+    placed = applyAll(placed, more.actions).recipe;
+    const reply = [built.reply, again.reply].filter(Boolean).join(" ");
+    return built.replace
+      ? { ...built, replace: placed, reply, files: again.files }
+      : { ...built, actions: [...built.actions, ...again.actions, ...more.actions], reply, files: again.files };
+  }
+  const f = respondToFiles(message, recipe, opts.files);
+  if (!f) return respondWithRules(message, recipe, opts);
+  const after = applyAll(recipe, f.actions).recipe;
+  const bits = extras(f.cardBits, after, []);
+  const after2 = applyAll(after, bits.actions).recipe;
+  const filler = /^[\s\p{P}\p{Emoji_Presentation}]*((hi|hello|salaam|salam|aoa|please|pls|plz|thanks|thank you|shukriya|here|here it is|here you go|see|dekho|dekhein|ye|yeh|this|these|ok|okay|and|aur|also|bhi)[\s\p{P}\p{Emoji_Presentation}]*)*$/iu;
+  const rest = f.rest.trim();
+  const { rest: _r, cardBits: _c, ...base } = f;
+  void _r;
+  void _c;
+  if (!rest || filler.test(rest)) {
+    return { ...base, actions: [...f.actions, ...bits.actions], reply: [f.reply, bits.reply].filter(Boolean).join(" ") };
+  }
+  // Something else was asked as well ("…and make the names Laraib & Hamid").
+  const more = respondWithRules(rest, after2, opts);
+  // Don't explain how to upload to someone who just did.
+  const understood = !more.missed && !(f.files?.length && /paperclip/i.test(more.reply));
+  return {
+    ...more,
+    reply: [f.reply, bits.reply, understood ? more.reply : ""].filter(Boolean).join(" ") || more.reply,
+    actions: [...f.actions, ...bits.actions, ...(more.replace ? [] : more.actions)],
+    suggestions: more.suggestions.length && understood ? more.suggestions : f.suggestions,
+    files: f.files,
+    missed: f.files?.length || f.actions.length || bits.actions.length ? undefined : more.missed,
+  };
+}
+
 export function respondWithRules(message: string, recipe: Recipe, opts: RuleOptions = {}): AssistantReply {
   const today = opts.today ?? new Date();
   const raw = message.trim().slice(0, 1200);
@@ -110,8 +181,22 @@ export function respondWithRules(message: string, recipe: Recipe, opts: RuleOpti
   // Undo / redo by chat.
   // "nahi yeh pasand nahi aya, undo karo": only the undo is an instruction.
   const bareUndo = s.replace(/\b(no|nahi|nahin|yeh|ye|this|that|it|pasand|aya|ayi|didn'?t like|don'?t like|i|not nice|bad|ugly|please|karo|make|do|now|just|okay|ok|hmm|sorry)\b/gi, " ").replace(/[^\p{L}]+/gu, " ").trim();
-  if (/^\s*(undo|undo (that|it|this|the last( change)?)|take (that|it) back|revert( that| it)?|go back( one step)?|that'?s wrong,? undo)[\s!.]*$/i.test(s) || bareUndo === "undo") return { reply: "Undone. Say “redo” if you want it back.", actions: [], suggestions: ["Redo"], undo: "undo" };
+  const undoTalk = /^\s*(?:ctrl|cmd|control|command)[\s+-]*z\s*$/i.test(s) || /^\s*(?:oops,?\s*)?(?:scratch that|my bad)?[\s,—–-]*undo (?:the |that |my )?(?:last )?(?:change|edit|one|it|that)?[\s!.]*$/i.test(s) || /\b(?:pichla|pichhla|pichli|pehle|pehla|previous|purana)\s+(?:wala|wali|one|version)?\s*(?:zyada|zada|bohat|bahut|much|more)?\s*(?:better|acha|achha|accha)\b.{0,30}\b(?:wapis|wapas|undo|revert|back)\b/i.test(s) || /^\s*undo\b[,.!]?\s*(?:(?:that|the|my|it|this)\b.{0,40}\b(?:wrong|mistake|galat|bad))?[\s!.]*$/i.test(s) || /\b(?:pehle|pichla|pichhla|previous|purana|old)\s+(?:wala|wali|one|version)?\s*(?:better|acha|achha)\b.{0,30}\b(?:wapis|wapas|undo|revert|back)\b/i.test(s);
+  if (/^\s*(undo|undo (that|it|this|the last( change)?)|take (that|it) back|revert( that| it)?|go back( one step)?|that'?s wrong,? undo)[\s!.]*$/i.test(s) || bareUndo === "undo" || undoTalk) return { reply: "Undone. Say “redo” if you want it back.", actions: [], suggestions: ["Redo"], undo: "undo" };
   if (/^\s*(redo|redo (that|it)|bring it back|put it back)[\s!.]*$/i.test(s)) return { reply: "Redone.", actions: [], suggestions: ["Undo"], undo: "redo" };
+
+  // "names ulte kar do", "Zara ka naam pehle", "bride's name first": the same two names, the other way round.
+  const order = /\b(?:names?\s+(?:ulte|ulta|ultay|swap|switch|reverse|around)|(?:swap|switch|reverse|flip)\s+(?:the\s+)?(?:names?|order)|names?\s+(?:the\s+)?other way)\b/i.test(s)
+    ? "swap"
+    : (/\b([A-Za-z]+)\s+(?:ka|ki)\s+(?:naam|name)\s+(?:pehle|pehla|first|upar)\b|\b([A-Za-z]+)'?s?\s+name\s+(?:first|on top|before)\b/i.exec(s)?.slice(1).find(Boolean) ?? null);
+  if (order && recipe.people.secondary) {
+    const who = order === "swap" ? "secondary" : [["primary", recipe.people.primary], ["secondary", recipe.people.secondary]].find(([, p]) => (p as { en: string }).en.toLowerCase().startsWith(order.toLowerCase()))?.[0] ?? (/^(bride|dulhan|groom|dulha)$/i.test(order) ? (genderOf(recipe.people.secondary.en.split(" ")[0]) === (/^(bride|dulhan)$/i.test(order) ? "f" : "m") ? "secondary" : "primary") : null);
+    if (who === "secondary") {
+      const a = recipe.people.secondary, b = recipe.people.primary;
+      return { reply: `${pick(OPENERS, raw)} It now reads ${a.en} & ${b.en}.`, actions: [{ type: "setPeople", primary: a, secondary: b }], suggestions: ["Undo"] };
+    }
+    if (who === "primary") return { reply: `${recipe.people.primary.en}'s name is already first.`, actions: [], suggestions: [] };
+  }
 
   // 2. Something this visitor taught me before.
   const lesson = opts.lessons?.length ? recall(raw, opts.lessons) : null;
@@ -158,7 +243,16 @@ function startsOver(s: string, r: Recipe): boolean {
 }
 
 /** "14 feb? no wait 15 feb", "4 baje... nahi nahi, 5 baje": the corrected detail wins. */
-function selfCorrect(s: string): string {
+function selfCorrect(s0: string): string {
+  const M = "(?:oh\\s+)?(?:no,?\\s*wait|wait,?\\s*no|no,?\\s*sorry|sorry|i mean|oops|correction|nahi,?\\s*nahi|no,?\\s*actually|actually|nahi|no)";
+  const E = "curtains?|gate|jharoka|ribbon|scroll|seal|petals|lanterns?|starfield|starry|envelope|doors?";
+  const s = s0
+    // "Bilal & Hira, I mean Hira & Bilal": the pair said second wins.
+    .replace(new RegExp(`\\b([A-Z][a-z]+)\\s*(?:&|and|aur|n)\\s*([A-Z][a-z]+)\\s*[,.…—–-]*\\s*${M}[,:.!]?\\s+([A-Z][a-z]+)\\s*(&|and|aur|n)\\s*([A-Z][a-z]+)\\b`, "g"), "$3 $4 $5")
+    // "Mahnoor and Rehan — sorry, Rayyan", "Karachi.. oh wait no, Hyderabad": a capitalised word is corrected.
+    .replace(new RegExp(`\\b([A-Z][a-z]{2,})\\s*[,.…—–-]+\\s*${M}[,:.!]?\\s+(?!I\\b)([A-Z][a-z]{2,})\\b`, "g"), "$2")
+    // "seal opening.. no, actually ribbon": one opening for another.
+    .replace(new RegExp(`\\b(?:${E})\\b([^.,…]{0,12})[.,…]+\\s*${M}[,:.!]?\\s+(?:${M}[,:.!]?\\s+)?(${E})\\b`, "gi"), "$2$1");
   return s.replace(/\b\d[\w:./-]*(?:\s+(?:[a-z]{3,9}\.?|am|pm))?(?:\s+\d{4})?\s*[?,.!…]*\s*(?:no,?\s*wait|wait,?\s*no|sorry|i mean|oops|correction|actually|nahi,?\s*nahi|no,?\s*no|nahi)[,:.!]?\s+(?=(?:[a-z]+\s+)?\S*\d)/gi, " ");
 }
 
@@ -166,7 +260,10 @@ function selfCorrect(s: string): string {
  * "put mehndi at the end, after walima? no actually just change its date": the
  * first idea is taken back. "it" in what's left still means the event named first.
  */
-function retract(s: string): string {
+function retract(s0: string): string {
+  // "remove the countdown, wait no, keep it, remove the farewell instead": only the second idea stands.
+  const comma = /^(.{3,80}?),\s*(?:wait,?\s+no|no,?\s+wait)[,!.]?\s+(?:keep (?:it|them|that),?\s*)?/i;
+  const s = comma.test(s0) ? s0.replace(comma, "$1. no wait ").replace(/,?\s*\b\w+\s+(?:stays|rehne do|rahega)\b\s*$/i, "").replace(/\s+instead\s*$/i, "") : s0;
   const m = /^(.{3,80}?)[?.!…]+\s*(?:no,?\s+(?:actually|wait|sorry)|actually,?\s+no|wait,?\s+no|scratch that|forget that|nahi nahi|nahi,?\s+balke)[,!.]?\s+(?:just\s+|sirf\s+)?([\s\S]+)$/i.exec(s);
   if (!m || m[1].split(/\s+/).length > 12) return s;
   const kind = [...m[1].matchAll(/\p{L}+/gu)].map((w) => w[0]).find((w) => parseKind(w));
@@ -175,6 +272,9 @@ function retract(s: string): string {
 
 function describe(s: string, original: string, today: Date): AssistantReply {
   const u = recipeFromSentence(s, today);
+  // A street address with a single event: it goes on that event.
+  const street = parseAddress(original);
+  if (street && u.recipe.events.length === 1 && !u.recipe.events[0].address) u.recipe = { ...u.recipe, events: [{ ...u.recipe.events[0], address: street }] };
   // Keep family names typed with the first names ("Sidra & Hamza Raza").
   for (const slot of ["primary", "secondary"] as const) {
     const p = u.recipe.people[slot];
@@ -535,6 +635,13 @@ class Turn {
       const i = target(addr[1] ?? null);
       this.push({ type: "setEvent", index: i, patch: { address: addr[2].trim().replace(/[.!]+$/, "") } }, `Address added for the ${this.cur.events[i].name.en}.`);
       this.leftover = s.slice(0, addr.index);
+      return;
+    }
+    // "mehndi ghar pe hai: House 23, Street 9, F-7/3", "venue change: Shalimar Marquee, 52 Canal Bank Road".
+    const street = parseAddress(this.original);
+    if (street && !this.actions.some((a) => a.type === "setEvent" && "address" in a.patch)) {
+      const i = target(null);
+      if (this.cur.events[i] && this.cur.events[i].address !== street) this.push({ type: "setEvent", index: i, patch: { address: street } }, `Address added for the ${this.cur.events[i].name.en}.`);
     }
   }
 

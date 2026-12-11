@@ -1,8 +1,16 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { Paperclip, Trash2 } from "lucide-react";
 import { briefKey } from "@/editor/assistant/brief";
 import { submitCreation, type CreateState } from "./actions";
+import { FileProgressList } from "./card/panels";
+import { kindOf, LIMITS } from "./card/uploads";
+import { useSendFiles } from "./send-files";
+
+/** A reference photo or video for the studio (the venue, the office, a style they like). */
+type RefFile = { id: string; file: File; kind: "video" | "image" | "doc"; note: string };
+const REF_ACCEPT = "video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,application/pdf,.docx";
 
 export type BriefField =
   | { id: string; label: string; type: "text" | "date" | "textarea"; placeholder?: string; required?: boolean; hint?: string }
@@ -14,6 +22,23 @@ export function BriefForm({ kind, fields, submitLabel }: { kind: "cinematic" | "
   const [values, setValues] = useState<Record<string, string | string[]>>({});
   const [fromChat, setFromChat] = useState(false);
   const set = (id: string, v: string | string[]) => setValues((s) => ({ ...s, [id]: v }));
+  const [refs, setRefs] = useState<RefFile[]>([]);
+  const [refError, setRefError] = useState<string | null>(null);
+  const refInput = useRef<HTMLInputElement>(null);
+  const addRefs = (list: FileList | null) => {
+    setRefError(null);
+    const next: RefFile[] = [];
+    for (const file of [...(list ?? [])]) {
+      const k = kindOf(file);
+      if (!k) setRefError("Use MP4/MOV/WebM videos, JPG/PNG/WebP pictures, or PDF/Word documents.");
+      else if (file.size > LIMITS[k]) setRefError(`“${file.name}” is too large (videos up to 100 MB, pictures and documents up to 10 MB).`);
+      else next.push({ id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, file, kind: k, note: "" });
+    }
+    setRefs((r) => [...r, ...next].slice(0, 12));
+    if (refInput.current) refInput.current.value = "";
+  };
+  const sendable = refs.map((r) => ({ id: r.id, name: r.file.name.slice(0, 120), type: r.file.type || "application/octet-stream", size: r.file.size, blob: async () => r.file }));
+  const sent = useSendFiles(state?.ok ? state.id : null, state?.ok ? state.uploads : [], sendable);
 
   // Filled in by the assistant: pick it up once, keeping only fields and choices this form has.
   useEffect(() => {
@@ -49,6 +74,7 @@ export function BriefForm({ kind, fields, submitLabel }: { kind: "cinematic" | "
         <p>
           Your reference is <strong>{state.id}</strong>. A designer will contact you to talk it through and send a quote. Nothing has been charged.
         </p>
+        <FileProgressList progress={sent.progress} finished={sent.finished} />
       </div>
     );
   }
@@ -62,6 +88,11 @@ export function BriefForm({ kind, fields, submitLabel }: { kind: "cinematic" | "
       )}
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="brief" value={JSON.stringify(brief)} />
+      <input
+        type="hidden"
+        name="files"
+        value={JSON.stringify(refs.map((r) => ({ id: r.id, name: r.file.name.slice(0, 120), kind: r.kind, size: r.file.size, role: "reference", note: r.note.slice(0, 280) })))}
+      />
       {fields.map((f) =>
         f.type === "chips" ? (
           <fieldset key={f.id} className="cx-group">
@@ -102,6 +133,45 @@ export function BriefForm({ kind, fields, submitLabel }: { kind: "cinematic" | "
           </label>
         ),
       )}
+      <fieldset className="cx-group">
+        <legend>Reference photos and videos (optional)</legend>
+        <p className="cx-hint">
+          {kind === "cinematic" ? "The venue, the places in your story, or a film whose style you like." : "Your office or showroom, your products, or a site whose style you like."} Videos up to 100 MB, pictures up to 10 MB. They&apos;re sent privately to the studio with your brief.
+        </p>
+        <input ref={refInput} type="file" accept={REF_ACCEPT} multiple hidden onChange={(e) => addRefs(e.target.files)} />
+        <button type="button" className="btn btn-ghost" onClick={() => refInput.current?.click()} style={{ justifySelf: "start", display: "inline-flex", gap: "0.35rem", alignItems: "center" }}>
+          <Paperclip size={14} aria-hidden="true" /> Add references
+        </button>
+        {refError && (
+          <p className="form-error" role="alert">
+            {refError}
+          </p>
+        )}
+        {refs.length > 0 && (
+          <ul className="cx-docs">
+            {refs.map((r) => (
+              <li key={r.id} style={{ flexWrap: "wrap" }}>
+                <span style={{ flex: "1 1 8rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.file.name}</span>
+                <label className="sr-only" htmlFor={`brief-ref-${r.id}`}>
+                  What it shows, or what you like about {r.file.name}
+                </label>
+                <input
+                  id={`brief-ref-${r.id}`}
+                  className="cx-input"
+                  style={{ flex: "2 1 12rem" }}
+                  maxLength={280}
+                  placeholder="What it shows / what you like about it"
+                  value={r.note}
+                  onChange={(e) => setRefs((xs) => xs.map((x) => (x.id === r.id ? { ...x, note: e.target.value } : x)))}
+                />
+                <button type="button" className="cx-media-x" aria-label={`Remove ${r.file.name}`} onClick={() => setRefs((xs) => xs.filter((x) => x.id !== r.id))}>
+                  <Trash2 size={12} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </fieldset>
       <fieldset className="cx-group">
         <legend>Where can we reach you?</legend>
         <p className="cx-hint">We contact you to talk it through and send a quote. Your details are only used for this request.</p>

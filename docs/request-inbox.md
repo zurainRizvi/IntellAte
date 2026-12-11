@@ -23,7 +23,7 @@ Each request becomes a row in the Sheet and an email to the Google account that
 owns the script, so your address is never written in the site's code. Visitors'
 own videos, pictures and documents are uploaded in 3 MB pieces and saved in your
 Google Drive under **IntellAte requests/<reference>**; the row and the email link
-to that folder. Files are limited to 45 MB each.
+to that folder. Videos can be up to 100 MB; pictures and documents up to 10 MB.
 
 If you change the code later, use **Deploy → Manage deployments → Edit → New
 version** so the `/exec` URL stays the same.
@@ -89,3 +89,22 @@ The first is the assistant's own regression list. The six case files were
 written by separate reviewers who never saw the code, from how people actually
 type (English, Roman Urdu, Urdu script, typos). When a new kind of message
 fails, add it as a case before fixing it, so it stays fixed.
+
+## Deleting a request (kept 30 days)
+
+Type `delete` in a request's **Deleted** column (M), or run `deleteRequest("IA-XXXX")`.
+Its Drive folder goes to the Drive trash and the row is stamped with the date. Both
+can be restored for 30 days (`restoreRequest("IA-XXXX")`, or Drive → Trash); after
+that the daily `cleanUp` removes the row and Google empties the trash. After pasting
+the updated script, run `setup` once more so the daily trigger is added (the secret
+doesn't change).
+
+On the website, files a visitor removes in the editor stay on their device for 30 days
+under **Media → Recently removed**, where they can be restored.
+
+## Files can't be downloaded from the site
+
+`src/proxy.ts` refuses the studio's films and pictures (`/cards/…`) when they're
+opened on their own in a tab, saved with "Save video as", or shown on another site.
+Videos have no download button or picture-in-picture, and no right-click menu.
+Visitors' files go only to the private Drive folder.

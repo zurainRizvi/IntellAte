@@ -218,7 +218,7 @@ export function applyAction(r: Recipe, a: EditorAction): ApplyResult {
       return { recipe: { ...r, layout: { order: a.order ?? cur.order, schedules: a.schedules ?? cur.schedules } } };
     }
     case "setMedia": {
-      if (a.media?.kind === "upload" && a.media.type === "image" && typeof a.slot === "string") return { recipe: r, error: "The opening and closing take a video. Pictures can go on event pages." };
+      if (a.media?.kind === "upload" && a.media.type === "image" && a.slot === "opening") return { recipe: r, error: "The opening takes a video. Pictures can go on the event pages or the closing page." };
       if (typeof a.slot === "number") {
         if (!r.events[a.slot]) return { recipe: r, error: `There is no event ${a.slot + 1}.` };
         const events = { ...r.media.events };

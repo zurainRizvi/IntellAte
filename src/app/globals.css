@@ -1654,6 +1654,24 @@ body:has(.noor-card) .sf-wa { display: none; }
 .cx-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
 .cx-docs li { position: relative; display: flex; align-items: center; gap: 0.4rem; padding: 0.45rem 2.4rem 0.45rem 0.6rem; border-radius: 0.6rem; background: var(--surface-2); font-size: 0.8rem; color: var(--ink-soft); }
 .cx-docs .cx-media-x { top: 50%; transform: translateY(-50%); }
+.cx-media-ref { position: absolute; left: 0.3rem; top: 0.3rem; padding: 0.15rem 0.45rem; border: 0; border-radius: 999px; background: rgb(0 0 0 / 0.62); color: #fff; font: inherit; font-size: 0.62rem; cursor: pointer; }
+.cx-media-ref:hover, .cx-media-ref:focus-visible { background: rgb(0 0 0 / 0.85); }
+.cx-refs { display: grid; gap: 0.5rem; margin-top: 0.8rem; }
+.cx-ref { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0.4rem 0.6rem; align-items: start; padding: 0.5rem; border-radius: 0.7rem; background: var(--surface-2); }
+.cx-ref > svg { width: 3.4rem; }
+.cx-ref input, .cx-docs input { width: 100%; min-width: 0; padding: 0.4rem 0.55rem; border-radius: 0.5rem; border: 1px solid rgb(var(--ink-rgb) / 0.18); background: transparent; color: inherit; font: inherit; font-size: 0.75rem; }
+.cx-ref img, .cx-ref video { width: 3.4rem; height: 3.4rem; object-fit: cover; border-radius: 0.45rem; background: #000; }
+.cx-ref-body { display: grid; gap: 0.3rem; min-width: 0; }
+.cx-ref-name { font-size: 0.78rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cx-ref-actions { grid-column: 2; display: flex; align-items: center; gap: 0.3rem; }
+.cx-ref-actions .cx-media-x, .cx-removed .cx-media-x { position: static; }
+.cx-removed { margin-top: 0.8rem; font-size: 0.8rem; }
+.cx-removed summary { cursor: pointer; color: var(--ink-soft); }
+.btn.btn-sm { padding: 0.25rem 0.65rem; font-size: 0.72rem; min-height: 0; }
+.cx-docs .btn-sm { margin-left: auto; }
+.cx-pending { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0 0.75rem 0.4rem; }
+.cx-pending span { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--surface-2); font-size: 0.72rem; }
+.cx-pending button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0; font-size: 0.8rem; line-height: 1; }
 .cx-attach { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none; border-radius: 999px; border: 1px solid rgb(var(--ink-rgb) / 0.18); background: transparent; color: var(--ink-soft); cursor: pointer; }
 .cx-attach:hover:not(:disabled) { color: var(--color-ivory); border-color: rgb(var(--ink-rgb) / 0.4); }
 .cx-progress { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.4rem; font-size: 0.82rem; }

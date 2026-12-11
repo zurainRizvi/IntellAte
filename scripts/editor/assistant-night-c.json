@@ -1,0 +1,3625 @@
+[
+ {
+  "id": "night-c-w-three-mixed-en",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_1201.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_1202.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "VID_1203.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "first pic is my friend's card, just for the idea. second one goes on the walima page and the video is our opening",
+  "expect": {
+   "references": [
+    "IMG_1201.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_1202.jpg",
+     "slot": "event:waleema"
+    },
+    {
+     "name": "VID_1203.mp4",
+     "slot": "opening"
+    }
+   ],
+   "notReferences": [
+    "IMG_1202.jpg",
+    "VID_1203.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-ru-pehli-ref-doosri-nikah",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_2210.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_2211.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "pehli wali sirf idea ke liye hai, doosri nikah wale page pe laga do",
+  "expect": {
+   "references": [
+    "IMG_2210.jpg"
+   ],
+   "notUsed": [
+    "IMG_2210.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_2211.jpg",
+     "slot": "event:nikah"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-ur-pehli-jaisa-doosri-mehndi",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_3301.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_3302.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "پہلی تصویر جیسا کارڈ بنانا ہے، دوسری مہندی والے صفحے پر لگا دیں",
+  "expect": {
+   "references": [
+    "IMG_3301.jpg"
+   ],
+   "notUsed": [
+    "IMG_3301.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_3302.jpg",
+     "slot": "event:mehndi"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-typo-last-two-refrance",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_4401.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_4402.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_4403.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_4404.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "last two are refrance only, frst one on mehndi and the secnd on barat",
+  "expect": {
+   "references": [
+    "IMG_4403.jpg",
+    "IMG_4404.jpg"
+   ],
+   "notUsed": [
+    "IMG_4403.jpg",
+    "IMG_4404.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_4401.jpg",
+     "slot": "event:mehndi"
+    },
+    {
+     "name": "IMG_4402.jpg",
+     "slot": "event:baraat"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-ru-sab-ref-siwaye-pehli",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_5100.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_5101.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_5102.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "sab reference hain siwaye pehli ke, wo closing pe lagao",
+  "expect": {
+   "references": [
+    "IMG_5101.jpg",
+    "IMG_5102.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_5100.jpg",
+     "slot": "closing"
+    }
+   ],
+   "notReferences": [
+    "IMG_5100.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-two-videos-cousin-and-ours",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "VID_6101.mp4",
+    "kind": "video"
+   },
+   {
+    "name": "VID_6102.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "the first video is from my cousin's invite, i want ours similar. second one is ours, put it as the intro",
+  "expect": {
+   "references": [
+    "VID_6101.mp4"
+   ],
+   "notUsed": [
+    "VID_6101.mp4"
+   ],
+   "used": [
+    {
+     "name": "VID_6102.mp4",
+     "slot": "opening"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-hint-couple-end-other-look",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "pinterest-nikah-card-7781.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "couple-shoot-03.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "use the couple one at the end, the other one is how i want the card to look",
+  "expect": {
+   "references": [
+    "pinterest-nikah-card-7781.jpg"
+   ],
+   "notUsed": [
+    "pinterest-nikah-card-7781.jpg"
+   ],
+   "used": [
+    {
+     "name": "couple-shoot-03.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-noword-screenshot-video",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "Screenshot_20270102-221455.png",
+    "kind": "image"
+   },
+   {
+    "name": "VID_20270101_183022.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "here you go",
+  "expect": {
+   "references": [
+    "Screenshot_20270102-221455.png"
+   ],
+   "notUsed": [
+    "Screenshot_20270102-221455.png"
+   ],
+   "used": [
+    {
+     "name": "VID_20270101_183022.mp4",
+     "slot": "opening"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-noword-sample-photo-reference-name",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "invite-sample-gold.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_5510.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "reference-arch.png",
+    "kind": "image"
+   }
+  ],
+  "say": "files bhej di hain",
+  "expect": {
+   "references": [
+    "invite-sample-gold.jpg",
+    "reference-arch.png"
+   ],
+   "used": [
+    {
+     "name": "IMG_5510.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "notReferences": [
+    "IMG_5510.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-four-mixed-ru-numbers",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_1401.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_1402.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_1403.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_1404.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "1 aur 2 inspo hain, 3 mehndi pe, 4 walima pe",
+  "expect": {
+   "references": [
+    "IMG_1401.jpg",
+    "IMG_1402.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_1403.jpg",
+     "slot": "event:mehndi"
+    },
+    {
+     "name": "IMG_1404.jpg",
+     "slot": "event:waleema"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-three-videos-roles",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "VID_1501.mp4",
+    "kind": "video"
+   },
+   {
+    "name": "VID_1502.mp4",
+    "kind": "video"
+   },
+   {
+    "name": "VID_1503.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "pehli video opening, doosri end mein, teesri bas inspiration ke liye",
+  "expect": {
+   "references": [
+    "VID_1503.mp4"
+   ],
+   "notUsed": [
+    "VID_1503.mp4"
+   ],
+   "used": [
+    {
+     "name": "VID_1501.mp4",
+     "slot": "opening"
+    },
+    {
+     "name": "VID_1502.mp4",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-video-closing-photo-nikah",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "VID_1601.mp4",
+    "kind": "video"
+   },
+   {
+    "name": "IMG_1602.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "video for the closing please, photo on the nikah page",
+  "expect": {
+   "used": [
+    {
+     "name": "VID_1601.mp4",
+     "slot": "closing"
+    },
+    {
+     "name": "IMG_1602.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "notReferences": [
+    "VID_1601.mp4",
+    "IMG_1602.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-typo-shorthand-frst-refrnce",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_1701.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_1702.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "frst one refrnce plz, 2nd 1 on mehendi pg",
+  "expect": {
+   "references": [
+    "IMG_1701.jpg"
+   ],
+   "notUsed": [
+    "IMG_1701.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_1702.jpg",
+     "slot": "event:mehndi"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-ur-video-start-photo-dekhne",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "VID_1801.mp4",
+    "kind": "video"
+   },
+   {
+    "name": "IMG_1802.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "ویڈیو شروع میں چلائیں، تصویر صرف دیکھنے کے لیے ہے",
+  "expect": {
+   "used": [
+    {
+     "name": "VID_1801.mp4",
+     "slot": "opening"
+    }
+   ],
+   "references": [
+    "IMG_1802.jpg"
+   ],
+   "notUsed": [
+    "IMG_1802.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-noword-four-files",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "Screenshot_20270103-101010.png",
+    "kind": "image"
+   },
+   {
+    "name": "pinterest-mehndi-decor.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_5005.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "VID_5006.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "sab bhej diya",
+  "expect": {
+   "references": [
+    "Screenshot_20270103-101010.png",
+    "pinterest-mehndi-decor.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_5005.jpg",
+     "slot": "event:mehndi"
+    },
+    {
+     "name": "VID_5006.mp4",
+     "slot": "opening"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-noword-video-photo-inspo-board",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "VID_2027_0104.mp4",
+    "kind": "video"
+   },
+   {
+    "name": "IMG_2027_0104.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "inspo-board.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "ok",
+  "expect": {
+   "references": [
+    "inspo-board.jpg"
+   ],
+   "used": [
+    {
+     "name": "VID_2027_0104.mp4",
+     "slot": "opening"
+    },
+    {
+     "name": "IMG_2027_0104.jpg",
+     "slot": "event:mehndi"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-hint-dulha-dulhan-and-sample",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_1911.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "dulhan-final.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "dulhan wali photo nikah page pe, dusri sirf sample hai mere dost ka",
+  "expect": {
+   "used": [
+    {
+     "name": "dulhan-final.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "references": [
+    "IMG_1911.jpg"
+   ],
+   "notUsed": [
+    "IMG_1911.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-middle-ref-ends-used",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_2001.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_2002.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_2003.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "the middle one is from pinterest, don't use it. first on baraat, last on walima",
+  "expect": {
+   "references": [
+    "IMG_2002.jpg"
+   ],
+   "notUsed": [
+    "IMG_2002.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_2001.jpg",
+     "slot": "event:baraat"
+    },
+    {
+     "name": "IMG_2003.jpg",
+     "slot": "event:waleema"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-ur-script-teen-files",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_2101.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_2102.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_2103.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "پہلی اور دوسری صرف حوالے کے لیے، تیسری آخری صفحے پر",
+  "expect": {
+   "references": [
+    "IMG_2101.jpg",
+    "IMG_2102.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_2103.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-asp-colours-first-font-second",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7101.jpg",
+    "kind": "image",
+    "colors": [
+     "#A8D5BA",
+     "#F7F3E9",
+     "#2F5D50"
+    ]
+   },
+   {
+    "name": "IMG_7102.jpg",
+    "kind": "image",
+    "colors": [
+     "#7A1F2B",
+     "#C9A227",
+     "#F4E9D8"
+    ]
+   }
+  ],
+  "say": "make our colours like the first one and the font like the second, neither goes on the card",
+  "expect": {
+   "references": [
+    "IMG_7101.jpg",
+    "IMG_7102.jpg"
+   ],
+   "aspects": {
+    "IMG_7101.jpg": [
+     "colours"
+    ],
+    "IMG_7102.jpg": [
+     "font"
+    ]
+   },
+   "paletteFrom": "IMG_7101.jpg",
+   "notUsed": [
+    "IMG_7101.jpg",
+    "IMG_7102.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-asp-ru-rang-layout",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7201.jpg",
+    "kind": "image",
+    "colors": [
+     "#E8B4B8",
+     "#FFF6F0",
+     "#8E4A49"
+    ]
+   },
+   {
+    "name": "IMG_7202.jpg",
+    "kind": "image",
+    "colors": [
+     "#B79FD6",
+     "#F5F0FA",
+     "#5B3E8C"
+    ]
+   }
+  ],
+  "say": "pehli photo ke rang chahiye aur doosri ka layout, card pe kuch na lagana",
+  "expect": {
+   "references": [
+    "IMG_7201.jpg",
+    "IMG_7202.jpg"
+   ],
+   "aspects": {
+    "IMG_7201.jpg": [
+     "colours"
+    ],
+    "IMG_7202.jpg": [
+     "layout"
+    ]
+   },
+   "paletteFrom": "IMG_7201.jpg",
+   "notUsed": [
+    "IMG_7201.jpg",
+    "IMG_7202.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-asp-ur-music",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "VID_7301.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "اس ویڈیو کا میوزک بہت اچھا لگا، ہمارے کارڈ میں بھی ایسا ہی ہو",
+  "expect": {
+   "references": [
+    "VID_7301.mp4"
+   ],
+   "aspects": {
+    "VID_7301.mp4": [
+     "music"
+    ]
+   },
+   "notUsed": [
+    "VID_7301.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-asp-wording-keep-colours",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "card-design-urdu-nikah.jpg",
+    "kind": "image",
+    "colors": [
+     "#7A1F2B",
+     "#C9A227",
+     "#F4E9D8"
+    ]
+   }
+  ],
+  "say": "only the wording on this one, our colours stay exactly as they are",
+  "expect": {
+   "references": [
+    "card-design-urdu-nikah.jpg"
+   ],
+   "aspects": {
+    "card-design-urdu-nikah.jpg": [
+     "wording"
+    ]
+   },
+   "paletteChanged": false
+  }
+ },
+ {
+  "id": "night-c-w-asp-outfit-venue",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_8001.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "this is the lehnga and the venue decor i like, can the studio match that vibe",
+  "expect": {
+   "references": [
+    "IMG_8001.jpg"
+   ],
+   "aspects": {
+    "IMG_8001.jpg": [
+     "outfit",
+     "venue"
+    ]
+   },
+   "notUsed": [
+    "IMG_8001.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-asp-opening-from-video",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "friend-nikah-invite.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "the way this one opens is exactly what i want, rest of our card is fine",
+  "expect": {
+   "references": [
+    "friend-nikah-invite.mp4"
+   ],
+   "aspects": {
+    "friend-nikah-invite.mp4": [
+     "opening"
+    ]
+   },
+   "notUsed": [
+    "friend-nikah-invite.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-asp-overall-colors-typo",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_8150.jpg",
+    "kind": "image",
+    "colors": [
+     "#1F3A5F",
+     "#D4AF37",
+     "#F2EFE6"
+    ]
+   }
+  ],
+  "say": "bilkul aisa hi chahiye sab kuch, colors b same",
+  "expect": {
+   "references": [
+    "IMG_8150.jpg"
+   ],
+   "aspects": {
+    "IMG_8150.jpg": [
+     "overall",
+     "colours"
+    ]
+   },
+   "paletteFrom": "IMG_8150.jpg"
+  }
+ },
+ {
+  "id": "night-c-w-asp-layout-keep-colours",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_8201.jpg",
+    "kind": "image",
+    "colors": [
+     "#A8D5BA",
+     "#F7F3E9",
+     "#2F5D50"
+    ]
+   }
+  ],
+  "say": "layout like this but keep our colours",
+  "expect": {
+   "references": [
+    "IMG_8201.jpg"
+   ],
+   "aspects": {
+    "IMG_8201.jpg": [
+     "layout"
+    ]
+   },
+   "paletteChanged": false
+  }
+ },
+ {
+  "id": "night-c-n-use-closing-and-palette",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_8301.jpg",
+    "kind": "image",
+    "colors": [
+     "#E8B4B8",
+     "#FFF6F0",
+     "#8E4A49"
+    ]
+   }
+  ],
+  "say": "put this on the last page and pick the card colours from it too",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_8301.jpg",
+     "slot": "closing"
+    }
+   ],
+   "notReferences": [
+    "IMG_8301.jpg"
+   ],
+   "paletteFrom": "IMG_8301.jpg"
+  }
+ },
+ {
+  "id": "night-c-w-later-colours-from-that-ref",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_8401.jpg",
+    "kind": "image",
+    "colors": [
+     "#B79FD6",
+     "#F5F0FA",
+     "#5B3E8C"
+    ],
+    "role": "reference"
+   }
+  ],
+  "say": "actually take the colours from that reference photo i sent",
+  "expect": {
+   "references": [
+    "IMG_8401.jpg"
+   ],
+   "paletteFrom": "IMG_8401.jpg",
+   "aspects": {
+    "IMG_8401.jpg": [
+     "colours"
+    ]
+   }
+  }
+ },
+ {
+  "id": "night-c-w-later-ru-doosri-ke-rang",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_8411.jpg",
+    "kind": "image",
+    "colors": [
+     "#7A1F2B",
+     "#C9A227",
+     "#F4E9D8"
+    ],
+    "role": "reference"
+   },
+   {
+    "name": "IMG_8412.jpg",
+    "kind": "image",
+    "colors": [
+     "#A8D5BA",
+     "#F7F3E9",
+     "#2F5D50"
+    ],
+    "role": "reference"
+   }
+  ],
+  "say": "doosri wali photo ke rang le lo",
+  "expect": {
+   "paletteFrom": "IMG_8412.jpg",
+   "references": [
+    "IMG_8411.jpg",
+    "IMG_8412.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-asp-venue-no-recolour",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_8501.jpg",
+    "kind": "image",
+    "colors": [
+     "#A8D5BA",
+     "#F7F3E9",
+     "#2F5D50"
+    ]
+   }
+  ],
+  "say": "this is our venue, just for the studio to see. please don't change any colours",
+  "expect": {
+   "references": [
+    "IMG_8501.jpg"
+   ],
+   "aspects": {
+    "IMG_8501.jpg": [
+     "venue"
+    ]
+   },
+   "paletteChanged": false,
+   "notUsed": [
+    "IMG_8501.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-asp-ur-teesri-ke-rang",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_8601.jpg",
+    "kind": "image",
+    "colors": [
+     "#7A1F2B",
+     "#C9A227",
+     "#F4E9D8"
+    ]
+   },
+   {
+    "name": "IMG_8602.jpg",
+    "kind": "image",
+    "colors": [
+     "#A8D5BA",
+     "#F7F3E9",
+     "#2F5D50"
+    ]
+   },
+   {
+    "name": "IMG_8603.jpg",
+    "kind": "image",
+    "colors": [
+     "#E8B4B8",
+     "#FFF6F0",
+     "#8E4A49"
+    ]
+   }
+  ],
+  "say": "تیسری تصویر کے رنگ ہمارے کارڈ پر کر دیں، باقی دونوں صرف دیکھنے کے لیے",
+  "expect": {
+   "references": [
+    "IMG_8601.jpg",
+    "IMG_8602.jpg",
+    "IMG_8603.jpg"
+   ],
+   "aspects": {
+    "IMG_8603.jpg": [
+     "colours"
+    ]
+   },
+   "paletteFrom": "IMG_8603.jpg"
+  }
+ },
+ {
+  "id": "night-c-w-later-used-mehndi-colours-whole-card",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "mehndi_hands.jpg",
+    "kind": "image",
+    "colors": [
+     "#A8D5BA",
+     "#F7F3E9",
+     "#2F5D50"
+    ],
+    "role": "use",
+    "slot": "event:mehndi"
+   },
+   {
+    "name": "IMG_8701.jpg",
+    "kind": "image",
+    "colors": [
+     "#7A1F2B",
+     "#C9A227",
+     "#F4E9D8"
+    ],
+    "role": "use",
+    "slot": "event:baraat"
+   }
+  ],
+  "say": "mehndi wali pic ke colours poore card pe kar do",
+  "expect": {
+   "used": [
+    {
+     "name": "mehndi_hands.jpg",
+     "slot": "event:mehndi"
+    }
+   ],
+   "paletteFrom": "mehndi_hands.jpg"
+  }
+ },
+ {
+  "id": "night-c-n-asp-ur-font-layout-not-colours",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_8901.jpg",
+    "kind": "image",
+    "colors": [
+     "#B79FD6",
+     "#F5F0FA",
+     "#5B3E8C"
+    ]
+   }
+  ],
+  "say": "اس کا فونٹ اور ترتیب پسند ہے، رنگ نہیں",
+  "expect": {
+   "references": [
+    "IMG_8901.jpg"
+   ],
+   "aspects": {
+    "IMG_8901.jpg": [
+     "font",
+     "layout"
+    ]
+   },
+   "paletteChanged": false
+  }
+ },
+ {
+  "id": "night-c-w-asp-three-files-three-aspects",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_9301.jpg",
+    "kind": "image",
+    "colors": [
+     "#1F3A5F",
+     "#D4AF37",
+     "#F2EFE6"
+    ]
+   },
+   {
+    "name": "IMG_9302.jpg",
+    "kind": "image",
+    "colors": [
+     "#E8B4B8",
+     "#FFF6F0",
+     "#8E4A49"
+    ]
+   },
+   {
+    "name": "VID_9303.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "rang pehli photo ke, font doosri ka, aur opening teesri video jaisi",
+  "expect": {
+   "references": [
+    "IMG_9301.jpg",
+    "IMG_9302.jpg",
+    "VID_9303.mp4"
+   ],
+   "aspects": {
+    "IMG_9301.jpg": [
+     "colours"
+    ],
+    "IMG_9302.jpg": [
+     "font"
+    ],
+    "VID_9303.mp4": [
+     "opening"
+    ]
+   },
+   "paletteFrom": "IMG_9301.jpg",
+   "notUsed": [
+    "VID_9303.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-asp-ru-wording-urdu",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "card-sample-urdu.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "is ki urdu wali wording bohot pyari hai, waisi hi likhwa do",
+  "expect": {
+   "references": [
+    "card-sample-urdu.jpg"
+   ],
+   "aspects": {
+    "card-sample-urdu.jpg": [
+     "wording"
+    ]
+   },
+   "notUsed": [
+    "card-sample-urdu.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-asp-ru-font-shorthand",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_9601.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_9602.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "1st pic ka font acha hai bs wo chahiye, 2nd pic end pe",
+  "expect": {
+   "references": [
+    "IMG_9601.jpg"
+   ],
+   "aspects": {
+    "IMG_9601.jpg": [
+     "font"
+    ]
+   },
+   "used": [
+    {
+     "name": "IMG_9602.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-ref-only-colours-now",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_9701.jpg",
+    "kind": "image",
+    "colors": [
+     "#B79FD6",
+     "#F5F0FA",
+     "#5B3E8C"
+    ],
+    "role": "reference"
+   }
+  ],
+  "say": "from that reference i only want the colours actually, not the whole design",
+  "expect": {
+   "references": [
+    "IMG_9701.jpg"
+   ],
+   "aspects": {
+    "IMG_9701.jpg": [
+     "colours"
+    ]
+   },
+   "paletteFrom": "IMG_9701.jpg"
+  }
+ },
+ {
+  "id": "night-c-n-later-colours-from-other-ref",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_9801.jpg",
+    "kind": "image",
+    "colors": [
+     "#7A1F2B",
+     "#C9A227",
+     "#F4E9D8"
+    ],
+    "role": "reference"
+   },
+   {
+    "name": "IMG_9802.jpg",
+    "kind": "image",
+    "colors": [
+     "#1F3A5F",
+     "#D4AF37",
+     "#F2EFE6"
+    ],
+    "role": "reference"
+   }
+  ],
+  "say": "nahi yaar, rang doosri wali se lo",
+  "expect": {
+   "paletteFrom": "IMG_9802.jpg",
+   "references": [
+    "IMG_9801.jpg",
+    "IMG_9802.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-new-ref-colours-keep-used",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_9901.jpg",
+    "kind": "image",
+    "colors": [
+     "#A8D5BA",
+     "#F7F3E9",
+     "#2F5D50"
+    ],
+    "role": "use",
+    "slot": "event:mehndi"
+   }
+  ],
+  "attach": [
+   {
+    "name": "IMG_9902.jpg",
+    "kind": "image",
+    "colors": [
+     "#E8B4B8",
+     "#FFF6F0",
+     "#8E4A49"
+    ]
+   }
+  ],
+  "say": "is nayi photo ke rang chahiye, card pe mat lagana",
+  "expect": {
+   "references": [
+    "IMG_9902.jpg"
+   ],
+   "notUsed": [
+    "IMG_9902.jpg"
+   ],
+   "paletteFrom": "IMG_9902.jpg",
+   "used": [
+    {
+     "name": "IMG_9901.jpg",
+     "slot": "event:mehndi"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-ambig-colours-two-new",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_1011.jpg",
+    "kind": "image",
+    "colors": [
+     "#7A1F2B",
+     "#C9A227",
+     "#F4E9D8"
+    ]
+   },
+   {
+    "name": "IMG_1012.jpg",
+    "kind": "image",
+    "colors": [
+     "#A8D5BA",
+     "#F7F3E9",
+     "#2F5D50"
+    ]
+   }
+  ],
+  "say": "colours like this photo please",
+  "expect": {
+   "asks": true,
+   "paletteChanged": false
+  }
+ },
+ {
+  "id": "night-c-w-asp-ref-plus-jharoka",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "VID_1021.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "aisa hi jharoka wala opening chahiye humein",
+  "expect": {
+   "references": [
+    "VID_1021.mp4"
+   ],
+   "aspects": {
+    "VID_1021.mp4": [
+     "opening"
+    ]
+   },
+   "notUsed": [
+    "VID_1021.mp4"
+   ],
+   "entrance": "jharoka"
+  }
+ },
+ {
+  "id": "night-c-w-later-second-was-ref",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_2301.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   },
+   {
+    "name": "IMG_2302.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:baraat"
+   },
+   {
+    "name": "IMG_2303.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:waleema"
+   }
+  ],
+  "say": "the second one was just a reference, take it off the card",
+  "expect": {
+   "references": [
+    "IMG_2302.jpg"
+   ],
+   "notUsed": [
+    "IMG_2302.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_2301.jpg",
+     "slot": "event:mehndi"
+    },
+    {
+     "name": "IMG_2303.jpg",
+     "slot": "event:waleema"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-closing-was-inspo",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_2401.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "say": "closing wali photo actually sirf inspo thi",
+  "expect": {
+   "references": [
+    "IMG_2401.jpg"
+   ],
+   "notUsed": [
+    "IMG_2401.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-sherwani-closing-ref-baraat",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "sherwani-final.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:baraat"
+   },
+   {
+    "name": "IMG_2502.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "move the sherwani one to the last page and use the reference pic on baraat instead",
+  "expect": {
+   "used": [
+    {
+     "name": "sherwani-final.jpg",
+     "slot": "closing"
+    },
+    {
+     "name": "IMG_2502.jpg",
+     "slot": "event:baraat"
+    }
+   ],
+   "notReferences": [
+    "IMG_2502.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-ru-last-do-ref",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_2601.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   },
+   {
+    "name": "IMG_2602.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:baraat"
+   },
+   {
+    "name": "IMG_2603.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:waleema"
+   },
+   {
+    "name": "IMG_2604.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "say": "aakhri do wali reference bana do",
+  "expect": {
+   "references": [
+    "IMG_2603.jpg",
+    "IMG_2604.jpg"
+   ],
+   "notUsed": [
+    "IMG_2603.jpg",
+    "IMG_2604.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_2601.jpg",
+     "slot": "event:mehndi"
+    },
+    {
+     "name": "IMG_2602.jpg",
+     "slot": "event:baraat"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-delete-ref-keep-card",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_2701.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_2702.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "say": "delete the reference pic, keep the one that's on the card",
+  "expect": {
+   "notReferences": [
+    "IMG_2701.jpg"
+   ],
+   "notUsed": [
+    "IMG_2701.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_2702.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-ru-saari-ref-hata",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_2801.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_2802.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "Screenshot_20270101-090909.png",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_2804.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:baraat"
+   }
+  ],
+  "say": "saari reference photos hata do, sirf card wali rehne do",
+  "expect": {
+   "notReferences": [
+    "IMG_2801.jpg",
+    "IMG_2802.jpg",
+    "Screenshot_20270101-090909.png"
+   ],
+   "notUsed": [
+    "IMG_2801.jpg",
+    "IMG_2802.jpg",
+    "Screenshot_20270101-090909.png"
+   ],
+   "used": [
+    {
+     "name": "IMG_2804.jpg",
+     "slot": "event:baraat"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-ur-opening-video-was-ref",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "VID_2901.mp4",
+    "kind": "video",
+    "role": "use",
+    "slot": "opening"
+   }
+  ],
+  "say": "شروع والی ویڈیو صرف ریفرنس تھی",
+  "expect": {
+   "references": [
+    "VID_2901.mp4"
+   ],
+   "notUsed": [
+    "VID_2901.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-swap-roles",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_3001.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_3002.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "say": "ulta kar do, jo reference hai wo card pe closing mein lagao aur jo card pe hai wo reference bana do",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_3001.jpg",
+     "slot": "closing"
+    }
+   ],
+   "references": [
+    "IMG_3002.jpg"
+   ],
+   "notUsed": [
+    "IMG_3002.jpg"
+   ],
+   "notReferences": [
+    "IMG_3001.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-middle-walima",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_3101.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_3102.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_3103.jpg",
+    "kind": "image",
+    "role": "unused"
+   }
+  ],
+  "say": "the middle one on walima please",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_3102.jpg",
+     "slot": "event:waleema"
+    }
+   ],
+   "notUsed": [
+    "IMG_3101.jpg",
+    "IMG_3103.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-all-except-last-ref",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_3201.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_3202.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_3203.jpg",
+    "kind": "image",
+    "role": "unused"
+   }
+  ],
+  "say": "all except the last are references, the last one goes on the mehndi page",
+  "expect": {
+   "references": [
+    "IMG_3201.jpg",
+    "IMG_3202.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_3203.jpg",
+     "slot": "event:mehndi"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-video-opening-photo-ref",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "VID_3301.mp4",
+    "kind": "video",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_3302.jpg",
+    "kind": "image",
+    "role": "unused"
+   }
+  ],
+  "say": "video ko opening bana do aur photo bas reference",
+  "expect": {
+   "used": [
+    {
+     "name": "VID_3301.mp4",
+     "slot": "opening"
+    }
+   ],
+   "references": [
+    "IMG_3302.jpg"
+   ],
+   "notUsed": [
+    "IMG_3302.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-delete-screenshot",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "Screenshot_20270102-140101.png",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_3402.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:baraat"
+   }
+  ],
+  "say": "screenshot wali delete kar do",
+  "expect": {
+   "notReferences": [
+    "Screenshot_20270102-140101.png"
+   ],
+   "notUsed": [
+    "Screenshot_20270102-140101.png"
+   ],
+   "used": [
+    {
+     "name": "IMG_3402.jpg",
+     "slot": "event:baraat"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-sab-se-pehle-wali",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_3501.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_3502.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_3503.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "jo sab se pehle bheji thi wo nikah page pe laga do",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_3501.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "notReferences": [
+    "IMG_3501.jpg"
+   ],
+   "references": [
+    "IMG_3502.jpg",
+    "IMG_3503.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-dholki-hint-mehndi",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "dholki-night-02.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_3602.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "dholki wali pic mehndi pe laga do, woh reference nahi thi",
+  "expect": {
+   "used": [
+    {
+     "name": "dholki-night-02.jpg",
+     "slot": "event:mehndi"
+    }
+   ],
+   "notReferences": [
+    "dholki-night-02.jpg"
+   ],
+   "references": [
+    "IMG_3602.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-replace-closing-old-ref",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_3701.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "attach": [
+   {
+    "name": "IMG_3702.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "replace the closing photo with this new one, keep the old one as a reference",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_3702.jpg",
+     "slot": "closing"
+    }
+   ],
+   "references": [
+    "IMG_3701.jpg"
+   ],
+   "notUsed": [
+    "IMG_3701.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-photo-opening-goes-nikah",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_3801.jpg",
+    "kind": "image",
+    "role": "unused"
+   }
+  ],
+  "say": "is photo ko opening mein daal do",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_3801.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "notReferences": [
+    "IMG_3801.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-photo-as-opening-new",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_3901.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "put this photo as the opening",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_3901.jpg",
+     "slot": "event:mehndi"
+    }
+   ],
+   "notReferences": [
+    "IMG_3901.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-baraat-entry-opening",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "baraat-entry.mp4",
+    "kind": "video",
+    "role": "unused"
+   },
+   {
+    "name": "VID_4002.mp4",
+    "kind": "video",
+    "role": "use",
+    "slot": "opening"
+   }
+  ],
+  "say": "baraat entry wali video opening mein laga do, aur jo abhi opening mein hai woh hata do",
+  "expect": {
+   "used": [
+    {
+     "name": "baraat-entry.mp4",
+     "slot": "opening"
+    }
+   ],
+   "notUsed": [
+    "VID_4002.mp4"
+   ],
+   "notReferences": [
+    "VID_4002.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-ur-bas-reference-thi",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_4201.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:nikah"
+   }
+  ],
+  "say": "یہ تو بس ریفرنس تھی، کارڈ سے ہٹا دیں",
+  "expect": {
+   "references": [
+    "IMG_4201.jpg"
+   ],
+   "notUsed": [
+    "IMG_4201.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-teesri-chothi",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_4301.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_4302.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_4303.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_4304.jpg",
+    "kind": "image",
+    "role": "unused"
+   }
+  ],
+  "say": "teesri wali barat pe, chothi walima pe",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_4303.jpg",
+     "slot": "event:baraat"
+    },
+    {
+     "name": "IMG_4304.jpg",
+     "slot": "event:waleema"
+    }
+   ],
+   "notUsed": [
+    "IMG_4301.jpg",
+    "IMG_4302.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-aakhri-closing-baaki-dekhne",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_4401b.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_4402b.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_4403b.jpg",
+    "kind": "image",
+    "role": "unused"
+   }
+  ],
+  "say": "aakhri wali closing pe, baaki sab sirf dekhne ke liye",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_4403b.jpg",
+     "slot": "closing"
+    }
+   ],
+   "references": [
+    "IMG_4401b.jpg",
+    "IMG_4402b.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-dono-videos-inspo",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "VID_4601.mp4",
+    "kind": "video",
+    "role": "use",
+    "slot": "opening"
+   },
+   {
+    "name": "VID_4602.mp4",
+    "kind": "video",
+    "role": "unused"
+   }
+  ],
+  "say": "dono videos sirf inspo thin, card pe koi video nahi chahiye",
+  "expect": {
+   "references": [
+    "VID_4601.mp4",
+    "VID_4602.mp4"
+   ],
+   "notUsed": [
+    "VID_4601.mp4",
+    "VID_4602.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-ur-delete-second-ref",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_4701.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_4702.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "دوسری ریفرنس والی تصویر ڈیلیٹ کر دیں",
+  "expect": {
+   "notReferences": [
+    "IMG_4702.jpg"
+   ],
+   "notUsed": [
+    "IMG_4702.jpg"
+   ],
+   "references": [
+    "IMG_4701.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-ur-swap-two",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_4801.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:nikah"
+   },
+   {
+    "name": "IMG_4802.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "say": "پہلی والی آخری صفحے پر اور آخری والی نکاح والے صفحے پر کر دیں",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_4801.jpg",
+     "slot": "closing"
+    },
+    {
+     "name": "IMG_4802.jpg",
+     "slot": "event:nikah"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-replace-mehndi-old-ref",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_5001.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   }
+  ],
+  "attach": [
+   {
+    "name": "IMG_5002.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "mehndi page wali photo ki jagah ye laga do, purani reference rakh lo",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_5002.jpg",
+     "slot": "event:mehndi"
+    }
+   ],
+   "references": [
+    "IMG_5001.jpg"
+   ],
+   "notUsed": [
+    "IMG_5001.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-keep-only-closing",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_5101b.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   },
+   {
+    "name": "IMG_5102b.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   },
+   {
+    "name": "IMG_5103b.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:baraat"
+   }
+  ],
+  "say": "keep only the closing photo on the card, everything else is just reference",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_5101b.jpg",
+     "slot": "closing"
+    }
+   ],
+   "references": [
+    "IMG_5102b.jpg",
+    "IMG_5103b.jpg"
+   ],
+   "notUsed": [
+    "IMG_5102b.jpg",
+    "IMG_5103b.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-saari-hata-do",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_5201.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_5202.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "say": "saari photos hata do, kuch nahi chahiye ab",
+  "expect": {
+   "notUsed": [
+    "IMG_5201.jpg",
+    "IMG_5202.jpg"
+   ],
+   "notReferences": [
+    "IMG_5201.jpg",
+    "IMG_5202.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-closing-colours-recolour",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_5301.jpg",
+    "kind": "image",
+    "colors": [
+     "#B79FD6",
+     "#F5F0FA",
+     "#5B3E8C"
+    ],
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "say": "closing photo ke colours se card recolour kar do",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_5301.jpg",
+     "slot": "closing"
+    }
+   ],
+   "paletteFrom": "IMG_5301.jpg"
+  }
+ },
+ {
+  "id": "night-c-w-later-ref-back-on-walima",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_5401.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_5402.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   }
+  ],
+  "say": "wait, put the reference photo back on the walima page",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_5401.jpg",
+     "slot": "event:waleema"
+    }
+   ],
+   "notReferences": [
+    "IMG_5401.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-replace-nikah-photo",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_5501b.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:nikah"
+   }
+  ],
+  "attach": [
+   {
+    "name": "IMG_5502b.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "replace the nikah photo with this one",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_5502b.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "notUsed": [
+    "IMG_5501b.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-new-ones-baraat-walima",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_5601.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "attach": [
+   {
+    "name": "IMG_5602.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_5603.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "the new ones: first on baraat, second on walima",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_5602.jpg",
+     "slot": "event:baraat"
+    },
+    {
+     "name": "IMG_5603.jpg",
+     "slot": "event:waleema"
+    }
+   ],
+   "references": [
+    "IMG_5601.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-this-one-new-among-refs",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_5701.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_5702.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "attach": [
+   {
+    "name": "IMG_5703.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "use this one on the walima page",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_5703.jpg",
+     "slot": "event:waleema"
+    }
+   ],
+   "references": [
+    "IMG_5701.jpg",
+    "IMG_5702.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-delete-both-refs",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_5801.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_5802.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_5803.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "say": "dono reference photos delete kar do",
+  "expect": {
+   "notReferences": [
+    "IMG_5801.jpg",
+    "IMG_5802.jpg"
+   ],
+   "notUsed": [
+    "IMG_5801.jpg",
+    "IMG_5802.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_5803.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-ref-video-opening-after-all",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "VID_6001.mp4",
+    "kind": "video",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_6002.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "say": "that reference video, use it as our opening after all",
+  "expect": {
+   "used": [
+    {
+     "name": "VID_6001.mp4",
+     "slot": "opening"
+    }
+   ],
+   "notReferences": [
+    "VID_6001.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-third-video-opening",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "VID_6101b.mp4",
+    "kind": "video",
+    "role": "use",
+    "slot": "opening"
+   },
+   {
+    "name": "VID_6102b.mp4",
+    "kind": "video",
+    "role": "reference"
+   },
+   {
+    "name": "VID_6103.mp4",
+    "kind": "video",
+    "role": "unused"
+   }
+  ],
+  "say": "replace the opening with the third video, the second one stays a reference",
+  "expect": {
+   "used": [
+    {
+     "name": "VID_6103.mp4",
+     "slot": "opening"
+    }
+   ],
+   "references": [
+    "VID_6102b.mp4"
+   ],
+   "notUsed": [
+    "VID_6101b.mp4",
+    "VID_6102b.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-pdf-reference",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "nikah-program.pdf",
+    "kind": "doc",
+    "role": "unused"
+   }
+  ],
+  "say": "pdf ko reference bana do studio ke liye",
+  "expect": {
+   "references": [
+    "nikah-program.pdf"
+   ],
+   "notUsed": [
+    "nikah-program.pdf"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-hint-walima-stage",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "walima-stage.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_6202.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   }
+  ],
+  "say": "walima stage wali photo closing pe, aur mehndi page wali hata do",
+  "expect": {
+   "used": [
+    {
+     "name": "walima-stage.jpg",
+     "slot": "closing"
+    }
+   ],
+   "notUsed": [
+    "IMG_6202.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-later-typo-refrence-wali",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_6301.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_6302.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "say": "refrence wali pic nikah pe lga do or closing wali refrence bna do",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_6301.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "references": [
+    "IMG_6302.jpg"
+   ],
+   "notUsed": [
+    "IMG_6302.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-first-two-ref-ur",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_6501.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   },
+   {
+    "name": "IMG_6502.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:baraat"
+   },
+   {
+    "name": "IMG_6503.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:waleema"
+   }
+  ],
+  "say": "پہلی دو تصویریں صرف آئیڈیا کے لیے تھیں",
+  "expect": {
+   "references": [
+    "IMG_6501.jpg",
+    "IMG_6502.jpg"
+   ],
+   "notUsed": [
+    "IMG_6501.jpg",
+    "IMG_6502.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_6503.jpg",
+     "slot": "event:waleema"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-later-remove-ref-the-pinterest",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "pinterest-baraat-4410.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_6702.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "remove the pinterest one, we don't need it",
+  "expect": {
+   "notReferences": [
+    "pinterest-baraat-4410.jpg"
+   ],
+   "notUsed": [
+    "pinterest-baraat-4410.jpg"
+   ],
+   "references": [
+    "IMG_6702.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-ambig-two-videos-wo-video",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "VID_6801.mp4",
+    "kind": "video",
+    "role": "unused"
+   },
+   {
+    "name": "VID_6802.mp4",
+    "kind": "video",
+    "role": "unused"
+   }
+  ],
+  "say": "wo video opening mein laga do",
+  "expect": {
+   "asks": true,
+   "notUsed": [
+    "VID_6801.mp4",
+    "VID_6802.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-ambig-the-photo-two-refs",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_6901.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_6902.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "use the photo on the card",
+  "expect": {
+   "asks": true,
+   "notUsed": [
+    "IMG_6901.jpg",
+    "IMG_6902.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-ambig-isko-three-new",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7011.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7012.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7013.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "isko baraat pe laga do",
+  "expect": {
+   "asks": true,
+   "notUsed": [
+    "IMG_7011.jpg",
+    "IMG_7012.jpg",
+    "IMG_7013.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-ambig-ur-ye-wali-two",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7111.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7112.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "یہ والی آخری صفحے پر",
+  "expect": {
+   "asks": true,
+   "notUsed": [
+    "IMG_7111.jpg",
+    "IMG_7112.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-ambig-put-video-opening-two",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "VID_7211.mp4",
+    "kind": "video"
+   },
+   {
+    "name": "VID_7212.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "put the video in the opening",
+  "expect": {
+   "asks": true,
+   "notUsed": [
+    "VID_7211.mp4",
+    "VID_7212.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-ambig-sherwani-no-hint",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_7311.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_7312.jpg",
+    "kind": "image",
+    "role": "unused"
+   }
+  ],
+  "say": "the sherwani one on the nikah page",
+  "expect": {
+   "asks": true,
+   "notUsed": [
+    "IMG_7311.jpg",
+    "IMG_7312.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-ambig-delete-the-reference-two",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_7411.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_7412.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "delete the reference photo",
+  "expect": {
+   "asks": true,
+   "references": [
+    "IMG_7411.jpg",
+    "IMG_7412.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-video-only-candidate-opening",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7511.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "VID_7512.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "use it as the opening",
+  "expect": {
+   "used": [
+    {
+     "name": "VID_7512.mp4",
+     "slot": "opening"
+    }
+   ],
+   "notReferences": [
+    "VID_7512.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-ambig-ru-ek-photo-mehndi-two",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7611.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7612.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "ek photo mehndi pe laga do",
+  "expect": {
+   "asks": true,
+   "notUsed": [
+    "IMG_7611.jpg",
+    "IMG_7612.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-ambig-aspect-which",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_7711.jpg",
+    "kind": "image",
+    "colors": [
+     "#7A1F2B",
+     "#C9A227",
+     "#F4E9D8"
+    ],
+    "role": "reference"
+   },
+   {
+    "name": "IMG_7712.jpg",
+    "kind": "image",
+    "colors": [
+     "#A8D5BA",
+     "#F7F3E9",
+     "#2F5D50"
+    ],
+    "role": "reference"
+   }
+  ],
+  "say": "i like the colours in this one",
+  "expect": {
+   "asks": true,
+   "paletteChanged": false
+  }
+ },
+ {
+  "id": "night-c-n-fname-only-inspo",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "nikah-invite-inspo.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "nikah-invite-inspo.jpg",
+  "expect": {
+   "references": [
+    "nikah-invite-inspo.jpg"
+   ],
+   "notUsed": [
+    "nikah-invite-inspo.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-fname-only-prewedding-film",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "our-prewedding-film.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "our-prewedding-film.mp4",
+  "expect": {
+   "used": [
+    {
+     "name": "our-prewedding-film.mp4",
+     "slot": "opening"
+    }
+   ],
+   "notReferences": [
+    "our-prewedding-film.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-fname-only-card-design",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "card-design-final-v2.png",
+    "kind": "image"
+   }
+  ],
+  "say": "card-design-final-v2.png",
+  "expect": {
+   "references": [
+    "card-design-final-v2.png"
+   ],
+   "notUsed": [
+    "card-design-final-v2.png"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-fname-only-two",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "pinterest_8812.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_20270104_1932.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "pinterest_8812.jpg IMG_20270104_1932.jpg",
+  "expect": {
+   "references": [
+    "pinterest_8812.jpg"
+   ],
+   "notUsed": [
+    "pinterest_8812.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_20270104_1932.jpg",
+     "slot": "event:mehndi"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-fname-ios-screenshot-and-mov",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "Screenshot 2027-01-03 at 11.42.10 PM.png",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_4410.MOV",
+    "kind": "video"
+   }
+  ],
+  "say": "files",
+  "expect": {
+   "references": [
+    "Screenshot 2027-01-03 at 11.42.10 PM.png"
+   ],
+   "notUsed": [
+    "Screenshot 2027-01-03 at 11.42.10 PM.png"
+   ],
+   "used": [
+    {
+     "name": "IMG_4410.MOV",
+     "slot": "opening"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-fname-reference-but-own",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "reference-nikah.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "this is actually our own photo, the name is just weird. put it on the nikah page",
+  "expect": {
+   "used": [
+    {
+     "name": "reference-nikah.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "notReferences": [
+    "reference-nikah.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-fname-inspo-video-own",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "inspo-reel.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "not inspo lol, it's our own video, opening me lagao",
+  "expect": {
+   "used": [
+    {
+     "name": "inspo-reel.mp4",
+     "slot": "opening"
+    }
+   ],
+   "notReferences": [
+    "inspo-reel.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-fname-invite-sample-video-noword",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "wedding-invite-sample.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "?",
+  "expect": {
+   "references": [
+    "wedding-invite-sample.mp4"
+   ],
+   "notUsed": [
+    "wedding-invite-sample.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-fname-whatsapp-photo-only",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "WhatsApp Image 2027-01-04 at 8.03.51 PM.jpeg",
+    "kind": "image"
+   }
+  ],
+  "say": "WhatsApp Image 2027-01-04 at 8.03.51 PM.jpeg",
+  "expect": {
+   "used": [
+    {
+     "name": "WhatsApp Image 2027-01-04 at 8.03.51 PM.jpeg",
+     "slot": "event:nikah"
+    }
+   ],
+   "notReferences": [
+    "WhatsApp Image 2027-01-04 at 8.03.51 PM.jpeg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-fname-only-three-mixed",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "inspo-walima-1.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_8810.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "VID_8811.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "inspo-walima-1.jpg, IMG_8810.jpg, VID_8811.mp4",
+  "expect": {
+   "references": [
+    "inspo-walima-1.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_8810.jpg",
+     "slot": "event:mehndi"
+    },
+    {
+     "name": "VID_8811.mp4",
+     "slot": "opening"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-fname-noword-photo-after-used",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_8901.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:nikah"
+   }
+  ],
+  "attach": [
+   {
+    "name": "IMG_8902.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "aur ye",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_8902.jpg",
+     "slot": "closing"
+    },
+    {
+     "name": "IMG_8901.jpg",
+     "slot": "event:nikah"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-doc-pdf-ref-photo-closing",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "venue-map.pdf",
+    "kind": "doc"
+   },
+   {
+    "name": "IMG_9011.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "pdf sirf reference ke liye hai, photo closing pe",
+  "expect": {
+   "references": [
+    "venue-map.pdf"
+   ],
+   "notUsed": [
+    "venue-map.pdf"
+   ],
+   "used": [
+    {
+     "name": "IMG_9011.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-doc-docx-wording-screenshot-layout",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "guest-wording.docx",
+    "kind": "doc"
+   },
+   {
+    "name": "Screenshot_20270104-120000.png",
+    "kind": "image"
+   }
+  ],
+  "say": "use the wording from the docx, the screenshot is just for the layout",
+  "expect": {
+   "references": [
+    "Screenshot_20270104-120000.png"
+   ],
+   "aspects": {
+    "Screenshot_20270104-120000.png": [
+     "layout"
+    ]
+   },
+   "notUsed": [
+    "guest-wording.docx",
+    "Screenshot_20270104-120000.png"
+   ]
+  }
+ },
+ {
+  "id": "night-c-n-doc-two-pdfs",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "details.pdf",
+    "kind": "doc"
+   },
+   {
+    "name": "card-ref.pdf",
+    "kind": "doc"
+   }
+  ],
+  "say": "pehli pdf mein details hain, doosri ek card ka reference hai",
+  "expect": {
+   "references": [
+    "card-ref.pdf"
+   ],
+   "notReferences": [
+    "details.pdf"
+   ],
+   "notUsed": [
+    "details.pdf",
+    "card-ref.pdf"
+   ]
+  }
+ },
+ {
+  "id": "night-c-w-download-sample-film",
+  "start": "wedding",
+  "say": "send me the download link for the sample film you showed",
+  "expect": {
+   "noCardChange": true,
+   "replyMatches": "can.?t|cannot|can not|not able|unable|nahi"
+  }
+ },
+ {
+  "id": "night-c-n-download-gallery-video-ru",
+  "start": "nikah",
+  "say": "noor-e-safar wala video download karna hai mujhe, link do",
+  "expect": {
+   "noCardChange": true,
+   "replyMatches": "can.?t|cannot|can not|not able|unable|nahi|نہیں"
+  }
+ },
+ {
+  "id": "night-c-w-ref-plus-walima-date",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_9111.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "similar to this, and walima ki date 22 Nov kar do",
+  "expect": {
+   "references": [
+    "IMG_9111.jpg"
+   ],
+   "notUsed": [
+    "IMG_9111.jpg"
+   ],
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-11-22"
+   }
+  }
+ },
+ {
+  "id": "night-c-n-ref-plus-names",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_9211.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "isi tarah ka banana hai, aur dulha ka naam Hadi nahi Haadi likhna",
+  "expect": {
+   "references": [
+    "IMG_9211.jpg"
+   ],
+   "notUsed": [
+    "IMG_9211.jpg"
+   ],
+   "names": "Amal|Haadi"
+  }
+ },
+ {
+  "id": "night-c-first-sample-and-intro",
+  "start": "first",
+  "attach": [
+   {
+    "name": "invite-sample-blush.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "VID_save_the_date.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "Nikah of Hiba and Saad, 6 March 2027 at 5 PM, Karachi. card should look like the sample and the video is our intro",
+  "expect": {
+   "names": "Hiba|Saad",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-03-06"
+   },
+   "references": [
+    "invite-sample-blush.jpg"
+   ],
+   "used": [
+    {
+     "name": "VID_save_the_date.mp4",
+     "slot": "opening"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-first-ru-colours-and-barat",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_0101.jpg",
+    "kind": "image",
+    "colors": [
+     "#A8D5BA",
+     "#F7F3E9",
+     "#2F5D50"
+    ]
+   },
+   {
+    "name": "IMG_0102.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Mehndi aur barat ka card, Iqra aur Faizan, Multan. pehli photo ke colours chahiye, doosri barat page pe",
+  "expect": {
+   "names": "Iqra|Faizan",
+   "references": [
+    "IMG_0101.jpg"
+   ],
+   "aspects": {
+    "IMG_0101.jpg": [
+     "colours"
+    ]
+   },
+   "paletteFrom": "IMG_0101.jpg",
+   "used": [
+    {
+     "name": "IMG_0102.jpg",
+     "slot": "event:baraat"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-first-ur-nikah-two-photos",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_0201.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_0202.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "نکاح کارڈ، 20 فروری 2027، فیصل آباد۔ پہلی تصویر صرف آئیڈیا کے لیے، دوسری آخر میں لگا دیں",
+  "expect": {
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-02-20"
+   },
+   "references": [
+    "IMG_0201.jpg"
+   ],
+   "notUsed": [
+    "IMG_0201.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_0202.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-first-ambig-use-the-pic",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_0301.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_0302.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Walima card for Noor and Bilal, 3 April 2027, Lahore. use the pic",
+  "expect": {
+   "names": "Noor|Bilal",
+   "asks": true,
+   "notUsed": [
+    "IMG_0301.jpg",
+    "IMG_0302.jpg"
+   ]
+  }
+ },
+ {
+  "id": "night-c-first-engagement-screenshot-noword",
+  "start": "first",
+  "attach": [
+   {
+    "name": "Screenshot_20270104-231512.png",
+    "kind": "image"
+   }
+  ],
+  "say": "engagement card for Mahnoor and Taha, 21 Feb 2027, Rawalpindi",
+  "expect": {
+   "names": "Mahnoor|Taha",
+   "eventDate": {
+    "kind": "engagement",
+    "date": "2027-02-21"
+   },
+   "references": [
+    "Screenshot_20270104-231512.png"
+   ],
+   "notUsed": [
+    "Screenshot_20270104-231512.png"
+   ]
+  }
+ },
+ {
+  "id": "night-c-first-pdf-details-photo-end",
+  "start": "first",
+  "attach": [
+   {
+    "name": "wedding-program.pdf",
+    "kind": "doc"
+   },
+   {
+    "name": "IMG_0501.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "wedding of Sana and Ahmed, details are in the pdf, photo goes at the very end",
+  "expect": {
+   "names": "Sana|Ahmed",
+   "notUsed": [
+    "wedding-program.pdf"
+   ],
+   "used": [
+    {
+     "name": "IMG_0501.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "night-c-first-ru-video-isi-tarha-typo",
+  "start": "first",
+  "attach": [
+   {
+    "name": "VID_0601.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "mujhe isi tarha ki video chahye, nikah Anum aur Rehan ka 9 May 2027 ko",
+  "expect": {
+   "names": "Anum|Rehan",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-05-09"
+   },
+   "references": [
+    "VID_0601.mp4"
+   ],
+   "notUsed": [
+    "VID_0601.mp4"
+   ]
+  }
+ },
+ {
+  "id": "night-c-first-three-events-three-files",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_0701.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_0702.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_0703.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "wedding for Laiba & Hamza in Islamabad, mehndi 2 Apr, barat 3 Apr, walima 4 Apr 2027. first is my sister's card for reference, second photo on mehndi, third on walima",
+  "expect": {
+   "names": "Laiba|Hamza",
+   "references": [
+    "IMG_0701.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_0702.jpg",
+     "slot": "event:mehndi"
+    },
+    {
+     "name": "IMG_0703.jpg",
+     "slot": "event:waleema"
+    }
+   ],
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-04-03"
+   }
+  }
+ },
+ {
+  "id": "night-c-first-aqiqah-colours-not-on-card",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_0801.jpg",
+    "kind": "image",
+    "colors": [
+     "#E8B4B8",
+     "#FFF6F0",
+     "#8E4A49"
+    ]
+   }
+  ],
+  "say": "aqiqah card for baby Zayan, 27 Feb 2027, Karachi. colours isi photo jaise rakhna, photo card pe nahi lagani",
+  "expect": {
+   "names": "Zayan|",
+   "eventDate": {
+    "kind": "aqiqah",
+    "date": "2027-02-27"
+   },
+   "references": [
+    "IMG_0801.jpg"
+   ],
+   "notUsed": [
+    "IMG_0801.jpg"
+   ],
+   "paletteFrom": "IMG_0801.jpg"
+  }
+ },
+ {
+  "id": "night-c-first-nikah-noword-screenshot-photo",
+  "start": "first",
+  "attach": [
+   {
+    "name": "Screenshot_nikah_card.png",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_3344.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Nikah card for Areeba and Usman, 18 Feb 2027, 7 PM, Marquee Royal, Sialkot",
+  "expect": {
+   "names": "Areeba|Usman",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-02-18"
+   },
+   "references": [
+    "Screenshot_nikah_card.png"
+   ],
+   "used": [
+    {
+     "name": "IMG_3344.jpg",
+     "slot": "event:nikah"
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,1979 @@
+[
+ {
+  "id": "nb-first-aqiqah-twins-address",
+  "start": "first",
+  "say": "Assalam o alaikum, hamare jurwan beton Musa aur Isa ka aqeeqa hai 30 jan ko, zuhr ke baad, ghar pe — House 14, Street 7, F-10/2 Islamabad",
+  "expect": {
+   "occasion": "aqiqah",
+   "city": "Islamabad",
+   "eventDate": {
+    "kind": "aqiqah",
+    "date": "2027-01-30"
+   },
+   "eventAddress": {
+    "kind": "aqiqah",
+    "includes": "F-10/2"
+   }
+  }
+ },
+ {
+  "id": "nb-first-aqiqah-urdu-script-sunday",
+  "start": "first",
+  "say": "ہماری بیٹی حورین کا عقیقہ ۷ فروری ۲۰۲۷ بروز اتوار، دوپہر ایک بجے، ہمارے گھر گلشن اقبال کراچی میں",
+  "expect": {
+   "occasion": "aqiqah",
+   "city": "Karachi",
+   "eventDate": {
+    "kind": "aqiqah",
+    "date": "2027-02-07"
+   },
+   "eventTime": {
+    "kind": "aqiqah",
+    "time": "1:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-aqiqah-this-sunday-hotel",
+  "start": "first",
+  "say": "Aqiqah of our baby boy Rayyan this Sunday, lunch at 12:30, Hotel One Gulberg, Lahore",
+  "expect": {
+   "names": "Rayyan|",
+   "occasion": "aqiqah",
+   "city": "Lahore",
+   "eventDate": {
+    "kind": "aqiqah",
+    "date": "2027-01-10"
+   },
+   "eventTime": {
+    "kind": "aqiqah",
+    "time": "12:30 PM"
+   },
+   "eventVenue": {
+    "kind": "aqiqah",
+    "includes": "Hotel One"
+   }
+  }
+ },
+ {
+  "id": "nb-first-aqiqah-dhai-baje",
+  "start": "first",
+  "say": "Our daughter Inaya's aqiqah lunch, dhai baje, 21 feb 2027, Kababjees Bahadurabad Karachi",
+  "expect": {
+   "names": "Inaya|",
+   "occasion": "aqiqah",
+   "city": "Karachi",
+   "eventDate": {
+    "kind": "aqiqah",
+    "date": "2027-02-21"
+   },
+   "eventTime": {
+    "kind": "aqiqah",
+    "time": "2:30 PM"
+   },
+   "eventVenue": {
+    "kind": "aqiqah",
+    "includes": "Kababjees"
+   }
+  }
+ },
+ {
+  "id": "nb-first-aqiqah-seventh-day-no-date",
+  "start": "first",
+  "say": "beta hua hai alhamdulillah 3 jan ko, aqiqah saatwein din insha'Allah, ghar pe lunch, Johar Town Lahore. naam Abdul Hadi rakha hai",
+  "expect": {
+   "occasion": "aqiqah",
+   "city": "Lahore",
+   "hasEvent": "aqiqah"
+  }
+ },
+ {
+  "id": "nb-first-first-birthday-dolmen",
+  "start": "first",
+  "say": "Zoya ki pehli salgirah! 20 feb 2027, sham 5 baje, Dolmen Mall Clifton ka play area, Karachi. pastel pink balloons wala",
+  "expect": {
+   "names": "Zoya|",
+   "occasion": "birthday",
+   "city": "Karachi",
+   "eventDate": {
+    "kind": "birthday",
+    "date": "2027-02-20"
+   },
+   "eventTime": {
+    "kind": "birthday",
+    "time": "5:00 PM"
+   },
+   "paletteMode": "light"
+  }
+ },
+ {
+  "id": "nb-first-dadu-80th-after-maghrib",
+  "start": "first",
+  "say": "Dadu's 80th birthday — family dinner, Saturday 27 February 2027 after maghrib, Lal Qila Restaurant, Shahrah-e-Faisal, Karachi. elegant, not childish",
+  "expect": {
+   "occasion": "birthday",
+   "city": "Karachi",
+   "eventDate": {
+    "kind": "birthday",
+    "date": "2027-02-27"
+   },
+   "eventVenue": {
+    "kind": "birthday",
+    "includes": "Lal Qila"
+   }
+  }
+ },
+ {
+  "id": "nb-first-sweet16-next-sat-16th",
+  "start": "first",
+  "say": "Sweet 16 for Mahnoor!! next saturday the 16th, 8pm, rooftop at Cafe Aylanto, MM Alam Road lahore. purple + silver, fun vibe",
+  "expect": {
+   "names": "Mahnoor|",
+   "occasion": "birthday",
+   "city": "Lahore",
+   "eventDate": {
+    "kind": "birthday",
+    "date": "2027-01-16"
+   },
+   "eventTime": {
+    "kind": "birthday",
+    "time": "8:00 PM"
+   },
+   "tone": "playful"
+  }
+ },
+ {
+  "id": "nb-first-spiderman-no-music",
+  "start": "first",
+  "say": "Abdullah turns 7 🕷️ Spiderman party, 31 Jan 2027 (Sunday) 4 pm, Funland, Bahria Town Karachi. no music plz",
+  "expect": {
+   "names": "Abdullah|",
+   "occasion": "birthday",
+   "city": "Karachi",
+   "eventDate": {
+    "kind": "birthday",
+    "date": "2027-01-31"
+   },
+   "eventTime": {
+    "kind": "birthday",
+    "time": "4:00 PM"
+   },
+   "musicOff": true
+  }
+ },
+ {
+  "id": "nb-first-golden-jubilee-nana-nano",
+  "start": "first",
+  "say": "Golden jubilee — Nana Abu aur Nano ki shadi ko 50 saal. 3 April 2027, raat 8 baje, Marriott Karachi. gold theme, formal",
+  "expect": {
+   "occasion": "anniversary",
+   "city": "Karachi",
+   "eventDate": {
+    "kind": "anniversary",
+    "date": "2027-04-03"
+   },
+   "eventTime": {
+    "kind": "anniversary",
+    "time": "8:00 PM"
+   },
+   "eventVenue": {
+    "kind": "anniversary",
+    "includes": "Marriott"
+   },
+   "tone": "formal"
+  }
+ },
+ {
+  "id": "nb-first-surprise-10th-anniv-pechs",
+  "start": "first",
+  "say": "Surprise 10th anniversary party for Bilal & Hina — shh! Friday 19 March 2027, 9 PM, at our place: 22-B, Block 3, PECHS, Karachi",
+  "expect": {
+   "names": "Bilal|Hina",
+   "occasion": "anniversary",
+   "city": "Karachi",
+   "eventDate": {
+    "kind": "anniversary",
+    "date": "2027-03-19"
+   },
+   "eventTime": {
+    "kind": "anniversary",
+    "time": "9:00 PM"
+   },
+   "eventAddress": {
+    "kind": "anniversary",
+    "includes": "PECHS"
+   }
+  }
+ },
+ {
+  "id": "nb-first-ammi-abbu-30th-valentines",
+  "start": "first",
+  "say": "ammi abbu ki shadi ki 30vi salgira hai, 14 feb 2027, raat 8 baje, ghar pe Wapda Town Lahore, kuch elegant sa banana",
+  "expect": {
+   "occasion": "anniversary",
+   "city": "Lahore",
+   "eventDate": {
+    "kind": "anniversary",
+    "date": "2027-02-14"
+   },
+   "eventTime": {
+    "kind": "anniversary",
+    "time": "8:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-company-10-years-is-corporate",
+  "start": "first",
+  "say": "Zameen Ventures turns 10! Company anniversary celebration for staff and clients, Friday 12 March 2027, 7:30 PM, Pearl Continental Rawalpindi",
+  "expect": {
+   "occasion": "corporate",
+   "city": "Rawalpindi"
+  }
+ },
+ {
+  "id": "nb-first-cafe-opening-giga-mall",
+  "start": "first",
+  "say": "Grand opening — Saffron & Sage Café, Shop 4, Giga Mall, DHA Phase 2, Islamabad. 1 March 2027, 11 AM. Chief guest: Ms. Areeba Siddiqui",
+  "expect": {
+   "occasion": "corporate",
+   "city": "Islamabad",
+   "eventDate": {
+    "kind": "opening",
+    "date": "2027-03-01"
+   },
+   "eventTime": {
+    "kind": "opening",
+    "time": "11:00 AM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-office-handover-i9",
+  "start": "first",
+  "say": "Handover ceremony of our new head office building — Nadeem Builders, Plot 31, Sector I-9/3 Islamabad, Wednesday 24 Feb 2027, 10:30 am. Formal please",
+  "expect": {
+   "occasion": "corporate",
+   "city": "Islamabad",
+   "hasEvent": "handover",
+   "eventDate": {
+    "kind": "handover",
+    "date": "2027-02-24"
+   },
+   "eventTime": {
+    "kind": "handover",
+    "time": "10:30 AM"
+   },
+   "tone": "formal"
+  }
+ },
+ {
+  "id": "nb-first-pharma-gala-rsvp",
+  "start": "first",
+  "say": "Annual Awards Gala — Meridian Pharma. 5 March 2027, 8:00 PM, Serena Hotel Islamabad. Black tie. RSVP by 25 Feb.",
+  "expect": {
+   "occasion": "corporate",
+   "city": "Islamabad",
+   "hasEvent": "gala",
+   "eventDate": {
+    "kind": "gala",
+    "date": "2027-03-05"
+   },
+   "section": {
+    "name": "rsvp",
+    "on": true
+   }
+  }
+ },
+ {
+  "id": "nb-first-showroom-urdu-script",
+  "start": "first",
+  "say": "ہمارے نئے شوروم کا افتتاح، ۸ مارچ ۲۰۲۷، صبح ۱۱ بجے، جی ٹی روڈ گوجرانوالہ",
+  "expect": {
+   "occasion": "corporate",
+   "city": "Gujranwala",
+   "eventDate": {
+    "kind": "opening",
+    "date": "2027-03-08"
+   },
+   "eventTime": {
+    "kind": "opening",
+    "time": "11:00 AM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-dholki-three-nights",
+  "start": "first",
+  "say": "dholkiyan shuru!! Mahnoor ki dholki 22, 23 aur 24 jan, roz raat 9 baje, nani ke ghar Samanabad Lahore",
+  "expect": {
+   "occasion": "dholki",
+   "city": "Lahore",
+   "eventDate": {
+    "kind": "dholki",
+    "date": "2027-01-22"
+   },
+   "eventTime": {
+    "kind": "dholki",
+    "time": "9:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-dholki-is-jumeraat",
+  "start": "first",
+  "say": "Sana ki dholki is jumeraat ko maghrib ke baad, ammi ke ghar, North Nazimabad Block H Karachi",
+  "expect": {
+   "names": "Sana|",
+   "occasion": "dholki",
+   "city": "Karachi",
+   "eventDate": {
+    "kind": "dholki",
+    "date": "2027-01-07"
+   }
+  }
+ },
+ {
+  "id": "nb-first-ring-ceremony-saadhe-7",
+  "start": "first",
+  "say": "Ring ceremony (mangni) of Hiba & Saad, 6 Feb 2027, saadhe 7 baje sham, Nishat Hotel Johar Town Lahore",
+  "expect": {
+   "names": "Hiba|Saad",
+   "occasion": "engagement",
+   "city": "Lahore",
+   "eventDate": {
+    "kind": "engagement",
+    "date": "2027-02-06"
+   },
+   "eventTime": {
+    "kind": "engagement",
+    "time": "7:30 PM"
+   },
+   "eventVenue": {
+    "kind": "engagement",
+    "includes": "Nishat"
+   }
+  }
+ },
+ {
+  "id": "nb-first-engagement-last-sat-jan",
+  "start": "first",
+  "say": "Engagement of Hira and Kamran, last Saturday of January, 7:30 pm, Serena Quetta",
+  "expect": {
+   "names": "Hira|Kamran",
+   "occasion": "engagement",
+   "city": "Quetta",
+   "eventDate": {
+    "kind": "engagement",
+    "date": "2027-01-30"
+   },
+   "eventTime": {
+    "kind": "engagement",
+    "time": "7:30 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-engagement-larke-wale",
+  "start": "first",
+  "say": "Hum larke wale hain. Usama ki mangni Maham se, 20 Feb 2027, 7 pm, Royal Swiss Lahore",
+  "expect": {
+   "names": "Usama|Maham",
+   "occasion": "engagement",
+   "city": "Lahore",
+   "eventDate": {
+    "kind": "engagement",
+    "date": "2027-02-20"
+   },
+   "eventTime": {
+    "kind": "engagement",
+    "time": "7:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-walima-eid-teesra-din-vague",
+  "start": "first",
+  "say": "Walima of Daniyal & Mehwish, Eid ke teesre din, Faletti's Hotel Lahore, raat 8 baje",
+  "expect": {
+   "names": "Daniyal|Mehwish",
+   "city": "Lahore",
+   "hasEvent": "waleema",
+   "eventTime": {
+    "kind": "waleema",
+    "time": "8:00 PM"
+   },
+   "eventVenue": {
+    "kind": "waleema",
+    "includes": "Faletti"
+   },
+   "replyMatches": "date|tareekh|tarikh|تاریخ|which day|kis din|kab"
+  }
+ },
+ {
+  "id": "nb-first-nikah-2nd-week-march-vague",
+  "start": "first",
+  "say": "We're planning Rida & Omer's nikah sometime in the 2nd week of March 2027 in Islamabad, venue still being finalised. Can you start the card?",
+  "expect": {
+   "names": "Rida|Omer",
+   "occasion": "nikah",
+   "city": "Islamabad",
+   "replyMatches": "date|exact|which day|tareekh"
+  }
+ },
+ {
+  "id": "nb-first-nikah-after-maghrib-bahria",
+  "start": "first",
+  "say": "Nikah of Aleena & Fahad, 20 Feb 2027 after maghrib, Masjid Al-Noor, Bahria Town Phase 4, Rawalpindi",
+  "expect": {
+   "names": "Aleena|Fahad",
+   "occasion": "nikah",
+   "city": "Rawalpindi",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-02-20"
+   },
+   "eventVenue": {
+    "kind": "nikah",
+    "includes": "Al-Noor"
+   }
+  }
+ },
+ {
+  "id": "nb-first-barat-paune-aath",
+  "start": "first",
+  "say": "Fiza weds Arham, barat 27 feb 2027, paune aath baje raat, Emporium Marquee, Faisalabad",
+  "expect": {
+   "names": "Fiza|Arham",
+   "city": "Faisalabad",
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-02-27"
+   },
+   "eventTime": {
+    "kind": "baraat",
+    "time": "7:45 PM"
+   },
+   "eventVenue": {
+    "kind": "baraat",
+    "includes": "Emporium"
+   }
+  }
+ },
+ {
+  "id": "nb-first-mehndi-sawa-nau",
+  "start": "first",
+  "say": "Nimra ki mehndi 26 feb 2027, sawa nau baje raat, Royal Lawn, Gujranwala",
+  "expect": {
+   "names": "Nimra|",
+   "occasion": "mehndi",
+   "city": "Gujranwala",
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-02-26"
+   },
+   "eventTime": {
+    "kind": "mehndi",
+    "time": "9:15 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-walima-noon-bhurban",
+  "start": "first",
+  "say": "Haya & Ahsan's walima luncheon, 1 May 2027 at noon, PC Bhurban, Murree",
+  "expect": {
+   "names": "Haya|Ahsan",
+   "city": "Murree",
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-05-01"
+   },
+   "eventTime": {
+    "kind": "waleema",
+    "time": "12:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-24h-day-first-sialkot",
+  "start": "first",
+  "say": "Shadi of Kinza & Usman — mehndi 9/4/2027 21:00, barat 10/4/2027 20:00, walima 11/4/2027 13:00, sab Shalimar Banquet Sialkot mein",
+  "expect": {
+   "names": "Kinza|Usman",
+   "occasion": "wedding",
+   "city": "Sialkot",
+   "eventsCount": 3,
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-04-09"
+   },
+   "eventTime": {
+    "kind": "waleema",
+    "time": "1:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-nikah-marquee-full-address",
+  "start": "first",
+  "say": "Nikah: Haleema & Zain — 2 April 2027, 5 pm — The Grand Arcadia Marquee, 3-C Main Boulevard, Gulberg III, Lahore",
+  "expect": {
+   "names": "Haleema|Zain",
+   "occasion": "nikah",
+   "city": "Lahore",
+   "eventVenue": {
+    "kind": "nikah",
+    "includes": "Arcadia"
+   },
+   "eventAddress": {
+    "kind": "nikah",
+    "includes": "Main Boulevard"
+   },
+   "eventTime": {
+    "kind": "nikah",
+    "time": "5:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-barat-hotel-club-road",
+  "start": "first",
+  "say": "Barat of Sumbal & Rehan: 17 April 2027, 8 pm, Mövenpick Hotel, Club Road, Civil Lines, Karachi",
+  "expect": {
+   "names": "Sumbal|Rehan",
+   "city": "Karachi",
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-04-17"
+   },
+   "eventTime": {
+    "kind": "baraat",
+    "time": "8:00 PM"
+   },
+   "eventAddress": {
+    "kind": "baraat",
+    "includes": "Club Road"
+   }
+  }
+ },
+ {
+  "id": "nb-first-urdu-script-nikah-urdu-card",
+  "start": "first",
+  "say": "نکاح: مریم اور عمیر، ۲۷ مارچ ۲۰۲۷، بعد نمازِ عصر، جامع مسجد منصورہ، لاہور۔ کارڈ اردو میں ہو",
+  "expect": {
+   "occasion": "nikah",
+   "city": "Lahore",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-03-27"
+   },
+   "localeDefault": "ur"
+  }
+ },
+ {
+  "id": "nb-first-english-msg-urdu-default",
+  "start": "first",
+  "say": "Mehndi of Sana & Taimoor, 5 Feb 2027, 8pm, Lahore. Please keep the card in Urdu by default, guests are mostly elders",
+  "expect": {
+   "names": "Sana|Taimoor",
+   "occasion": "mehndi",
+   "localeDefault": "ur",
+   "eventTime": {
+    "kind": "mehndi",
+    "time": "8:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-just-hello",
+  "start": "first",
+  "say": "hello? can you help me with something",
+  "expect": {
+   "noChange": true
+  }
+ },
+ {
+  "id": "nb-first-price-first",
+  "start": "first",
+  "say": "pehle yeh batao kitne paise lagenge card ke?",
+  "expect": {
+   "noChange": true,
+   "replyMatches": "quote|price|cost|paise|rate|free|qeemat|charges"
+  }
+ },
+ {
+  "id": "nb-first-3d-walkthrough-wish",
+  "start": "first",
+  "say": "Saba & Imran nikah 20 March 2027 Lahore — I want a 3D video of us walking into the hall as the opening",
+  "expect": {
+   "names": "Saba|Imran",
+   "occasion": "nikah",
+   "wish": true
+  }
+ },
+ {
+  "id": "nb-first-no-mehndi-two-events",
+  "start": "first",
+  "say": "Rabia & Saqib — no mehndi please, just baraat 6 March and walima 7 March 2027, Multan",
+  "expect": {
+   "names": "Rabia|Saqib",
+   "city": "Multan",
+   "eventsCount": 2,
+   "noEvent": "mehndi",
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-03-07"
+   }
+  }
+ },
+ {
+  "id": "nb-first-kal-nikah-ghar-g13",
+  "start": "first",
+  "say": "kal nikah hai urgent!! Areeba & Hamza, asr ke baad, ghar pe: House 5, Street 12, G-13/1 Islamabad",
+  "expect": {
+   "names": "Areeba|Hamza",
+   "occasion": "nikah",
+   "city": "Islamabad",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-01-06"
+   },
+   "eventAddress": {
+    "kind": "nikah",
+    "includes": "G-13/1"
+   }
+  }
+ },
+ {
+  "id": "nb-first-parson-mehndi",
+  "start": "first",
+  "say": "parson mehndi hai Rimsha ki, raat 8 baje, Hyderabad",
+  "expect": {
+   "names": "Rimsha|",
+   "occasion": "mehndi",
+   "city": "Hyderabad",
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-01-07"
+   },
+   "eventTime": {
+    "kind": "mehndi",
+    "time": "8:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-barat-this-friday-peshawar",
+  "start": "first",
+  "say": "Baraat this Friday at 7pm, Pearl Continental Peshawar — Nayab weds Shahzeb",
+  "expect": {
+   "names": "Nayab|Shahzeb",
+   "city": "Peshawar",
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-01-08"
+   },
+   "eventTime": {
+    "kind": "baraat",
+    "time": "7:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-walima-first-sunday-feb",
+  "start": "first",
+  "say": "walima first Sunday of February, 1pm, Avari Lahore — Arooj & Faizan",
+  "expect": {
+   "names": "Arooj|Faizan",
+   "city": "Lahore",
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-02-07"
+   },
+   "eventTime": {
+    "kind": "waleema",
+    "time": "1:00 PM"
+   },
+   "eventVenue": {
+    "kind": "waleema",
+    "includes": "Avari"
+   }
+  }
+ },
+ {
+  "id": "nb-first-agle-mahine-5-tareekh",
+  "start": "first",
+  "say": "Bushra aur Adeel ki mehndi agle mahine ki 5 tareekh ko hai, Sargodha mein",
+  "expect": {
+   "names": "Bushra|Adeel",
+   "occasion": "mehndi",
+   "city": "Sargodha",
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-02-05"
+   }
+  }
+ },
+ {
+  "id": "nb-first-cheeky-wording",
+  "start": "first",
+  "say": "Make it fun and cheeky — Sara & Bilal are FINALLY getting married 😂 barat 20 March 2027, Lahore",
+  "expect": {
+   "names": "Sara|Bilal",
+   "tone": "playful",
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-03-20"
+   }
+  }
+ },
+ {
+  "id": "nb-first-slash-date-nikah-at-4",
+  "start": "first",
+  "say": "Nikah 3/4/27 at 4, Lahore. Aiza & Mustafa",
+  "expect": {
+   "names": "Aiza|Mustafa",
+   "occasion": "nikah",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-04-03"
+   },
+   "eventTime": {
+    "kind": "nikah",
+    "time": "4:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-mayun-isha",
+  "start": "first",
+  "say": "Mayun & mehndi of Tooba, 28 Jan 2027, isha ke baad, Model Colony Karachi",
+  "expect": {
+   "names": "Tooba|",
+   "occasion": "mehndi",
+   "city": "Karachi",
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-01-28"
+   }
+  }
+ },
+ {
+  "id": "nb-first-two-cities-three-events",
+  "start": "first",
+  "say": "Nida & Waleed: mehndi Lahore mein 5 march, baraat aur walima Islamabad mein 6 aur 7 march 2027",
+  "expect": {
+   "names": "Nida|Waleed",
+   "eventsCount": 3,
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-03-07"
+   },
+   "hasEvent": "mehndi"
+  }
+ },
+ {
+  "id": "nb-first-nikah-soft-nasheed",
+  "start": "first",
+  "say": "Nikah of Rubab & Ahmer, 10 April 2027, Islamabad, with a soft nasheed playing in the background please",
+  "expect": {
+   "names": "Rubab|Ahmer",
+   "occasion": "nikah",
+   "musicOn": true
+  }
+ },
+ {
+  "id": "nb-first-curtain-lanterns",
+  "start": "first",
+  "say": "wedding of Mahira & Saim 22 May 2027 Karachi, start with a curtain opening and floating lanterns",
+  "expect": {
+   "names": "Mahira|Saim",
+   "city": "Karachi",
+   "entrance": "curtain",
+   "motif": "lanterns"
+  }
+ },
+ {
+  "id": "nb-first-baat-pakki-rasm",
+  "start": "first",
+  "say": "Alhamdulillah Mahnoor aur Shayan ki baat pakki ho gayi! rasm 13 march 2027 ko, sham 6 baje, Defence Club Karachi",
+  "expect": {
+   "names": "Mahnoor|Shayan",
+   "occasion": "engagement",
+   "eventDate": {
+    "kind": "engagement",
+    "date": "2027-03-13"
+   },
+   "eventTime": {
+    "kind": "engagement",
+    "time": "6:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-first-starry-dark-anniv",
+  "start": "first",
+  "say": "5th anniversary dinner for my husband Owais — 10 Feb 2027, 9pm, rooftop of Cosa Nostra, Lahore. make it starry and dark",
+  "expect": {
+   "occasion": "anniversary",
+   "city": "Lahore",
+   "paletteMode": "dark",
+   "eventDate": {
+    "kind": "anniversary",
+    "date": "2027-02-10"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-week-later",
+  "start": "nikah",
+  "say": "nikah ek hafta aage kar do",
+  "expect": {
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-10-23"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-day-earlier-friday",
+  "start": "nikah",
+  "say": "one day earlier please, on the Friday",
+  "expect": {
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-10-15"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-eid-teesra-din-vague",
+  "start": "nikah",
+  "say": "date Eid ke teesre din kar do",
+  "expect": {
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-10-16"
+   },
+   "replyMatches": "date|tareekh|tarikh|تاریخ|kis din|which day|exact"
+  }
+ },
+ {
+  "id": "nb-nikah-2nd-week-nov-vague",
+  "start": "nikah",
+  "say": "actually it'll be in the 2nd week of november",
+  "expect": {
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-10-16"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-saadhe-saat",
+  "start": "nikah",
+  "say": "time saadhe 7 baje sham kar do",
+  "expect": {
+   "eventTime": {
+    "kind": "nikah",
+    "time": "7:30 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-paune-paanch",
+  "start": "nikah",
+  "say": "nikah paune 5 baje hai, 4 nahi",
+  "expect": {
+   "eventTime": {
+    "kind": "nikah",
+    "time": "4:45 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-4-se-5",
+  "start": "nikah",
+  "say": "time 4 se 5 kar do",
+  "expect": {
+   "eventTime": {
+    "kind": "nikah",
+    "time": "5:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-sunday-17",
+  "start": "nikah",
+  "say": "date 17 oct, sunday",
+  "expect": {
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-10-17"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-venue-marquee-address",
+  "start": "nikah",
+  "say": "venue change: Shalimar Marquee, 52 Canal Bank Road, Lahore",
+  "expect": {
+   "eventVenue": {
+    "kind": "nikah",
+    "includes": "Shalimar"
+   },
+   "eventAddress": {
+    "kind": "nikah",
+    "includes": "Canal Bank"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-add-hall-address",
+  "start": "nikah",
+  "say": "hall ka address bhi daal do: 18-A Main Boulevard, Gulberg",
+  "expect": {
+   "eventVenue": {
+    "kind": "nikah",
+    "includes": "Pearl Garden"
+   },
+   "eventAddress": {
+    "kind": "nikah",
+    "includes": "Main Boulevard"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-wazir-khan",
+  "start": "nikah",
+  "say": "nikah ab hall mein nahi, Masjid Wazir Khan, Androon Shehr mein hoga",
+  "expect": {
+   "eventVenue": {
+    "kind": "nikah",
+    "includes": "Wazir Khan"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-city-sheikhupura",
+  "start": "nikah",
+  "say": "nikah Lahore nahi, Sheikhupura mein hai, hall ka naam wohi",
+  "expect": {
+   "city": "Sheikhupura",
+   "eventVenue": {
+    "kind": "nikah",
+    "includes": "Pearl Garden"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-add-walima-next-day",
+  "start": "nikah",
+  "say": "add walima on 17th Oct, 8pm, same hall",
+  "expect": {
+   "hasEvent": "waleema",
+   "eventsCount": 2,
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-10-17"
+   },
+   "eventTime": {
+    "kind": "waleema",
+    "time": "8:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-add-mehndi-day-before",
+  "start": "nikah",
+  "say": "ek din pehle mehndi bhi add kar do, raat 8 baje",
+  "expect": {
+   "hasEvent": "mehndi",
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-10-15"
+   },
+   "eventTime": {
+    "kind": "mehndi",
+    "time": "8:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-add-dholki-first-sat-oct",
+  "start": "nikah",
+  "say": "add a dholki on the first saturday of october, 9pm at home",
+  "expect": {
+   "hasEvent": "dholki",
+   "eventDate": {
+    "kind": "dholki",
+    "date": "2027-10-02"
+   },
+   "eventTime": {
+    "kind": "dholki",
+    "time": "9:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-replace-with-walima",
+  "start": "nikah",
+  "say": "replace the nikah with walima, same date and time",
+  "expect": {
+   "hasEvent": "waleema",
+   "noEvent": "nikah",
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-10-16"
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-scratch-off-urdu",
+  "start": "nikah",
+  "say": "scratch card wala hissa hata do",
+  "expect": {
+   "section": {
+    "name": "scratch",
+    "on": false
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-countdown-band",
+  "start": "nikah",
+  "say": "countdown band karo, achi nahi lag rahi",
+  "expect": {
+   "section": {
+    "name": "countdown",
+    "on": false
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-rsvp-headcount",
+  "start": "nikah",
+  "say": "we need to know the headcount, can guests reply on the card?",
+  "expect": {
+   "section": {
+    "name": "rsvp",
+    "on": true
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-farewell-mat",
+  "start": "nikah",
+  "say": "aakhri wala farewell page mat dikhao",
+  "expect": {
+   "section": {
+    "name": "farewell",
+    "on": false
+   }
+  }
+ },
+ {
+  "id": "nb-nikah-blessing-top",
+  "start": "nikah",
+  "say": "dua wali line bilkul shuru mein ho",
+  "expect": {
+   "layoutFirst": "blessing"
+  }
+ },
+ {
+  "id": "nb-nikah-events-before-everything",
+  "start": "nikah",
+  "say": "put the date/time/venue right at the top, before everything else",
+  "expect": {
+   "layoutFirst": "events"
+  }
+ },
+ {
+  "id": "nb-nikah-formal-uncles",
+  "start": "nikah",
+  "say": "wording thori formal karo, uncles bhi dekhenge",
+  "expect": {
+   "tone": "formal"
+  }
+ },
+ {
+  "id": "nb-nikah-warmer-family",
+  "start": "nikah",
+  "say": "make the wording warmer, more like it's coming from the family",
+  "expect": {
+   "tone": "warm"
+  }
+ },
+ {
+  "id": "nb-nikah-guests-urdu-first",
+  "start": "nikah",
+  "say": "guests ko pehle urdu dikhe, english baad mein option ho",
+  "expect": {
+   "localeDefault": "ur"
+  }
+ },
+ {
+  "id": "nb-nikah-urdu-script-to-english",
+  "start": "nikah",
+  "say": "اسے انگریزی میں کر دیں",
+  "expect": {
+   "localeDefault": "en"
+  }
+ },
+ {
+  "id": "nb-nikah-scratch-that-undo",
+  "start": "nikah",
+  "say": "oops, scratch that — undo the last change",
+  "expect": {
+   "undo": true
+  }
+ },
+ {
+  "id": "nb-nikah-pichla-better",
+  "start": "nikah",
+  "say": "pichla wala zyada acha tha, wapas karo",
+  "expect": {
+   "undo": true
+  }
+ },
+ {
+  "id": "nb-nikah-salami-online-wish",
+  "start": "nikah",
+  "say": "can guests send salami online through the card? like a pay button",
+  "expect": {
+   "wish": true
+  }
+ },
+ {
+  "id": "nb-nikah-livestream-wish",
+  "start": "nikah",
+  "say": "add a live stream of the nikah inside the card for relatives abroad",
+  "expect": {
+   "wish": true
+  }
+ },
+ {
+  "id": "nb-nikah-ar-filter-wish",
+  "start": "nikah",
+  "say": "also make an instagram AR filter with our names",
+  "expect": {
+   "wish": true
+  }
+ },
+ {
+  "id": "nb-nikah-hmm",
+  "start": "nikah",
+  "say": "hmm",
+  "expect": {
+   "noChange": true
+  }
+ },
+ {
+  "id": "nb-nikah-theek-hai",
+  "start": "nikah",
+  "say": "theek hai",
+  "expect": {
+   "noChange": true
+  }
+ },
+ {
+  "id": "nb-nikah-ask-mom",
+  "start": "nikah",
+  "say": "I'm not sure yet, let me ask my mom first",
+  "expect": {
+   "noChange": true
+  }
+ },
+ {
+  "id": "nb-nikah-jazakallah",
+  "start": "nikah",
+  "say": "JazakAllah bohat acha bana hai ❤️",
+  "expect": {
+   "noChange": true
+  }
+ },
+ {
+  "id": "nb-nikah-bride-full-name",
+  "start": "nikah",
+  "say": "dulhan ka poora naam likho: Amal Fatima",
+  "expect": {
+   "names": "Amal Fatima|Hadi"
+  }
+ },
+ {
+  "id": "nb-nikah-cream-light",
+  "start": "nikah",
+  "say": "background light chahiye, cream sa",
+  "expect": {
+   "paletteMode": "light",
+   "paletteChanged": true
+  }
+ },
+ {
+  "id": "nb-nikah-back-to-navy",
+  "start": "nikah",
+  "say": "navy hi theek tha, original colours wapas",
+  "expect": {
+   "basePalette": true
+  }
+ },
+ {
+  "id": "nb-nikah-gaana-band",
+  "start": "nikah",
+  "say": "gaana band kar do, nikah hai",
+  "expect": {
+   "musicOff": true
+  }
+ },
+ {
+  "id": "nb-nikah-jharoka-opening",
+  "start": "nikah",
+  "say": "opening mein jharoka wali khirki khulay",
+  "expect": {
+   "entrance": "jharoka"
+  }
+ },
+ {
+  "id": "nb-nikah-fireflies",
+  "start": "nikah",
+  "say": "jugnu add karo, fireflies wale",
+  "expect": {
+   "motif": "fireflies"
+  }
+ },
+ {
+  "id": "nb-nikah-lineart-arch",
+  "start": "nikah",
+  "say": "background mein line art arch wala design",
+  "expect": {
+   "visual": "lineart-arch"
+  }
+ },
+ {
+  "id": "nb-nikah-headline-qubool",
+  "start": "nikah",
+  "say": "headline: Qubool Hai",
+  "expect": {
+   "headline": "Qubool Hai"
+  }
+ },
+ {
+  "id": "nb-nikah-multi-time-scratch-urdu",
+  "start": "nikah",
+  "say": "time saadhe 4, scratch card off, aur urdu default",
+  "expect": {
+   "eventTime": {
+    "kind": "nikah",
+    "time": "4:30 PM"
+   },
+   "section": {
+    "name": "scratch",
+    "on": false
+   },
+   "localeDefault": "ur"
+  }
+ },
+ {
+  "id": "nb-nikah-is-it-saturday",
+  "start": "nikah",
+  "say": "16 october ko kaunsa din hai?",
+  "expect": {
+   "noChange": true,
+   "replyMatches": "saturday|hafta|ہفتہ|sat"
+  }
+ },
+ {
+  "id": "nb-wed-dholki-two-days-before",
+  "start": "wedding",
+  "say": "add dholki 2 days before mehndi, 9 pm",
+  "expect": {
+   "hasEvent": "dholki",
+   "eventsCount": 4,
+   "eventDate": {
+    "kind": "dholki",
+    "date": "2027-11-17"
+   },
+   "eventTime": {
+    "kind": "dholki",
+    "time": "9:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-walima-cancel",
+  "start": "wedding",
+  "say": "walima cancel ho gaya hai",
+  "expect": {
+   "noEvent": "waleema",
+   "eventsCount": 2
+  }
+ },
+ {
+  "id": "nb-wed-mehndi-same-day-baraat",
+  "start": "wedding",
+  "say": "mehndi aur barat same din kar do, 20 ko",
+  "expect": {
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-11-20"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-baraat-saadhe-saat",
+  "start": "wedding",
+  "say": "barat saadhe 7 baje",
+  "expect": {
+   "eventTime": {
+    "kind": "baraat",
+    "time": "7:30 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-walima-dedh-baje",
+  "start": "wedding",
+  "say": "walima dopahar dedh baje hai",
+  "expect": {
+   "eventTime": {
+    "kind": "waleema",
+    "time": "1:30 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-mehndi-9pm",
+  "start": "wedding",
+  "say": "mehndi raat 9 baje se",
+  "expect": {
+   "eventTime": {
+    "kind": "mehndi",
+    "time": "9:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-walima-islamabad-club",
+  "start": "wedding",
+  "say": "walima venue: Islamabad Club, Murree Road",
+  "expect": {
+   "eventVenue": {
+    "kind": "waleema",
+    "includes": "Islamabad Club"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-baraat-serena-address",
+  "start": "wedding",
+  "say": "baraat at Serena — Khayaban-e-Suhrawardy",
+  "expect": {
+   "eventVenue": {
+    "kind": "baraat",
+    "includes": "Serena"
+   },
+   "eventAddress": {
+    "kind": "baraat",
+    "includes": "Suhrawardy"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-mehndi-home-f73",
+  "start": "wedding",
+  "say": "mehndi ghar pe hai: House 23, Street 9, F-7/3",
+  "expect": {
+   "eventAddress": {
+    "kind": "mehndi",
+    "includes": "F-7/3"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-add-nikah-morning",
+  "start": "wedding",
+  "say": "add nikah on the morning of the baraat, 11am at Faisal Masjid",
+  "expect": {
+   "hasEvent": "nikah",
+   "eventsCount": 4,
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-11-20"
+   },
+   "eventTime": {
+    "kind": "nikah",
+    "time": "11:00 AM"
+   },
+   "eventVenue": {
+    "kind": "nikah",
+    "includes": "Faisal"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-only-baraat",
+  "start": "wedding",
+  "say": "remove the mehndi and the walima, just keep baraat",
+  "expect": {
+   "eventsCount": 1,
+   "hasEvent": "baraat",
+   "noEvent": "mehndi"
+  }
+ },
+ {
+  "id": "nb-wed-shift-week",
+  "start": "wedding",
+  "say": "shift everything one week later",
+  "expect": {
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-11-27"
+   },
+   "hasEvent": "waleema"
+  }
+ },
+ {
+  "id": "nb-wed-walima-eid-ke-baad-vague",
+  "start": "wedding",
+  "say": "walima Eid ke baad kisi din rakhenge",
+  "expect": {
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-11-21"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-baraat-2nd-week-dec-vague",
+  "start": "wedding",
+  "say": "baraat 2nd week of December mein ho sakti hai",
+  "expect": {
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-11-20"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-schedule-off",
+  "start": "wedding",
+  "say": "schedule wala page off kar do",
+  "expect": {
+   "section": {
+    "name": "schedule",
+    "on": false
+   }
+  }
+ },
+ {
+  "id": "nb-wed-add-blessing",
+  "start": "wedding",
+  "say": "add a dua / blessing section",
+  "expect": {
+   "section": {
+    "name": "blessing",
+    "on": true
+   }
+  }
+ },
+ {
+  "id": "nb-wed-scratch-first",
+  "start": "wedding",
+  "say": "scratch card sab se pehle aaye, phir baqi",
+  "expect": {
+   "layoutFirst": "scratch"
+  }
+ },
+ {
+  "id": "nb-wed-bismillah-first",
+  "start": "wedding",
+  "say": "Bismillah wala page pehle aaye",
+  "expect": {
+   "layoutFirst": "blessing"
+  }
+ },
+ {
+  "id": "nb-wed-playful-dosto",
+  "start": "wedding",
+  "say": "wording thori mazedaar karo, dosto wali",
+  "expect": {
+   "tone": "playful"
+  }
+ },
+ {
+  "id": "nb-wed-formal-colleagues",
+  "start": "wedding",
+  "say": "Kindly make the text more formal; it's going to my father's colleagues.",
+  "expect": {
+   "tone": "formal"
+  }
+ },
+ {
+  "id": "nb-wed-english-khulay",
+  "start": "wedding",
+  "say": "card English mein khulay pehle",
+  "expect": {
+   "localeDefault": "en"
+  }
+ },
+ {
+  "id": "nb-wed-urdu-default-toggle",
+  "start": "wedding",
+  "say": "Default language Urdu please, English toggle rehne do",
+  "expect": {
+   "localeDefault": "ur"
+  }
+ },
+ {
+  "id": "nb-wed-ctrl-z",
+  "start": "wedding",
+  "say": "ctrl z",
+  "expect": {
+   "undo": true
+  }
+ },
+ {
+  "id": "nb-wed-revert-that",
+  "start": "wedding",
+  "say": "revert that",
+  "expect": {
+   "undo": true
+  }
+ },
+ {
+  "id": "nb-wed-selfie-booth-wish",
+  "start": "wedding",
+  "say": "add a photo booth where guests upload selfies and they show on the card",
+  "expect": {
+   "wish": true
+  }
+ },
+ {
+  "id": "nb-wed-ghibli-faces-wish",
+  "start": "wedding",
+  "say": "make our faces in ghibli style animation for the opening",
+  "expect": {
+   "wish": true
+  }
+ },
+ {
+  "id": "nb-wed-ok",
+  "start": "wedding",
+  "say": "ok",
+  "expect": {
+   "noChange": true
+  }
+ },
+ {
+  "id": "nb-wed-think-about-it",
+  "start": "wedding",
+  "say": "let me think about it and get back to you",
+  "expect": {
+   "noChange": true
+  }
+ },
+ {
+  "id": "nb-wed-heart-eyes",
+  "start": "wedding",
+  "say": "😍😍 wah",
+  "expect": {
+   "noChange": true
+  }
+ },
+ {
+  "id": "nb-wed-acha",
+  "start": "wedding",
+  "say": "acha",
+  "expect": {
+   "noChange": true
+  }
+ },
+ {
+  "id": "nb-wed-groom-full-name",
+  "start": "wedding",
+  "say": "dulha ka naam Ayaan Ahmed likho",
+  "expect": {
+   "names": "Ayaan Ahmed|Zara"
+  }
+ },
+ {
+  "id": "nb-wed-raat-dark",
+  "start": "wedding",
+  "say": "raat wali feel chahiye, dark theme",
+  "expect": {
+   "paletteMode": "dark",
+   "paletteChanged": true
+  }
+ },
+ {
+  "id": "nb-wed-pastel",
+  "start": "wedding",
+  "say": "thora pastel sa kar do, soft colours",
+  "expect": {
+   "paletteMode": "light",
+   "paletteChanged": true
+  }
+ },
+ {
+  "id": "nb-wed-shehnai",
+  "start": "wedding",
+  "say": "add shehnai music",
+  "expect": {
+   "musicOn": true
+  }
+ },
+ {
+  "id": "nb-wed-phool-barish",
+  "start": "wedding",
+  "say": "phoolon ki barish se start ho card",
+  "expect": {
+   "entrance": "petals"
+  }
+ },
+ {
+  "id": "nb-wed-sketch-couple-end",
+  "start": "wedding",
+  "say": "at the end show a sketch of a couple",
+  "expect": {
+   "visual": "sketch-couple"
+  }
+ },
+ {
+  "id": "nb-wed-chiriyan",
+  "start": "wedding",
+  "say": "chiriyan urti hui dikhao",
+  "expect": {
+   "motif": "birds"
+  }
+ },
+ {
+  "id": "nb-wed-headline-tie-knot",
+  "start": "wedding",
+  "say": "change heading to 'Ayaan & Zara Tie the Knot'",
+  "expect": {
+   "headline": "Ayaan & Zara Tie the Knot"
+  }
+ },
+ {
+  "id": "nb-wed-multi-mehndi-off-walima-2-music",
+  "start": "wedding",
+  "say": "remove mehndi, walima time 2 pm, and music off",
+  "expect": {
+   "noEvent": "mehndi",
+   "eventTime": {
+    "kind": "waleema",
+    "time": "2:00 PM"
+   },
+   "musicOff": true
+  }
+ },
+ {
+  "id": "nb-wed-all-to-lahore",
+  "start": "wedding",
+  "say": "sab events Lahore shift ho gaye hain",
+  "expect": {
+   "city": "Lahore"
+  }
+ },
+ {
+  "id": "nb-wed-is-20-sat",
+  "start": "wedding",
+  "say": "is 20 Nov a Saturday?",
+  "expect": {
+   "noChange": true,
+   "replyMatches": "saturday|yes|haan"
+  }
+ },
+ {
+  "id": "nb-wed-dholki-no-date-rest-same",
+  "start": "wedding",
+  "say": "dholki bhi hogi lekin date abhi final nahi",
+  "expect": {
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-11-20"
+   },
+   "hasEvent": "mehndi"
+  }
+ },
+ {
+  "id": "nb-wed-mehndi-previous-saturday",
+  "start": "wedding",
+  "say": "mehndi ko pichle saturday kar do",
+  "expect": {
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-11-13"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-walima-next-day-evening",
+  "start": "wedding",
+  "say": "walima baraat ke agle din nahi, usse agle din, sham 8 baje",
+  "expect": {
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-11-22"
+   },
+   "eventTime": {
+    "kind": "waleema",
+    "time": "8:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-wed-hotel-brand-pc",
+  "start": "wedding",
+  "say": "walima PC mein hai, Pearl Continental Rawalpindi, The Mall",
+  "expect": {
+   "eventVenue": {
+    "kind": "waleema",
+    "includes": "Pearl Continental"
+   },
+   "eventAddress": {
+    "kind": "waleema",
+    "includes": "The Mall"
+   }
+  }
+ },
+ {
+  "id": "nb-gal-sitara-nikah-details",
+  "start": "gallery:sitara",
+  "say": "names Iqra & Danish, nikah 5 March 2027 Karachi",
+  "expect": {
+   "base": "sitara",
+   "names": "Iqra|Danish",
+   "city": "Karachi",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-03-05"
+   }
+  }
+ },
+ {
+  "id": "nb-gal-gulnar-dusty-rose",
+  "start": "gallery:gulnar",
+  "say": "keep this design, just change colours to dusty rose",
+  "expect": {
+   "base": "gulnar",
+   "paletteChanged": true
+  }
+ },
+ {
+  "id": "nb-gal-rang-mahal-mehndi-only",
+  "start": "gallery:rang-mahal",
+  "say": "this is just for our mehndi, 4 Feb 2027 8pm, Lahore",
+  "expect": {
+   "base": "rang-mahal",
+   "hasEvent": "mehndi",
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-02-04"
+   },
+   "eventTime": {
+    "kind": "mehndi",
+    "time": "8:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-gal-sehra-music-off",
+  "start": "gallery:sehra",
+  "say": "music bilkul nahi chahiye",
+  "expect": {
+   "base": "sehra",
+   "musicOff": true
+  }
+ },
+ {
+  "id": "nb-gal-noor-hmm",
+  "start": "gallery:noor-e-safar",
+  "say": "hmm nice",
+  "expect": {
+   "noChange": true
+  }
+ },
+ {
+  "id": "nb-gal-sitara-other-designs",
+  "start": "gallery:sitara",
+  "say": "aur designs bhi hain kya?",
+  "expect": {
+   "stylesOffered": true
+  }
+ },
+ {
+  "id": "nb-gal-gulnar-urdu",
+  "start": "gallery:gulnar",
+  "say": "urdu mein chahiye default",
+  "expect": {
+   "base": "gulnar",
+   "localeDefault": "ur"
+  }
+ },
+ {
+  "id": "nb-gal-sehra-aqiqah",
+  "start": "gallery:sehra",
+  "say": "aqiqah card banana hai isi design mein, beta Hamza, 20 feb 2027, Lahore",
+  "expect": {
+   "base": "sehra",
+   "occasion": "aqiqah",
+   "names": "Hamza|",
+   "eventDate": {
+    "kind": "aqiqah",
+    "date": "2027-02-20"
+   }
+  }
+ },
+ {
+  "id": "nb-gal-rang-mahal-30th",
+  "start": "gallery:rang-mahal",
+  "say": "birthday for my wife Sana's 30th, 6 march 2027 9pm Karachi",
+  "expect": {
+   "base": "rang-mahal",
+   "occasion": "birthday",
+   "names": "Sana|",
+   "eventDate": {
+    "kind": "birthday",
+    "date": "2027-03-06"
+   },
+   "eventTime": {
+    "kind": "birthday",
+    "time": "9:00 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-gal-noor-florist-opening",
+  "start": "gallery:noor-e-safar",
+  "say": "Opening of Bloom Florists, 15 Feb 2027, 10am, 41 Jail Road Lahore",
+  "expect": {
+   "base": "noor-e-safar",
+   "occasion": "corporate",
+   "eventDate": {
+    "kind": "opening",
+    "date": "2027-02-15"
+   },
+   "eventTime": {
+    "kind": "opening",
+    "time": "10:00 AM"
+   }
+  }
+ },
+ {
+  "id": "nb-gal-sitara-light",
+  "start": "gallery:sitara",
+  "say": "isko light kar do, white background",
+  "expect": {
+   "base": "sitara",
+   "paletteMode": "light"
+  }
+ },
+ {
+  "id": "nb-gal-gulnar-rsvp",
+  "start": "gallery:gulnar",
+  "say": "RSVP add karo",
+  "expect": {
+   "base": "gulnar",
+   "section": {
+    "name": "rsvp",
+    "on": true
+   }
+  }
+ },
+ {
+  "id": "nb-gal-sehra-scratch-off",
+  "start": "gallery:sehra",
+  "say": "no scratch card please",
+  "expect": {
+   "base": "sehra",
+   "section": {
+    "name": "scratch",
+    "on": false
+   }
+  }
+ },
+ {
+  "id": "nb-gal-rang-mahal-hologram-wish",
+  "start": "gallery:rang-mahal",
+  "say": "can you add a holographic 3D tour of the hall?",
+  "expect": {
+   "wish": true
+  }
+ },
+ {
+  "id": "nb-gal-noor-title",
+  "start": "gallery:noor-e-safar",
+  "say": "Title should read 'Hamesha Saath'",
+  "expect": {
+   "base": "noor-e-safar",
+   "headline": "Hamesha Saath"
+  }
+ },
+ {
+  "id": "nb-gal-sitara-engagement",
+  "start": "gallery:sitara",
+  "say": "Ayesha & Fahad, engagement, Saturday 27 Feb 2027, 7:30pm, Islamabad Marriott",
+  "expect": {
+   "base": "sitara",
+   "occasion": "engagement",
+   "names": "Ayesha|Fahad",
+   "eventDate": {
+    "kind": "engagement",
+    "date": "2027-02-27"
+   },
+   "eventTime": {
+    "kind": "engagement",
+    "time": "7:30 PM"
+   }
+  }
+ },
+ {
+  "id": "nb-gal-gulnar-dholki",
+  "start": "gallery:gulnar",
+  "say": "Maira ki dholki 22 jan 2027, nani ke ghar Gulshan-e-Ravi Lahore",
+  "expect": {
+   "base": "gulnar",
+   "occasion": "dholki",
+   "names": "Maira|",
+   "eventDate": {
+    "kind": "dholki",
+    "date": "2027-01-22"
+   }
+  }
+ },
+ {
+  "id": "nb-gal-rang-mahal-warm",
+  "start": "gallery:rang-mahal",
+  "say": "wording thori warm aur apnaiyat wali",
+  "expect": {
+   "base": "rang-mahal",
+   "tone": "warm"
+  }
+ },
+ {
+  "id": "nb-gal-sehra-silver-anniv",
+  "start": "gallery:sehra",
+  "say": "25th anniversary of Waseem & Nadia, 3 April 2027",
+  "expect": {
+   "base": "sehra",
+   "occasion": "anniversary",
+   "names": "Waseem|Nadia",
+   "eventDate": {
+    "kind": "anniversary",
+    "date": "2027-04-03"
+   }
+  }
+ },
+ {
+  "id": "nb-gal-noor-names-keep-colours",
+  "start": "gallery:noor-e-safar",
+  "say": "colours original rakho, sirf names: Hania & Rayan",
+  "expect": {
+   "base": "noor-e-safar",
+   "names": "Hania|Rayan",
+   "basePalette": true
+  }
+ }
+]

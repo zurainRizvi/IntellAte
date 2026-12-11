@@ -361,7 +361,8 @@ export function composeCard(r: Recipe, resolveUpload: UploadResolver = placehold
   }
   if (m.closing) {
     const got = resolve(m.closing);
-    parsed.media.closing = got?.video ? { video: got.video, poster: got.poster ?? "" } : undefined;
+    // A picture on the closing page shows behind the thank-you, without a film.
+    parsed.media.closing = got?.video ? { video: got.video, poster: got.poster ?? "" } : got?.image ? { video: "", poster: got.image } : undefined;
   }
   for (const [k, ref] of Object.entries(m.events)) {
     const ev = parsed.events[Number(k)];

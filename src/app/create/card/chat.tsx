@@ -5,7 +5,8 @@ import Link from "next/link";
 import { ArrowRight, ArrowUp, Cpu, Paperclip, Sparkles } from "lucide-react";
 import { briefKey, type Brief } from "@/editor/assistant/brief";
 import { closeLesson, loadLessons, markUsed, noteChange, noteMiss } from "@/editor/assistant/learning";
-import { respondToDocument, respondWithRules } from "@/editor/assistant/rules";
+import { respondToDocument, respondWithFiles } from "@/editor/assistant/rules";
+import type { FileInfo } from "@/editor/assistant/files";
 import type { AssistantReply, ChatMessage } from "@/editor/assistant/types";
 import { directionBySlug } from "@/editor/catalog";
 import type { EditorAction } from "@/editor/actions";
@@ -41,7 +42,12 @@ export function AssistantChat({
   onActions: (a: EditorAction[]) => { notes: string[]; errors: string[] };
   onPickDirection: (slug: string) => void;
   started: boolean;
-  uploads: { items: UploadMeta[]; add: (f: File) => Promise<UploadMeta> };
+  uploads: {
+    items: UploadMeta[];
+    add: (f: File) => Promise<UploadMeta>;
+    update: (id: string, patch: Partial<Pick<UploadMeta, "role" | "aspects" | "note">>) => Promise<void>;
+    remove: (id: string) => Promise<void>;
+  };
   openedFrom: string | null;
   onUndo: () => void;
   onRedo: () => void;
@@ -55,6 +61,8 @@ export function AssistantChat({
   const listRef = useRef<HTMLDivElement>(null);
   const firstDone = useRef(started);
   const fileInput = useRef<HTMLInputElement>(null);
+  // Files attached and not sent yet: they go with the next message.
+  const [pending, setPending] = useState<UploadMeta[]>([]);
 
   // A draft restored on this device (or from a link) is already started: messages edit it.
   useEffect(() => {
@@ -74,53 +82,59 @@ export function AssistantChat({
 
   async function attach(files: FileList | null) {
     if (!files?.length || busy) return;
-    for (const f of [...files].slice(0, 4)) {
-      setMessages((m) => [...m, { role: "user", content: `📎 ${f.name}` }]);
-      let meta: UploadMeta;
+    const added: UploadMeta[] = [];
+    for (const f of [...files].slice(0, 6)) {
       try {
-        meta = await uploads.add(f);
+        added.push(await uploads.add(f));
       } catch (e) {
         setMessages((m) => [...m, { role: "assistant", content: (e as Error).message }]);
-        continue;
-      }
-      if (meta.kind === "video") {
-        onActions([{ type: "setMedia", slot: "opening", media: { kind: "upload", id: meta.id, name: meta.name, type: "video" } }]);
-        setMessages((m) => [...m, { role: "assistant", content: `Your video now plays at the opening. It stays on this device until you send the card. You can move it to another page in the Media tab.` }]);
-      } else if (meta.kind === "image") {
-        onActions([{ type: "setMedia", slot: 0, media: { kind: "upload", id: meta.id, name: meta.name, type: "image" } }]);
-        setMessages((m) => [...m, { role: "assistant", content: `Your picture is now on the ${recipe.events[0].name.en} page. Pick other pages for it in the Media tab.` }]);
-      } else {
-        const answer = respondToDocument(meta.name, meta.text ?? "", recipe, { first: !firstDone.current });
-        firstDone.current = true;
-        if (answer.replace) onReplace(answer.replace, answer.directions);
-        if (answer.actions.length) onActions(answer.actions);
-        setMessages((m) => [...m, { role: "assistant", content: answer.reply, directions: answer.directions }]);
-        if (answer.suggestions.length) setSuggestions(answer.suggestions);
       }
     }
     if (fileInput.current) fileInput.current.value = "";
+    if (!added.length) return;
+    // Typed something already: send it with the files. Otherwise wait for a word about them.
+    if (input.trim()) ask(input, added);
+    else {
+      setPending((p) => [...p, ...added]);
+      setSuggestions(["Use it on the card", "Just for reference", "Use the colours from it", "Send without a note"]);
+    }
   }
+
+  const info = (u: UploadMeta): FileInfo => ({ id: u.id, name: u.name, kind: u.kind, role: u.role, aspects: u.aspects as FileInfo["aspects"], note: u.note, colors: u.colors });
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
 
-  function ask(text: string) {
-    const content = text.trim().slice(0, 1200);
-    if (!content || busy) return;
-    const history: Bubble[] = [...messages, { role: "user", content }];
-    setMessages(history);
+  function ask(text: string, withFiles?: UploadMeta[]) {
+    const attached = withFiles ?? pending;
+    let content = text.trim().slice(0, 1200);
+    if (content === "Send without a note") content = "";
+    if ((!content && !attached.length) || busy) return;
+    if (!withFiles) setPending([]);
+    const shown = [content, ...attached.map((u) => `📎 ${u.name}`)].filter(Boolean).join("\n");
+    setMessages((m) => [...m, { role: "user", content: shown }]);
     setInput("");
     setBusy(true);
 
     // A first description rebuilds the whole card; later messages change it.
     const first = !firstDone.current;
-    const answer: AssistantReply = respondWithRules(content, recipe, { first, lessons: loadLessons() });
+    const ids = new Set(attached.map((u) => u.id));
+    const answer: AssistantReply = respondWithFiles(content, recipe, {
+      first,
+      lessons: loadLessons(),
+      files: { attached: attached.map(info), had: uploads.items.filter((u) => !ids.has(u.id)).map(info) },
+    });
     if (answer.replace) firstDone.current = true;
+    // What each file is now: on the card, a reference for the studio, or removed.
+    for (const u of answer.files ?? []) {
+      if (u.role === "unused") void uploads.remove(u.id);
+      else void uploads.update(u.id, { role: u.role, aspects: u.aspects, note: u.note });
+    }
 
     // Learning: a miss is remembered; what the visitor does next (a rephrase or a panel change) teaches it.
     closeLesson();
-    if (answer.missed) noteMiss(content);
+    if (answer.missed && !answer.files?.length) noteMiss(content);
     else noteChange(answer.actions, "chat");
     if (answer.learnedFrom) markUsed(answer.learnedFrom);
     if (answer.undo === "undo") onUndo();
@@ -134,6 +148,16 @@ export function AssistantChat({
     }
     setMessages((m) => [...m, { role: "assistant", content: `${answer.reply}${extra}`, directions: answer.directions, brief: answer.brief }]);
     if (answer.suggestions?.length) setSuggestions(answer.suggestions.slice(0, 4));
+    // Documents (not kept as references) are read for the event's details.
+    const refs = new Set((answer.files ?? []).filter((f) => f.role === "reference").map((f) => f.id));
+    const base = answer.replace ?? recipe;
+    for (const d of attached.filter((u) => u.kind === "doc" && !refs.has(u.id))) {
+      const read = respondToDocument(d.name, d.text ?? "", base, { first: !firstDone.current });
+      firstDone.current = true;
+      if (read.replace) onReplace(read.replace, read.directions);
+      if (read.actions.length) onActions(read.actions);
+      setMessages((m) => [...m, { role: "assistant", content: read.reply, directions: read.directions }]);
+    }
     setBusy(false);
   }
 
@@ -198,6 +222,18 @@ export function AssistantChat({
           </button>
         ))}
       </div>
+      {pending.length > 0 && (
+        <div className="cx-pending" aria-label="Files waiting to be sent">
+          {pending.map((u) => (
+            <span key={u.id}>
+              📎 {u.name}
+              <button type="button" aria-label={`Don't send ${u.name}`} onClick={() => setPending((p) => p.filter((x) => x.id !== u.id))}>
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
       <form className="cx-chat-form" onSubmit={submit}>
         <input ref={fileInput} type="file" accept={ACCEPT} multiple hidden onChange={(e) => void attach(e.target.files)} />
         <button type="button" className="cx-attach" onClick={() => fileInput.current?.click()} disabled={busy} aria-label="Attach a video, picture or document" title="Attach a video, picture, PDF or Word document">
@@ -211,16 +247,16 @@ export function AssistantChat({
           rows={2}
           value={input}
           maxLength={1200}
-          placeholder={started || openedFrom || messages.some((m) => m.role === "user") ? "Ask for a change… (English or اردو)" : "Describe your event…"}
+          placeholder={pending.length ? "What's it for? On the card, or just a reference…" : started || openedFrom || messages.some((m) => m.role === "user") ? "Ask for a change… (English or اردو)" : "Describe your event…"}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
-              void ask(input);
+              ask(input);
             }
           }}
         />
-        <button type="submit" className="cx-send" disabled={busy || !input.trim()} aria-label="Send">
+        <button type="submit" className="cx-send" disabled={busy || (!input.trim() && !pending.length)} aria-label="Send">
           <ArrowUp size={18} aria-hidden="true" />
         </button>
       </form>

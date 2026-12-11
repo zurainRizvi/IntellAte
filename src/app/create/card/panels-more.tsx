@@ -10,7 +10,7 @@ import { colourEntries, textEntries, type TextEntry } from "@/editor/paths";
 import type { MediaRef, Recipe } from "@/editor/recipe";
 import { defaultLayoutOrder, type CardConfig, type LayoutBlock, type Text } from "@/engine/schema";
 import { Group } from "./panels";
-import { ACCEPT, type UploadMeta } from "./uploads";
+import { ACCEPT, KEEP_REMOVED_MS, type UploadMeta } from "./uploads";
 
 type Act = (a: EditorAction[], key?: string | null) => unknown;
 
@@ -261,10 +261,15 @@ export function LayoutGroup({ recipe, config, act }: { recipe: Recipe; config: C
 
 type Uploads = {
   items: UploadMeta[];
+  removed: UploadMeta[];
   urls: Record<string, string>;
   add: (f: File) => Promise<UploadMeta>;
+  update: (id: string, patch: Partial<Pick<UploadMeta, "role" | "aspects" | "note">>) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  restore: (id: string) => Promise<void>;
 };
+
+const daysLeft = (removedAt: number) => Math.max(1, Math.ceil((removedAt + KEEP_REMOVED_MS - Date.now()) / 86400000));
 
 export function UploadBox({ uploads, onAdded, compact }: { uploads: Uploads; onAdded?: (m: UploadMeta) => void; compact?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
@@ -297,7 +302,7 @@ export function UploadBox({ uploads, onAdded, compact }: { uploads: Uploads; onA
       <button type="button" className="btn btn-ghost" onClick={() => input.current?.click()} disabled={busy}>
         <Upload size={14} aria-hidden="true" /> {busy ? "Reading…" : "Add your files"}
       </button>
-      {!compact && <p className="cx-hint">Videos (up to 45 MB), pictures, and PDF or Word documents with your details or wording. They stay on this device until you send.</p>}
+      {!compact && <p className="cx-hint">Videos (up to 100 MB), pictures, and PDF or Word documents with your details or wording. They stay on this device until you send.</p>}
       {error && (
         <p className="form-error" role="alert">
           {error}
@@ -311,15 +316,35 @@ export function MediaPanel({ recipe, config, act, uploads }: { recipe: Recipe; c
   const slots: { key: "opening" | "closing" | number; label: string; current?: string; images: boolean }[] = [
     { key: "opening", label: "Opening film", current: config.media.opening?.video, images: false },
     ...config.events.map((e, i) => ({ key: i, label: `${e.name.en} page`, current: e.look.video ?? (e.look.backdrop.includes("url(") ? "picture" : undefined), images: true })),
-    { key: "closing", label: "Closing film", current: config.media.closing?.video, images: false },
+    { key: "closing", label: "Closing page", current: config.media.closing?.video, images: true },
   ];
   const [slot, setSlot] = useState<(typeof slots)[number]["key"]>("opening");
   const active = slots.find((s) => s.key === slot) ?? slots[0];
   const refFor = (k: (typeof slots)[number]["key"]): MediaRef | undefined => (typeof k === "number" ? recipe.media.events[String(k)] : recipe.media[k]);
-  const set = (media: MediaRef | null) => act([{ type: "setMedia", slot: active.key, media }]);
+  const set = (media: MediaRef | null) => {
+    act([{ type: "setMedia", slot: active.key, media }]);
+    if (media?.kind === "upload") void uploads.update(media.id, { role: "use" });
+  };
   const chosen = refFor(active.key);
-  const mine = uploads.items.filter((u) => u.kind === "video" || (active.images && u.kind === "image"));
-  const docs = uploads.items.filter((u) => u.kind === "doc");
+  // Every page a file is on, so it can be taken off the card.
+  const slotsUsing = (id: string) => slots.map((s) => s.key).filter((k) => {
+    const m = refFor(k);
+    return m?.kind === "upload" && m.id === id;
+  });
+  const takeOff = (id: string) => {
+    const on = slotsUsing(id);
+    if (on.length) act(on.map((k) => ({ type: "setMedia" as const, slot: k, media: null })));
+  };
+  const toggleReference = (u: UploadMeta) => {
+    if (u.role === "reference") void uploads.update(u.id, { role: undefined });
+    else {
+      takeOff(u.id);
+      void uploads.update(u.id, { role: "reference" });
+    }
+  };
+  const mine = uploads.items.filter((u) => u.role !== "reference" && (u.kind === "video" || (active.images && u.kind === "image")));
+  const refs = uploads.items.filter((u) => u.role === "reference");
+  const docs = uploads.items.filter((u) => u.kind === "doc" && u.role !== "reference");
 
   return (
     <>
@@ -356,7 +381,7 @@ export function MediaPanel({ recipe, config, act, uploads }: { recipe: Recipe; c
                   <button type="button" className="cx-media-pick" aria-pressed={on} onClick={() => set({ kind: "upload", id: u.id, name: u.name, type: u.kind === "video" ? "video" : "image" })}>
                     {url &&
                       (u.kind === "video" ? (
-                        <video src={url} muted playsInline preload="metadata" />
+                        <video controlsList="nodownload noremoteplayback" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} src={url} muted playsInline preload="metadata" />
                       ) : (
                         // eslint-disable-next-line @next/next/no-img-element -- a local blob: preview
                         <img src={url} alt="" />
@@ -365,9 +390,57 @@ export function MediaPanel({ recipe, config, act, uploads }: { recipe: Recipe; c
                       {u.kind === "video" ? <Film size={12} aria-hidden="true" /> : <ImageIcon size={12} aria-hidden="true" />} {u.name}
                     </span>
                   </button>
-                  <button type="button" className="cx-media-x" aria-label={`Delete ${u.name}`} onClick={() => void uploads.remove(u.id)}>
+                  <button type="button" className="cx-media-x" aria-label={`Remove ${u.name}`} onClick={() => { takeOff(u.id); void uploads.remove(u.id); }}>
                     <Trash2 size={12} aria-hidden="true" />
                   </button>
+                  <button type="button" className="cx-media-ref" aria-pressed={false} onClick={() => toggleReference(u)} title="Keep it for the studio to look at, not on the card">
+                    Reference only
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {refs.length > 0 && (
+          <div className="cx-refs">
+            <p className="cx-hint">
+              <strong>References for the studio.</strong> They won&apos;t show on your card; the studio sees them with your request. Say what you like about each one.
+            </p>
+            {refs.map((u) => {
+              const url = uploads.urls[u.id];
+              return (
+                <div key={u.id} className="cx-ref">
+                  {url &&
+                    (u.kind === "video" ? (
+                      <video controlsList="nodownload noremoteplayback" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} src={url} muted playsInline preload="metadata" />
+                    ) : u.kind === "image" ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- a local blob: preview
+                      <img src={url} alt="" />
+                    ) : null)}
+                  {u.kind === "doc" && <FileText size={18} aria-hidden="true" />}
+                  <div className="cx-ref-body">
+                    <span className="cx-ref-name">{u.name}</span>
+                    <label className="sr-only" htmlFor={`ref-note-${u.id}`}>
+                      What you like about {u.name}
+                    </label>
+                    <input
+                      id={`ref-note-${u.id}`}
+                      className="cx-input"
+                      maxLength={280}
+                      placeholder="What do you like about it? (the colours, the layout…)"
+                      defaultValue={u.note ?? ""}
+                      onBlur={(e) => void uploads.update(u.id, { note: e.target.value.trim() || undefined })}
+                    />
+                    {u.aspects?.length ? <span className="cx-hint">Noted: {u.aspects.filter((a) => a !== "overall").join(", ") || "the overall feel"}</span> : null}
+                  </div>
+                  <div className="cx-ref-actions">
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => toggleReference(u)}>
+                      Use on the card
+                    </button>
+                    <button type="button" className="cx-media-x" aria-label={`Remove ${u.name}`} onClick={() => void uploads.remove(u.id)}>
+                      <Trash2 size={12} aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -378,12 +451,34 @@ export function MediaPanel({ recipe, config, act, uploads }: { recipe: Recipe; c
             {docs.map((d) => (
               <li key={d.id}>
                 <FileText size={14} aria-hidden="true" /> <span>{d.name}</span>
-                <button type="button" className="cx-media-x" aria-label={`Delete ${d.name}`} onClick={() => void uploads.remove(d.id)}>
+                {d.role !== "reference" && (
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => void uploads.update(d.id, { role: "reference" })}>
+                    Reference only
+                  </button>
+                )}
+                <button type="button" className="cx-media-x" aria-label={`Remove ${d.name}`} onClick={() => void uploads.remove(d.id)}>
                   <Trash2 size={12} aria-hidden="true" />
                 </button>
               </li>
             ))}
           </ul>
+        )}
+        {uploads.removed.length > 0 && (
+          <details className="cx-removed">
+            <summary>Recently removed ({uploads.removed.length})</summary>
+            <p className="cx-hint">Removed files stay on this device for 30 days, then they&apos;re deleted.</p>
+            <ul className="cx-docs">
+              {uploads.removed.map((d) => (
+                <li key={d.id}>
+                  <span>{d.name}</span>
+                  <span className="cx-hint">{daysLeft(d.removedAt!)} days left</span>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => void uploads.restore(d.id)}>
+                    Restore
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
       </Group>
 
@@ -398,7 +493,7 @@ export function MediaPanel({ recipe, config, act, uploads }: { recipe: Recipe; c
                     // eslint-disable-next-line @next/next/no-img-element -- small poster thumbnails, like the rest of the store
                     <img src={c.poster} alt="" loading="lazy" />
                   ) : (
-                    <video src={c.video} muted preload="metadata" />
+                    <video controlsList="nodownload noremoteplayback" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} src={c.video} muted preload="metadata" />
                   )}
                   <span>{c.label}</span>
                 </button>

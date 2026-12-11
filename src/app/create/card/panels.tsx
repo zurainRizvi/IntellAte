@@ -497,14 +497,27 @@ export function SendPanel({
       <input type="hidden" name="kind" value="card" />
       <input type="hidden" name="recipe" value={JSON.stringify(recipe)} />
       <input type="hidden" name="draftLink" value={link} />
-      <input type="hidden" name="files" value={JSON.stringify(uploads.items.map(({ id, name, kind, size }) => ({ id, name, kind, size })))} />
+      <input
+        type="hidden"
+        name="files"
+        value={JSON.stringify(uploads.items.map(({ id, name, kind, size, role, aspects, note }) => ({ id, name, kind, size, ...(role === "reference" ? { role, aspects: aspects ?? [], note: note ?? "" } : {}) })))}
+      />
       <div className="cx-quote">
         <p className="eyebrow">Your design</p>
         <p className="cx-quote-title">{names || "Your invitation"}</p>
         <ul>
           <li>{recipe.events.length === 1 ? "1 event" : `${recipe.events.length} events`} · {directions.find((d) => d.slug === recipe.base)?.title} style</li>
           {needsFilm && <li>A fresh film made for you by the studio</li>}
-          {uploads.items.length > 0 && <li>{uploads.items.length === 1 ? "Your file is" : `Your ${uploads.items.length} files are`} sent with the request</li>}
+          {(() => {
+            const refs = uploads.items.filter((u) => u.role === "reference").length;
+            const own = uploads.items.length - refs;
+            return (
+              <>
+                {own > 0 && <li>{own === 1 ? "Your file is" : `Your ${own} files are`} sent with the request</li>}
+                {refs > 0 && <li>{refs === 1 ? "1 reference" : `${refs} references`} for the studio to look at (not on the card)</li>}
+              </>
+            );
+          })()}
           <li>Quote on request: we price custom designs by what they include</li>
         </ul>
       </div>

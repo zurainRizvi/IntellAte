@@ -9,9 +9,29 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 
 export type UploadKind = "video" | "image" | "doc";
-export type UploadMeta = { id: string; name: string; kind: UploadKind; type: string; size: number; added: number; text?: string };
+export type UploadMeta = {
+  id: string;
+  name: string;
+  kind: UploadKind;
+  type: string;
+  size: number;
+  added: number;
+  text?: string;
+  /** "reference": only for the studio to look at, never on the card. */
+  role?: "reference" | "use";
+  /** What the visitor likes about a reference ("colours", "layout"…) and their words. */
+  aspects?: string[];
+  note?: string;
+  /** A picture's main colours, read on this device. */
+  colors?: string[];
+  /** Removed by the visitor: kept on this device for 30 days so it can be restored. */
+  removedAt?: number;
+};
 
-export const LIMITS: Record<UploadKind, number> = { video: 45 * 1024 * 1024, image: 10 * 1024 * 1024, doc: 10 * 1024 * 1024 };
+/** How long a removed file can still be restored. */
+export const KEEP_REMOVED_MS = 30 * 24 * 60 * 60 * 1000;
+
+export const LIMITS: Record<UploadKind, number> = { video: 100 * 1024 * 1024, image: 10 * 1024 * 1024, doc: 10 * 1024 * 1024 };
 export const ACCEPT = "video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,application/pdf,.docx,.txt,.md";
 
 const DB = "intellate-create";
@@ -46,6 +66,38 @@ export function kindOf(file: File): UploadKind | null {
   if (file.type.startsWith("image/")) return "image";
   if (file.type === "application/pdf" || /\.(pdf|docx|txt|md)$/i.test(file.name)) return "doc";
   return null;
+}
+
+/** A picture's three main colours, from a small copy drawn on this device. */
+async function mainColours(file: File): Promise<string[]> {
+  try {
+    const bmp = await createImageBitmap(file);
+    const c = document.createElement("canvas");
+    c.width = 40;
+    c.height = 40;
+    const g = c.getContext("2d");
+    if (!g) return [];
+    g.drawImage(bmp, 0, 0, 40, 40);
+    const px = g.getImageData(0, 0, 40, 40).data;
+    const bins = new Map<string, { n: number; r: number; g: number; b: number }>();
+    for (let i = 0; i < px.length; i += 4) {
+      const [r, gg, b] = [px[i], px[i + 1], px[i + 2]];
+      const k = `${r >> 5}-${gg >> 5}-${b >> 5}`;
+      const e = bins.get(k) ?? { n: 0, r: 0, g: 0, b: 0 };
+      e.n++;
+      e.r += r;
+      e.g += gg;
+      e.b += b;
+      bins.set(k, e);
+    }
+    const hex = (v: number) => Math.round(v).toString(16).padStart(2, "0");
+    return [...bins.values()]
+      .sort((a, b) => b.n - a.n)
+      .slice(0, 3)
+      .map((e) => `#${hex(e.r / e.n)}${hex(e.g / e.n)}${hex(e.b / e.n)}`.toUpperCase());
+  } catch {
+    return [];
+  }
 }
 
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -127,10 +179,15 @@ export function useUploads() {
     tx<Row[]>("readonly", (s) => s.getAll() as IDBRequest<Row[]>)
       .then((rows) => {
         if (!alive) return;
+        // Removed more than 30 days ago: gone for good.
+        const now = Date.now();
+        const expired = rows.filter((r) => r.removedAt && now - r.removedAt > KEEP_REMOVED_MS);
+        for (const r of expired) void tx("readwrite", (s) => s.delete(r.id)).catch(() => {});
+        const kept = rows.filter((r) => !expired.includes(r));
         const made: Record<string, string> = {};
-        for (const r of rows) if (r.kind !== "doc") made[r.id] = URL.createObjectURL(r.blob);
+        for (const r of kept) if (r.kind !== "doc" && !r.removedAt) made[r.id] = URL.createObjectURL(r.blob);
         setUrls(made);
-        setItems(rows.map((row) => metaOf(row)).sort((a, b) => a.added - b.added));
+        setItems(kept.map((row) => metaOf(row)).sort((a, b) => a.added - b.added));
       })
       .catch(() => {});
     return () => {
@@ -145,24 +202,50 @@ export function useUploads() {
     if (file.size > LIMITS[kind]) throw new Error(`That ${kind} is too large (max ${Math.round(LIMITS[kind] / 1048576)} MB).`);
     const meta: UploadMeta = { id: newId(), name: file.name.slice(0, 120), kind, type: file.type || "application/octet-stream", size: file.size, added: Date.now() };
     if (kind === "doc") meta.text = await readDocument(file);
+    if (kind === "image") meta.colors = await mainColours(file);
     await tx("readwrite", (s) => s.put({ ...meta, blob: file } satisfies Row));
     if (kind !== "doc") setUrls((u) => ({ ...u, [meta.id]: URL.createObjectURL(file) }));
     setItems((xs) => [...xs, meta]);
     return meta;
   }, []);
 
-  const remove = useCallback(async (id: string) => {
-    await tx("readwrite", (s) => s.delete(id)).catch(() => {});
-    setUrls((u) => {
-      if (u[id]) URL.revokeObjectURL(u[id]);
-      const rest = { ...u };
-      delete rest[id];
-      return rest;
-    });
-    setItems((xs) => xs.filter((x) => x.id !== id));
+  /** Change a file's role or note (kept with the file on this device). */
+  const update = useCallback(async (id: string, patch: Partial<Pick<UploadMeta, "role" | "aspects" | "note" | "removedAt">>) => {
+    const row = await tx<Row | undefined>("readonly", (s) => s.get(id) as IDBRequest<Row | undefined>).catch(() => undefined);
+    if (!row) return;
+    const next = { ...row, ...patch };
+    for (const k of Object.keys(patch) as (keyof typeof patch)[]) if (patch[k] === undefined) delete next[k];
+    await tx("readwrite", (s) => s.put(next)).catch(() => {});
+    setItems((xs) => xs.map((x) => (x.id === id ? metaOf(next) : x)));
   }, []);
+
+  /** Removed files stay restorable on this device for 30 days, then they're deleted. */
+  const remove = useCallback(
+    async (id: string) => {
+      await update(id, { removedAt: Date.now() });
+      setUrls((u) => {
+        if (u[id]) URL.revokeObjectURL(u[id]);
+        const rest = { ...u };
+        delete rest[id];
+        return rest;
+      });
+    },
+    [update],
+  );
+
+  const restore = useCallback(
+    async (id: string) => {
+      await update(id, { removedAt: undefined });
+      const row = await tx<Row | undefined>("readonly", (s) => s.get(id) as IDBRequest<Row | undefined>).catch(() => undefined);
+      if (row && row.kind !== "doc") setUrls((u) => ({ ...u, [id]: URL.createObjectURL(row.blob) }));
+    },
+    [update],
+  );
 
   const blobFor = useCallback(async (id: string) => (await tx<Row | undefined>("readonly", (s) => s.get(id) as IDBRequest<Row | undefined>))?.blob, []);
 
-  return { items, urls, add, remove, blobFor };
+  // What the rest of the editor sees: files not removed. Removed ones are listed separately.
+  const current = items.filter((x) => !x.removedAt);
+  const removed = items.filter((x) => x.removedAt);
+  return { items: current, removed, urls, add, update, remove, restore, blobFor };
 }

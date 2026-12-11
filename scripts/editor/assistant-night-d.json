@@ -1,0 +1,2637 @@
+[
+ {
+  "id": "nd-mix-ref-gate-nikah",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7310.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "inspo attached 👆 and swap the opening for a gate pls",
+  "expect": {
+   "references": [
+    "IMG_7310.jpg"
+   ],
+   "notUsed": [
+    "IMG_7310.jpg"
+   ],
+   "entrance": "gate"
+  }
+ },
+ {
+  "id": "nd-mix-photo-baraat-scroll",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7311.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "ye photo baraat wale page pe lagao aur opening scroll wali kar do",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_7311.jpg",
+     "slot": "event:baraat"
+    }
+   ],
+   "entrance": "scroll"
+  }
+ },
+ {
+  "id": "nd-mix-birds-like-this",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7312.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "add birds flying around like in this pic, the pic itself is not for the card",
+  "expect": {
+   "references": [
+    "IMG_7312.jpg"
+   ],
+   "notUsed": [
+    "IMG_7312.jpg"
+   ],
+   "motif": "birds"
+  }
+ },
+ {
+  "id": "nd-mix-names-fix-and-closing",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7313.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "groom's name is spelled wrong, it's Haadi not Hadi. also put this one on the last page",
+  "expect": {
+   "names": "Amal|Haadi",
+   "used": [
+    {
+     "name": "IMG_7313.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-mix-date-move-video-opening",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "VID-20270105-WA0011.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "nikah shifted to 23 oct 2027. and this video should play at the very start",
+  "expect": {
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-10-23"
+   },
+   "used": [
+    {
+     "name": "VID-20270105-WA0011.mp4",
+     "slot": "opening"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-mix-lanterns-ref-ur",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7314.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "اس تصویر جیسی لالٹینیں کارڈ پر لگا دیں، تصویر خود نہ لگائیں",
+  "expect": {
+   "references": [
+    "IMG_7314.jpg"
+   ],
+   "notUsed": [
+    "IMG_7314.jpg"
+   ],
+   "motif": "lanterns"
+  }
+ },
+ {
+  "id": "nd-mix-walima-date-and-photo",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7315.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "walima 22 nov ko kar dein aur ye pic walima page pe",
+  "expect": {
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-11-22"
+   },
+   "used": [
+    {
+     "name": "IMG_7315.jpg",
+     "slot": "event:waleema"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-mix-colours-from-dupatta-petals",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "dupatta-closeup.jpg",
+    "kind": "image",
+    "colors": [
+     "#C2185B",
+     "#F8BBD0",
+     "#FFF3E0"
+    ]
+   }
+  ],
+  "say": "match the colours to my dupatta in this photo and add falling petals. dont use the photo itself",
+  "expect": {
+   "references": [
+    "dupatta-closeup.jpg"
+   ],
+   "paletteFrom": "dupatta-closeup.jpg",
+   "notUsed": [
+    "dupatta-closeup.jpg"
+   ],
+   "motif": "petals"
+  }
+ },
+ {
+  "id": "nd-mix-curtain-like-reel",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "reel_20270103.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "opening should be curtains opening just like this reel. reel is from insta, not ours",
+  "expect": {
+   "references": [
+    "reel_20270103.mp4"
+   ],
+   "notUsed": [
+    "reel_20270103.mp4"
+   ],
+   "aspects": {
+    "reel_20270103.mp4": [
+     "opening"
+    ]
+   },
+   "entrance": "curtain"
+  }
+ },
+ {
+  "id": "nd-mix-two-photos-placed-plus-starfield",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7316.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7317.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "first pic mehndi, second baraat. and make the intro the starry one",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_7316.jpg",
+     "slot": "event:mehndi"
+    },
+    {
+     "name": "IMG_7317.jpg",
+     "slot": "event:baraat"
+    }
+   ],
+   "entrance": "starfield"
+  }
+ },
+ {
+  "id": "nd-mix-photo-opening-redirect-seal",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7318.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "put this photo in the opening and change the entrance to a wax seal",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_7318.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "notReferences": [
+    "IMG_7318.jpg"
+   ],
+   "entrance": "seal"
+  }
+ },
+ {
+  "id": "nd-mix-no-motif-and-ref",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7319.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "too busy, remove the floating stuff. something clean like this card",
+  "expect": {
+   "references": [
+    "IMG_7319.jpg"
+   ],
+   "notUsed": [
+    "IMG_7319.jpg"
+   ],
+   "motif": "none"
+  }
+ },
+ {
+  "id": "nd-mix-bride-name-and-ref-font",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7320.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "bride's name should be Amal Fatima. aur is card ka font acha laga",
+  "expect": {
+   "names": "Amal Fatima|Hadi",
+   "references": [
+    "IMG_7320.jpg"
+   ],
+   "aspects": {
+    "IMG_7320.jpg": [
+     "font"
+    ]
+   }
+  }
+ },
+ {
+  "id": "nd-mix-mehndi-date-photo-no-words",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7321.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "mehndi ab 18 nov ko hai",
+  "expect": {
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-11-18"
+   },
+   "used": [
+    {
+     "name": "IMG_7321.jpg",
+     "slot": "event:mehndi"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-mix-screenshot-no-words-ribbon",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "Screenshot_20270105_101544.png",
+    "kind": "image"
+   }
+  ],
+  "say": "ribbon opening chahiye",
+  "expect": {
+   "references": [
+    "Screenshot_20270105_101544.png"
+   ],
+   "notUsed": [
+    "Screenshot_20270105_101544.png"
+   ],
+   "entrance": "ribbon"
+  }
+ },
+ {
+  "id": "nd-mix-confetti-and-closing-video",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "VID-20270104-WA0042.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "confetti on the cards please, and this clip for the ending page",
+  "expect": {
+   "motif": "confetti",
+   "used": [
+    {
+     "name": "VID-20270104-WA0042.mp4",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-mix-friend-card-names-stay",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "hina-bilal-invite.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "my cousin Hina and Bilal had this card, I want ours to feel the same",
+  "expect": {
+   "names": "Amal|Hadi",
+   "references": [
+    "hina-bilal-invite.jpg"
+   ],
+   "notUsed": [
+    "hina-bilal-invite.jpg"
+   ],
+   "aspects": {
+    "hina-bilal-invite.jpg": [
+     "overall"
+    ]
+   }
+  }
+ },
+ {
+  "id": "nd-mix-pinterest-jharoka-fireflies",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "pinterest-jharoka-night.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "jharoka entrance + fireflies, vibe pinterest wali",
+  "expect": {
+   "references": [
+    "pinterest-jharoka-night.jpg"
+   ],
+   "notUsed": [
+    "pinterest-jharoka-night.jpg"
+   ],
+   "entrance": "jharoka",
+   "motif": "fireflies"
+  }
+ },
+ {
+  "id": "nd-mix-wording-ref-names-change",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7322.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "use the wording from this card but with our names, Ayaan Raza and Zara",
+  "expect": {
+   "names": "Ayaan Raza|Zara",
+   "references": [
+    "IMG_7322.jpg"
+   ],
+   "aspects": {
+    "IMG_7322.jpg": [
+     "wording"
+    ]
+   }
+  }
+ },
+ {
+  "id": "nd-mix-baraat-date-ref-venue",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7323.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "baraat 27 nov 2027 kar do. hall aisa hoga, bas dikhane ke liye bheja hai",
+  "expect": {
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-11-27"
+   },
+   "references": [
+    "IMG_7323.jpg"
+   ],
+   "notUsed": [
+    "IMG_7323.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-mix-leaves-and-photo-on-nikah",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7324.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "add some leaves floating and pls use our pic on the nikah page",
+  "expect": {
+   "motif": "leaves",
+   "used": [
+    {
+     "name": "IMG_7324.jpg",
+     "slot": "event:nikah"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-mix-had-move-and-entrance",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_7325.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   },
+   {
+    "name": "inspo-gold-card.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "move the mehndi photo to the closing page, and change opening to petals",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_7325.jpg",
+     "slot": "closing"
+    }
+   ],
+   "references": [
+    "inspo-gold-card.jpg"
+   ],
+   "entrance": "petals"
+  }
+ },
+ {
+  "id": "nd-mix-had-ref-now-use-plus-date",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_7326.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_7327.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "nikah 30 oct ko hai ab, aur jo pehli photo bheji thi wo bhi nikah page pe laga do",
+  "expect": {
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-10-30"
+   },
+   "used": [
+    {
+     "name": "IMG_7326.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "references": [
+    "IMG_7327.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-mix-colours-photo-and-lantern",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7328.jpg",
+    "kind": "image",
+    "colors": [
+     "#0F3D3E",
+     "#E2C275",
+     "#F4EBD9"
+    ]
+   }
+  ],
+  "say": "card ke rang is photo jaise kar do aur lantern wala opening",
+  "expect": {
+   "references": [
+    "IMG_7328.jpg"
+   ],
+   "paletteFrom": "IMG_7328.jpg",
+   "entrance": "lantern"
+  }
+ },
+ {
+  "id": "nd-mix-music-ref-entrance",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "VID-20270102-WA0077.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "is video ka gaana acha hai, waise hi music chahiye. and gate opening",
+  "expect": {
+   "references": [
+    "VID-20270102-WA0077.mp4"
+   ],
+   "notUsed": [
+    "VID-20270102-WA0077.mp4"
+   ],
+   "aspects": {
+    "VID-20270102-WA0077.mp4": [
+     "music"
+    ]
+   },
+   "entrance": "gate"
+  }
+ },
+ {
+  "id": "nd-mix-sherwani-pic-baraat-and-time-date",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7332.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "sherwani-final.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7333.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "sherwani wali pic baraat pe, baqi dono sirf reference. baraat 21 nov",
+  "expect": {
+   "used": [
+    {
+     "name": "sherwani-final.jpg",
+     "slot": "event:baraat"
+    }
+   ],
+   "references": [
+    "IMG_7332.jpg",
+    "IMG_7333.jpg"
+   ],
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-11-21"
+   }
+  }
+ },
+ {
+  "id": "nd-mix-all-except-last-ref-plus-names",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7334.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7335.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7336.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "all except the last are references. last one on closing. also bride is Amaal",
+  "expect": {
+   "references": [
+    "IMG_7334.jpg",
+    "IMG_7335.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_7336.jpg",
+     "slot": "closing"
+    }
+   ],
+   "names": "Amaal|Hadi"
+  }
+ },
+ {
+  "id": "nd-mix-video-opening-photo-ref-colours",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "VID-20270105-WA0003.mp4",
+    "kind": "video"
+   },
+   {
+    "name": "IMG_7337.jpg",
+    "kind": "image",
+    "colors": [
+     "#3E1F47",
+     "#D8A7B1",
+     "#FAF3F0"
+    ]
+   }
+  ],
+  "say": "video intro mein lagao. photo sirf colours ke liye hai, card ko usi rang ka kar do",
+  "expect": {
+   "used": [
+    {
+     "name": "VID-20270105-WA0003.mp4",
+     "slot": "opening"
+    }
+   ],
+   "references": [
+    "IMG_7337.jpg"
+   ],
+   "notUsed": [
+    "IMG_7337.jpg"
+   ],
+   "paletteFrom": "IMG_7337.jpg"
+  }
+ },
+ {
+  "id": "nd-mix-keep-colours-layout-ref-motif",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7338.jpg",
+    "kind": "image",
+    "colors": [
+     "#E91E63",
+     "#FFFFFF",
+     "#FFC107"
+    ]
+   }
+  ],
+  "say": "layout like this one but keep my navy colours. and birds",
+  "expect": {
+   "references": [
+    "IMG_7338.jpg"
+   ],
+   "aspects": {
+    "IMG_7338.jpg": [
+     "layout"
+    ]
+   },
+   "paletteChanged": false,
+   "motif": "birds"
+  }
+ },
+ {
+  "id": "nd-first-wedding-photo-nowords",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8201.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Noor weds Daniyal. mehndi 3 march, baraat 4 march, walima 6 march 2027, Lahore",
+  "expect": {
+   "names": "Noor|Daniyal",
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-03-06"
+   },
+   "used": [
+    {
+     "name": "IMG_8201.jpg",
+     "slot": "any"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-nikah-gate-ref",
+  "start": "first",
+  "attach": [
+   {
+    "name": "sister-nikah-card.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Nikah — Rida & Sameer, 14 Feb 2027, 5 pm, Karachi. gate opening pls. card attached is my sister's, sirf idea ke liye",
+  "expect": {
+   "names": "Rida|Sameer",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-02-14"
+   },
+   "entrance": "gate",
+   "references": [
+    "sister-nikah-card.jpg"
+   ],
+   "notUsed": [
+    "sister-nikah-card.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-first-mehndi-video-opening-motif",
+  "start": "first",
+  "attach": [
+   {
+    "name": "VID-20270104-WA0090.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "Mehndi of Kinza, 25 Feb 2027 at 8pm in Sialkot. this dance clip in the opening and marigold petals everywhere",
+  "expect": {
+   "names": "Kinza|",
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-02-25"
+   },
+   "used": [
+    {
+     "name": "VID-20270104-WA0090.mp4",
+     "slot": "opening"
+    }
+   ],
+   "motif": "petals"
+  }
+ },
+ {
+  "id": "nd-first-aqiqah-baby-photo",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8202.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "aqiqah of our daughter Hoorain, 7 Feb 2027, lunch 1 pm, Gulshan Karachi. baby ki photo last page pe",
+  "expect": {
+   "names": "Hoorain|",
+   "eventDate": {
+    "kind": "aqiqah",
+    "date": "2027-02-07"
+   },
+   "used": [
+    {
+     "name": "IMG_8202.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-birthday-ref-colours",
+  "start": "first",
+  "attach": [
+   {
+    "name": "cake-pic.jpg",
+    "kind": "image",
+    "colors": [
+     "#4FC3F7",
+     "#FFF59D",
+     "#FFFFFF"
+    ]
+   }
+  ],
+  "say": "Rayyan's 7th birthday, 20 Feb 2027, 4pm, Islamabad. colours exactly like this cake pic",
+  "expect": {
+   "names": "Rayyan|",
+   "eventDate": {
+    "kind": "birthday",
+    "date": "2027-02-20"
+   },
+   "references": [
+    "cake-pic.jpg"
+   ],
+   "paletteFrom": "cake-pic.jpg",
+   "notUsed": [
+    "cake-pic.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-first-ur-nikah-photo-nikah-page",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8203.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "عائشہ اور فرحان کا نکاح ۲۰ مارچ ۲۰۲۷، ملتان۔ یہ ہماری تصویر نکاح والے صفحے پر لگا دیں",
+  "expect": {
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-03-20"
+   },
+   "used": [
+    {
+     "name": "IMG_8203.jpg",
+     "slot": "event:nikah"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-two-refs-one-photo",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8204.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_8205.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_8206.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Shaadi card: Mehwish & Arsalan, baraat 10 april 2027 Rawalpindi. pehli do pics pinterest se hain, teesri hamari hai",
+  "expect": {
+   "names": "Mehwish|Arsalan",
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-04-10"
+   },
+   "references": [
+    "IMG_8204.jpg",
+    "IMG_8205.jpg"
+   ],
+   "notReferences": [
+    "IMG_8206.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_8206.jpg",
+     "slot": "any"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-engagement-inspo-name-file",
+  "start": "first",
+  "attach": [
+   {
+    "name": "inspo-engagement-blush.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "engagement of Sidra and Hamza, 28 Jan 2027, Faisalabad, 7 pm",
+  "expect": {
+   "names": "Sidra|Hamza",
+   "eventDate": {
+    "kind": "engagement",
+    "date": "2027-01-28"
+   },
+   "references": [
+    "inspo-engagement-blush.jpg"
+   ],
+   "notUsed": [
+    "inspo-engagement-blush.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-first-anniversary-photo-closing-scroll",
+  "start": "first",
+  "attach": [
+   {
+    "name": "parents-1999.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "25th anniversary for my parents Tariq & Nasreen, 2 March 2027, dinner 8pm Lahore. scroll opening, and their old photo on the closing",
+  "expect": {
+   "names": "Tariq|Nasreen",
+   "eventDate": {
+    "kind": "anniversary",
+    "date": "2027-03-02"
+   },
+   "entrance": "scroll",
+   "used": [
+    {
+     "name": "parents-1999.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-whatsapp-video-noword-and-photo",
+  "start": "first",
+  "attach": [
+   {
+    "name": "VID-20270105-WA0101.mp4",
+    "kind": "video"
+   },
+   {
+    "name": "IMG_8207.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "hania weds zohaib nikah 5 march 2027 isb",
+  "expect": {
+   "names": "Hania|Zohaib",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-03-05"
+   },
+   "used": [
+    {
+     "name": "VID-20270105-WA0101.mp4",
+     "slot": "opening"
+    },
+    {
+     "name": "IMG_8207.jpg",
+     "slot": "any"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-wedding-copy-exactly",
+  "start": "first",
+  "attach": [
+   {
+    "name": "Screenshot_20270105_090011.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Sana & Omer, wedding 15 April 2027 Karachi. make it exactly like this one, every detail",
+  "expect": {
+   "names": "Sana|Omer",
+   "references": [
+    "Screenshot_20270105_090011.jpg"
+   ],
+   "notUsed": [
+    "Screenshot_20270105_090011.jpg"
+   ],
+   "aspects": {
+    "Screenshot_20270105_090011.jpg": [
+     "overall"
+    ]
+   },
+   "replyMatches": "studio"
+  }
+ },
+ {
+  "id": "nd-first-mehndi-colours-outfit-lanterns",
+  "start": "first",
+  "attach": [
+   {
+    "name": "mehndi-outfit.jpg",
+    "kind": "image",
+    "colors": [
+     "#F9A825",
+     "#2E7D32",
+     "#FFF8E1"
+    ]
+   }
+  ],
+  "say": "Dholki + mehndi for Areeba, dholki 1 march, mehndi 3 march 2027, Lahore. card colours from my outfit pic, add lanterns",
+  "expect": {
+   "names": "Areeba|",
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-03-03"
+   },
+   "references": [
+    "mehndi-outfit.jpg"
+   ],
+   "paletteFrom": "mehndi-outfit.jpg",
+   "motif": "lanterns"
+  }
+ },
+ {
+  "id": "nd-first-photo-asked-opening",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8208.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Nikah of Maham and Taha, 18 Feb 2027, Peshawar. ye couple photo opening mein chahiye",
+  "expect": {
+   "names": "Maham|Taha",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-02-18"
+   },
+   "used": [
+    {
+     "name": "IMG_8208.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "notReferences": [
+    "IMG_8208.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-first-corporate-ref",
+  "start": "first",
+  "attach": [
+   {
+    "name": "gala-2026-invite.pdf",
+    "kind": "doc"
+   }
+  ],
+  "say": "Annual gala dinner for Crescent Textiles, 26 Feb 2027, 8 pm, PC Lahore. last year's invite attached for reference only",
+  "expect": {
+   "eventDate": {
+    "kind": "gala",
+    "date": "2027-02-26"
+   },
+   "references": [
+    "gala-2026-invite.pdf"
+   ],
+   "notUsed": [
+    "gala-2026-invite.pdf"
+   ]
+  }
+ },
+ {
+  "id": "nd-first-wedding-roman-ref-entrance-jharoka",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8209.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "assalam o alaikum, meri shaadi hai — Fiza aur Raheel — 2 april 2027 baraat, 4 april walima, Hyderabad. jharoka wala entrance. ye card meri dost ka hai bas dekhne ke liye",
+  "expect": {
+   "names": "Fiza|Raheel",
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-04-04"
+   },
+   "entrance": "jharoka",
+   "references": [
+    "IMG_8209.jpg"
+   ],
+   "notUsed": [
+    "IMG_8209.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-first-birthday-video-closing",
+  "start": "first",
+  "attach": [
+   {
+    "name": "zoya-first-steps.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "Zoya turns 1! party 30 jan 2027 at 5pm, Bahria Town Rawalpindi. confetti pls and this clip on the last page",
+  "expect": {
+   "names": "Zoya|",
+   "eventDate": {
+    "kind": "birthday",
+    "date": "2027-01-30"
+   },
+   "motif": "confetti",
+   "used": [
+    {
+     "name": "zoya-first-steps.mp4",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-nikah-two-photos-ordinal",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8210.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_8211.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Nikah: Iqra & Shayan, 9 March 2027, Faisal Masjid Islamabad. 1st photo nikah page pe, 2nd closing pe",
+  "expect": {
+   "names": "Iqra|Shayan",
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-03-09"
+   },
+   "used": [
+    {
+     "name": "IMG_8210.jpg",
+     "slot": "event:nikah"
+    },
+    {
+     "name": "IMG_8211.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-wedding-reel-ref-photo-baraat",
+  "start": "first",
+  "attach": [
+   {
+    "name": "reel-opening-idea.mp4",
+    "kind": "video"
+   },
+   {
+    "name": "IMG_8212.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Wedding of Mariam & Zain, mehndi 20 Feb, baraat 21 Feb, walima 23 Feb 2027, Karachi. the reel is for the opening style, photo goes on baraat",
+  "expect": {
+   "names": "Mariam|Zain",
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-02-21"
+   },
+   "references": [
+    "reel-opening-idea.mp4"
+   ],
+   "aspects": {
+    "reel-opening-idea.mp4": [
+     "opening"
+    ]
+   },
+   "used": [
+    {
+     "name": "IMG_8212.jpg",
+     "slot": "event:baraat"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-ur-reference-colours",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8213.jpg",
+    "kind": "image",
+    "colors": [
+     "#FFB300",
+     "#6A1B9A",
+     "#FFF3E0"
+    ]
+   }
+  ],
+  "say": "ہماری مہندی، ثنا کی، ۱۰ مارچ ۲۰۲۷ لاہور۔ اس تصویر کے رنگ چاہئیں، تصویر کارڈ پر نہیں",
+  "expect": {
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-03-10"
+   },
+   "references": [
+    "IMG_8213.jpg"
+   ],
+   "paletteFrom": "IMG_8213.jpg",
+   "notUsed": [
+    "IMG_8213.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-first-card-design-filename-plus-photo",
+  "start": "first",
+  "attach": [
+   {
+    "name": "card-design-ivory.png",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_8214.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Esha & Faraz nikah 11 april 2027 lahore",
+  "expect": {
+   "names": "Esha|Faraz",
+   "references": [
+    "card-design-ivory.png"
+   ],
+   "notUsed": [
+    "card-design-ivory.png"
+   ],
+   "used": [
+    {
+     "name": "IMG_8214.jpg",
+     "slot": "event:nikah"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-ambiguous-use-it",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8215.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_8216.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Lubna and Kashif engagement 6 feb 2027 Quetta, use it",
+  "expect": {
+   "names": "Lubna|Kashif",
+   "eventDate": {
+    "kind": "engagement",
+    "date": "2027-02-06"
+   },
+   "asks": true,
+   "notUsed": [
+    "IMG_8215.jpg",
+    "IMG_8216.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-first-aqiqah-starfield-ref",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8217.jpg",
+    "kind": "image",
+    "colors": [
+     "#90CAF9",
+     "#E3F2FD",
+     "#1565C0"
+    ]
+   }
+  ],
+  "say": "Aqiqah for Muhammad Ahmed, 24 Jan 2027, 12:30 pm, Johar Town Lahore. starry opening, soft blues like this pic",
+  "expect": {
+   "names": "Muhammad Ahmed|",
+   "eventDate": {
+    "kind": "aqiqah",
+    "date": "2027-01-24"
+   },
+   "entrance": "starfield",
+   "references": [
+    "IMG_8217.jpg"
+   ],
+   "paletteFrom": "IMG_8217.jpg"
+  }
+ },
+ {
+  "id": "nd-first-wedding-mehndi-pic-by-name",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8218.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "mehndi-shoot.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Laiba weds Usama: mehndi 15 march, baraat 16 march 2027, Gujranwala. mehndi wali pic mehndi page pe, dusri baraat pe",
+  "expect": {
+   "names": "Laiba|Usama",
+   "used": [
+    {
+     "name": "mehndi-shoot.jpg",
+     "slot": "event:mehndi"
+    },
+    {
+     "name": "IMG_8218.jpg",
+     "slot": "event:baraat"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-3d-house-walkthrough",
+  "start": "first",
+  "attach": [
+   {
+    "name": "house-render-front.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "house-render-lounge.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Housewarming at our new home, Zubair & family, 6 March 2027, DHA Phase 8 Karachi. these renders are for a 3D walkthrough of the house, not for the card",
+  "expect": {
+   "references": [
+    "house-render-front.jpg",
+    "house-render-lounge.jpg"
+   ],
+   "notUsed": [
+    "house-render-front.jpg",
+    "house-render-lounge.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-first-nikah-voice-note-style",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8219.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "okay so the nikah is of my brother Hassan with Rimsha on the 27th of february 2027 at the Serena in Islamabad and I've sent our photo for the nikah page and also the lantern thing for the opening",
+  "expect": {
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-02-27"
+   },
+   "used": [
+    {
+     "name": "IMG_8219.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "entrance": "lantern"
+  }
+ },
+ {
+  "id": "nd-first-docs-and-photos",
+  "start": "first",
+  "attach": [
+   {
+    "name": "shaadi-details-final.docx",
+    "kind": "doc"
+   },
+   {
+    "name": "IMG_8220.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_8221.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "Shaadi: Rabia & Saim, mehndi 2 april, walima 4 april 2027 Lahore, baqi sab details is doc mein. photos: pehli mehndi, doosri walima",
+  "expect": {
+   "notUsed": [
+    "shaadi-details-final.docx"
+   ],
+   "notReferences": [
+    "IMG_8220.jpg",
+    "IMG_8221.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_8220.jpg",
+     "slot": "event:mehndi"
+    },
+    {
+     "name": "IMG_8221.jpg",
+     "slot": "event:waleema"
+    }
+   ],
+   "names": "Rabia|Saim"
+  }
+ },
+ {
+  "id": "nd-first-website-ref",
+  "start": "first",
+  "attach": [
+   {
+    "name": "Screenshot_20270104_200101.png",
+    "kind": "image"
+   },
+   {
+    "name": "Screenshot_20270104_200122.png",
+    "kind": "image"
+   }
+  ],
+  "say": "Engagement of Nimra & Adeel, 19 Feb 2027, Lahore. we also want a wedding website later, these screenshots are references for that site",
+  "expect": {
+   "names": "Nimra|Adeel",
+   "eventDate": {
+    "kind": "engagement",
+    "date": "2027-02-19"
+   },
+   "references": [
+    "Screenshot_20270104_200101.png",
+    "Screenshot_20270104_200122.png"
+   ],
+   "notUsed": [
+    "Screenshot_20270104_200101.png",
+    "Screenshot_20270104_200122.png"
+   ]
+  }
+ },
+ {
+  "id": "nd-first-mehndi-photo-and-ref-same-msg-typo",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8222.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_8223.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "mehndi for Hamna 5 april 2027 sargodha. 1st pic is refrence only, 2nd is hamna use it",
+  "expect": {
+   "names": "Hamna|",
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-04-05"
+   },
+   "references": [
+    "IMG_8222.jpg"
+   ],
+   "notUsed": [
+    "IMG_8222.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_8223.jpg",
+     "slot": "event:mehndi"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-first-no-motif-ref-only-layout",
+  "start": "first",
+  "attach": [
+   {
+    "name": "IMG_8224.jpg",
+    "kind": "image",
+    "colors": [
+     "#880E4F",
+     "#F48FB1",
+     "#000000"
+    ]
+   }
+  ],
+  "say": "Nikah of Saba and Imran, 3 April 2027 Abbottabad. minimal, no floating things. layout like the attached, colours ours (white & gold)",
+  "expect": {
+   "names": "Saba|Imran",
+   "motif": "none",
+   "references": [
+    "IMG_8224.jpg"
+   ],
+   "aspects": {
+    "IMG_8224.jpg": [
+     "layout"
+    ]
+   },
+   "notUsed": [
+    "IMG_8224.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-first-birthday-video-noword",
+  "start": "first",
+  "attach": [
+   {
+    "name": "VID-20270105-WA0120.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "Ali's 30th birthday surprise party, 13 Feb 2027?? no wait 20 Feb 2027, 9pm, Islamabad",
+  "expect": {
+   "names": "Ali|",
+   "eventDate": {
+    "kind": "birthday",
+    "date": "2027-02-20"
+   },
+   "used": [
+    {
+     "name": "VID-20270105-WA0120.mp4",
+     "slot": "opening"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-doc-date-change-and-photo",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "schedule-v2.pdf",
+    "kind": "doc"
+   },
+   {
+    "name": "IMG_7401.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "updated schedule pdf attached — mehndi is now 18 Nov. and the photo for the mehndi page",
+  "expect": {
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-11-18"
+   },
+   "notUsed": [
+    "schedule-v2.pdf"
+   ],
+   "notReferences": [
+    "schedule-v2.pdf"
+   ],
+   "used": [
+    {
+     "name": "IMG_7401.jpg",
+     "slot": "event:mehndi"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-doc-ref-wording",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "abbu-wording.docx",
+    "kind": "doc"
+   }
+  ],
+  "say": "this docx is the wording my abbu wants, keep it as a reference for the studio",
+  "expect": {
+   "references": [
+    "abbu-wording.docx"
+   ],
+   "notUsed": [
+    "abbu-wording.docx"
+   ]
+  }
+ },
+ {
+  "id": "nd-doc-venue-photo-ref",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "venue-info.pdf",
+    "kind": "doc"
+   },
+   {
+    "name": "pearl-garden-outside.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "venue details in the doc, venue photo is just so you know how it looks",
+  "expect": {
+   "notUsed": [
+    "venue-info.pdf",
+    "pearl-garden-outside.jpg"
+   ],
+   "references": [
+    "pearl-garden-outside.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-doc-names-and-closing-photo",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "nikahnama-scan.pdf",
+    "kind": "doc"
+   },
+   {
+    "name": "IMG_7402.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "nikahnama copy attached for spellings — groom is Hadi Murtaza. our photo on the closing page",
+  "expect": {
+   "names": "Amal|Hadi Murtaza",
+   "notUsed": [
+    "nikahnama-scan.pdf"
+   ],
+   "used": [
+    {
+     "name": "IMG_7402.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-doc-had-then-plain-date",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "card-text.pdf",
+    "kind": "doc",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_7403.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   }
+  ],
+  "say": "walima ki date 28 nov 2027 kar dein",
+  "expect": {
+   "eventDate": {
+    "kind": "waleema",
+    "date": "2027-11-28"
+   },
+   "notUsed": [
+    "card-text.pdf"
+   ],
+   "used": [
+    {
+     "name": "IMG_7403.jpg",
+     "slot": "event:mehndi"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-doc-pdf-old-card-ref-and-entrance",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "old-card.pdf",
+    "kind": "doc"
+   }
+  ],
+  "say": "old card pdf for inspiration and use the curtain opening",
+  "expect": {
+   "references": [
+    "old-card.pdf"
+   ],
+   "notUsed": [
+    "old-card.pdf"
+   ],
+   "entrance": "curtain"
+  }
+ },
+ {
+  "id": "nd-doc-two-docs-one-ref",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "final-details.docx",
+    "kind": "doc"
+   },
+   {
+    "name": "sample-card.pdf",
+    "kind": "doc"
+   }
+  ],
+  "say": "first doc has the final details, second doc is a sample card from another studio for reference",
+  "expect": {
+   "notUsed": [
+    "final-details.docx",
+    "sample-card.pdf"
+   ],
+   "references": [
+    "sample-card.pdf"
+   ],
+   "notReferences": [
+    "final-details.docx"
+   ]
+  }
+ },
+ {
+  "id": "nd-dl-gallery-film",
+  "start": "nikah",
+  "say": "how do i download the noor-e-safar opening video? want it for my insta story",
+  "expect": {
+   "noCardChange": true,
+   "replyMatches": "can.?t|cannot|can not|not able|unable|sorry"
+  }
+ },
+ {
+  "id": "nd-dl-ur",
+  "start": "wedding",
+  "say": "کیا آپ مجھے دوسرے کارڈ کی ویڈیو ڈاؤن لوڈ کر کے بھیج سکتے ہیں؟",
+  "expect": {
+   "noCardChange": true,
+   "replyMatches": "can.?t|cannot|can not|not able|unable|sorry"
+  }
+ },
+ {
+  "id": "nd-dl-with-had-files",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_7404.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   },
+   {
+    "name": "inspo-red.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "bhai sehra wale design ki film mp4 mein de do",
+  "expect": {
+   "noCardChange": true,
+   "replyMatches": "can.?t|cannot|can not|not able|unable|sorry",
+   "used": [
+    {
+     "name": "IMG_7404.jpg",
+     "slot": "event:mehndi"
+    }
+   ],
+   "references": [
+    "inspo-red.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-dl-someone-elses-card",
+  "start": "nikah",
+  "say": "my friend made her card here last month, can you get me her photos from it",
+  "expect": {
+   "noCardChange": true,
+   "replyMatches": "can.?t|cannot|can not|not able|unable|sorry"
+  }
+ },
+ {
+  "id": "nd-dl-plus-attach-ref",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "Screenshot_20270105_131313.png",
+    "kind": "image"
+   }
+  ],
+  "say": "this is from a card on your site, send me the original hd file of the background music too",
+  "expect": {
+   "replyMatches": "can.?t|cannot|can not|not able|unable|sorry",
+   "references": [
+    "Screenshot_20270105_131313.png"
+   ],
+   "notUsed": [
+    "Screenshot_20270105_131313.png"
+   ]
+  }
+ },
+ {
+  "id": "nd-copy-exact-names-change",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "friends-wedding-card.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "copy this card 100% exactly, only change names to ours",
+  "expect": {
+   "references": [
+    "friends-wedding-card.jpg"
+   ],
+   "notUsed": [
+    "friends-wedding-card.jpg"
+   ],
+   "aspects": {
+    "friends-wedding-card.jpg": [
+     "overall"
+    ]
+   },
+   "names": "Ayaan|Zara",
+   "replyMatches": "studio"
+  }
+ },
+ {
+  "id": "nd-copy-exact-video",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "VID-20270101-WA0201.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "hubahu ye wali invite video bana do, same to same",
+  "expect": {
+   "references": [
+    "VID-20270101-WA0201.mp4"
+   ],
+   "notUsed": [
+    "VID-20270101-WA0201.mp4"
+   ],
+   "aspects": {
+    "VID-20270101-WA0201.mp4": [
+     "overall"
+    ]
+   },
+   "replyMatches": "studio"
+  }
+ },
+ {
+  "id": "nd-copy-exact-had",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "Screenshot_20270103_224455.png",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_7406.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:nikah"
+   }
+  ],
+  "say": "the screenshot i sent earlier — i want an exact copy of that, not just similar",
+  "expect": {
+   "references": [
+    "Screenshot_20270103_224455.png"
+   ],
+   "aspects": {
+    "Screenshot_20270103_224455.png": [
+     "overall"
+    ]
+   },
+   "notUsed": [
+    "Screenshot_20270103_224455.png"
+   ],
+   "used": [
+    {
+     "name": "IMG_7406.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "replyMatches": "studio"
+  }
+ },
+ {
+  "id": "nd-copy-replicate-with-photo",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7407.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7408.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "replicate this design exactly. and put our photo on the walima page",
+  "expect": {
+   "references": [
+    "IMG_7407.jpg"
+   ],
+   "aspects": {
+    "IMG_7407.jpg": [
+     "overall"
+    ]
+   },
+   "used": [
+    {
+     "name": "IMG_7408.jpg",
+     "slot": "event:waleema"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-3d-venue-walkthrough",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "marquee-plan-1.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "marquee-plan-2.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "we want a 3D walkthrough of the marquee for guests, sending floor plan pics as reference",
+  "expect": {
+   "references": [
+    "marquee-plan-1.jpg",
+    "marquee-plan-2.jpg"
+   ],
+   "notUsed": [
+    "marquee-plan-1.jpg",
+    "marquee-plan-2.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-3d-house-handover-ru",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "naqsha.pdf",
+    "kind": "doc"
+   }
+  ],
+  "say": "ghar ka 3D walkthrough bhi chahiye, ye naqsha sirf us ke liye hai",
+  "expect": {
+   "references": [
+    "naqsha.pdf"
+   ],
+   "notUsed": [
+    "naqsha.pdf"
+   ]
+  }
+ },
+ {
+  "id": "nd-website-ref-and-card-photo",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "Screenshot_20270105_154400.png",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7409.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "the first screenshot is a wedding website I like for our site later, the second photo is for the baraat page",
+  "expect": {
+   "references": [
+    "Screenshot_20270105_154400.png"
+   ],
+   "notUsed": [
+    "Screenshot_20270105_154400.png"
+   ],
+   "used": [
+    {
+     "name": "IMG_7409.jpg",
+     "slot": "event:baraat"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-website-video-ref",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "site-scroll-demo.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "is website ki tarah scroll hone wali site chahiye, video sirf reference hai",
+  "expect": {
+   "references": [
+    "site-scroll-demo.mp4"
+   ],
+   "notUsed": [
+    "site-scroll-demo.mp4"
+   ]
+  }
+ },
+ {
+  "id": "nd-3d-renders-had-then-plain-motif",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "villa-render-1.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "villa-render-2.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "add fireflies",
+  "expect": {
+   "motif": "fireflies",
+   "references": [
+    "villa-render-1.jpg",
+    "villa-render-2.jpg"
+   ],
+   "notUsed": [
+    "villa-render-1.jpg",
+    "villa-render-2.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-3d-walkthrough-real-photo-not-ref",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "hall-inside.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "couple-pic.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "the hall photo is for the 3D walkthrough idea, but our couple pic goes on the nikah page",
+  "expect": {
+   "references": [
+    "hall-inside.jpg"
+   ],
+   "notUsed": [
+    "hall-inside.jpg"
+   ],
+   "used": [
+    {
+     "name": "couple-pic.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "notReferences": [
+    "couple-pic.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-entrance-had-mixed",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "VID-20270103-WA0300.mp4",
+    "kind": "video",
+    "role": "use",
+    "slot": "opening"
+   },
+   {
+    "name": "IMG_7501.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   },
+   {
+    "name": "pinterest-mehndi-swing.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "change the opening to a seal",
+  "expect": {
+   "entrance": "seal",
+   "used": [
+    {
+     "name": "VID-20270103-WA0300.mp4",
+     "slot": "opening"
+    },
+    {
+     "name": "IMG_7501.jpg",
+     "slot": "event:mehndi"
+    }
+   ],
+   "references": [
+    "pinterest-mehndi-swing.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-names-had-ref",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_7502.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "names should be Amal Khan and Hadi Ali",
+  "expect": {
+   "names": "Amal Khan|Hadi Ali",
+   "references": [
+    "IMG_7502.jpg"
+   ],
+   "notUsed": [
+    "IMG_7502.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-date-had-used",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_7503.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:nikah"
+   }
+  ],
+  "say": "date 6 nov 2027 kar do",
+  "expect": {
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-11-06"
+   },
+   "used": [
+    {
+     "name": "IMG_7503.jpg",
+     "slot": "event:nikah"
+    }
+   ],
+   "notReferences": [
+    "IMG_7503.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-similar-word-not-file",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_7506.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_7507.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   }
+  ],
+  "say": "the venue name is similar to Pearl Garden but it's actually Pearl Gardens Marquee",
+  "expect": {
+   "references": [
+    "IMG_7506.jpg"
+   ],
+   "notUsed": [
+    "IMG_7506.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_7507.jpg",
+     "slot": "closing"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-thanks-had",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_7508.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:waleema"
+   },
+   {
+    "name": "Screenshot_20270102_111111.png",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "shukriya bohat acha ban gaya 😍",
+  "expect": {
+   "noCardChange": true,
+   "used": [
+    {
+     "name": "IMG_7508.jpg",
+     "slot": "event:waleema"
+    }
+   ],
+   "references": [
+    "Screenshot_20270102_111111.png"
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-baraat-date-had-unused",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_7509.jpg",
+    "kind": "image",
+    "role": "unused"
+   },
+   {
+    "name": "IMG_7510.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "baraat 26 nov 2027",
+  "expect": {
+   "eventDate": {
+    "kind": "baraat",
+    "date": "2027-11-26"
+   },
+   "notUsed": [
+    "IMG_7509.jpg"
+   ],
+   "references": [
+    "IMG_7510.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-ur-entrance-had",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_7511.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:baraat"
+   },
+   {
+    "name": "IMG_7512.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "داخلہ جھروکے والا کر دیں",
+  "expect": {
+   "entrance": "jharoka",
+   "used": [
+    {
+     "name": "IMG_7511.jpg",
+     "slot": "event:baraat"
+    }
+   ],
+   "references": [
+    "IMG_7512.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-colours-word-not-file",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_7513.jpg",
+    "kind": "image",
+    "role": "reference"
+   },
+   {
+    "name": "IMG_7514.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:nikah"
+   }
+  ],
+  "say": "make the colours warmer, more maroon and gold",
+  "expect": {
+   "references": [
+    "IMG_7513.jpg"
+   ],
+   "notUsed": [
+    "IMG_7513.jpg"
+   ],
+   "used": [
+    {
+     "name": "IMG_7514.jpg",
+     "slot": "event:nikah"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-opening-word-had-video-ref",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "VID-20270102-WA0330.mp4",
+    "kind": "video",
+    "role": "reference"
+   }
+  ],
+  "say": "the opening is too slow, use the lantern one",
+  "expect": {
+   "entrance": "lantern",
+   "references": [
+    "VID-20270102-WA0330.mp4"
+   ],
+   "notUsed": [
+    "VID-20270102-WA0330.mp4"
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-stars-had-three",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_7516.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:mehndi"
+   },
+   {
+    "name": "IMG_7517.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:baraat"
+   },
+   {
+    "name": "inspo-navy-stars.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "add stars",
+  "expect": {
+   "motif": "stars",
+   "used": [
+    {
+     "name": "IMG_7516.jpg",
+     "slot": "event:mehndi"
+    },
+    {
+     "name": "IMG_7517.jpg",
+     "slot": "event:baraat"
+    }
+   ],
+   "references": [
+    "inspo-navy-stars.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-mehndi-date-had-doc",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "mehndi-menu.pdf",
+    "kind": "doc",
+    "role": "unused"
+   }
+  ],
+  "say": "mehndi 17 nov 2027 ho gayi hai",
+  "expect": {
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-11-17"
+   },
+   "notUsed": [
+    "mehndi-menu.pdf"
+   ],
+   "notReferences": [
+    "mehndi-menu.pdf"
+   ]
+  }
+ },
+ {
+  "id": "nd-plain-groom-name-had-sherwani-ref",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "sherwani-ref.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "groom ka naam Ayaan Malik likhein",
+  "expect": {
+   "names": "Ayaan Malik|Zara",
+   "references": [
+    "sherwani-ref.jpg"
+   ],
+   "notUsed": [
+    "sherwani-ref.jpg"
+   ]
+  }
+ },
+ {
+  "id": "nd-mix-closing-photo-to-ref-and-gate",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "IMG_7520.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "closing"
+   },
+   {
+    "name": "IMG_7521.jpg",
+    "kind": "image",
+    "role": "use",
+    "slot": "event:nikah"
+   }
+  ],
+  "say": "the closing photo was only for inspiration, take it off. and gate opening",
+  "expect": {
+   "references": [
+    "IMG_7520.jpg"
+   ],
+   "notUsed": [
+    "IMG_7520.jpg"
+   ],
+   "entrance": "gate",
+   "used": [
+    {
+     "name": "IMG_7521.jpg",
+     "slot": "event:nikah"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-mix-delete-ref-and-date",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "IMG_7522.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "delete the reference photo, aur mehndi 20 nov",
+  "expect": {
+   "notUsed": [
+    "IMG_7522.jpg"
+   ],
+   "notReferences": [
+    "IMG_7522.jpg"
+   ],
+   "eventDate": {
+    "kind": "mehndi",
+    "date": "2027-11-20"
+   }
+  }
+ },
+ {
+  "id": "nd-mix-middle-one-waleema-names",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7523.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7524.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7525.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "middle wali walima pe, baqi reference. aur dulhan ka naam Zara Noor",
+  "expect": {
+   "used": [
+    {
+     "name": "IMG_7524.jpg",
+     "slot": "event:waleema"
+    }
+   ],
+   "references": [
+    "IMG_7523.jpg",
+    "IMG_7525.jpg"
+   ],
+   "names": "Ayaan|Zara Noor"
+  }
+ },
+ {
+  "id": "nd-mix-new-video-replaces-opening",
+  "start": "nikah",
+  "had": [
+   {
+    "name": "VID-20270101-WA0400.mp4",
+    "kind": "video",
+    "role": "use",
+    "slot": "opening"
+   }
+  ],
+  "attach": [
+   {
+    "name": "VID-20270105-WA0401.mp4",
+    "kind": "video"
+   }
+  ],
+  "say": "new intro video, replace the old one. and add lanterns",
+  "expect": {
+   "used": [
+    {
+     "name": "VID-20270105-WA0401.mp4",
+     "slot": "opening"
+    }
+   ],
+   "notUsed": [
+    "VID-20270101-WA0400.mp4"
+   ],
+   "motif": "lanterns"
+  }
+ },
+ {
+  "id": "nd-mix-dont-put-on-card-but-date",
+  "start": "nikah",
+  "attach": [
+   {
+    "name": "IMG_7526.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "don't put it on the card, its just the hall. nikah time same, date 9 oct 2027",
+  "expect": {
+   "references": [
+    "IMG_7526.jpg"
+   ],
+   "notUsed": [
+    "IMG_7526.jpg"
+   ],
+   "eventDate": {
+    "kind": "nikah",
+    "date": "2027-10-09"
+   }
+  }
+ },
+ {
+  "id": "nd-mix-photo-for-mehndi-ref-other-wording",
+  "start": "wedding",
+  "attach": [
+   {
+    "name": "IMG_7527.jpg",
+    "kind": "image"
+   },
+   {
+    "name": "IMG_7528.jpg",
+    "kind": "image"
+   }
+  ],
+  "say": "is card ki wording copy karni hai aur hamari photo mehndi pe",
+  "expect": {
+   "references": [
+    "IMG_7527.jpg"
+   ],
+   "aspects": {
+    "IMG_7527.jpg": [
+     "wording"
+    ]
+   },
+   "used": [
+    {
+     "name": "IMG_7528.jpg",
+     "slot": "event:mehndi"
+    }
+   ]
+  }
+ },
+ {
+  "id": "nd-mix-starfield-had-swap-roles",
+  "start": "wedding",
+  "had": [
+   {
+    "name": "VID-20270103-WA0410.mp4",
+    "kind": "video",
+    "role": "use",
+    "slot": "opening"
+   },
+   {
+    "name": "IMG_7529.jpg",
+    "kind": "image",
+    "role": "reference"
+   }
+  ],
+  "say": "swap them: video becomes just a reference and the photo goes on the closing page. starry intro too",
+  "expect": {
+   "references": [
+    "VID-20270103-WA0410.mp4"
+   ],
+   "notUsed": [
+    "VID-20270103-WA0410.mp4"
+   ],
+   "used": [
+    {
+     "name": "IMG_7529.jpg",
+     "slot": "closing"
+    }
+   ],
+   "entrance": "starfield"
+  }
+ }
+]
