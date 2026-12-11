@@ -6,6 +6,7 @@ import { GlanceFilm } from "./chapters/Glance";
 import { FeaturesFilm } from "./chapters/Features";
 import { MadeYoursFilm } from "./chapters/MadeYours";
 import { CinematicsFilm } from "./chapters/Cinematics";
+import { HowToOrder, ImagineIt, MeetIntellAte, NotAPdf, R1_LEN, R2_LEN, R3_LEN, R4_LEN, R5_LEN, WhatGuestsSee } from "./campaign/Reels";
 
 /** Two native renders of the same film: screens (16:9) and phones (9:16). */
 export const RemotionRoot: React.FC = () => (
@@ -17,5 +18,11 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Ch4MadeYours" component={MadeYoursFilm} durationInFrames={690} fps={30} width={1280} height={720} />
     <Composition id="Ch2Cinematics" component={CinematicsFilm} durationInFrames={480} fps={30} width={1280} height={720} />
     <Composition id="Ch1Glance" component={GlanceFilm} durationInFrames={450} fps={30} width={1280} height={720} />
+    {/* Campaign 1: five 9:16 reels for Instagram and Facebook, 1080×1920 at 30 fps, with music. */}
+    <Composition id="Reel1Meet" component={MeetIntellAte} durationInFrames={R1_LEN} fps={30} width={1080} height={1920} />
+    <Composition id="Reel2NotAPdf" component={NotAPdf} durationInFrames={R2_LEN} fps={30} width={1080} height={1920} />
+    <Composition id="Reel3HowToOrder" component={HowToOrder} durationInFrames={R3_LEN} fps={30} width={1080} height={1920} />
+    <Composition id="Reel4GuestsSee" component={WhatGuestsSee} durationInFrames={R4_LEN} fps={30} width={1080} height={1920} />
+    <Composition id="Reel5ImagineIt" component={ImagineIt} durationInFrames={R5_LEN} fps={30} width={1080} height={1920} />
   </>
 );
