@@ -76,7 +76,7 @@ Every new role goes to the owner for approval before it runs.
 
 | Step | What | Size |
 |---|---|---|
-| M1 | Reel factory (ffmpeg + card videos + text) and caption writer, with an approval queue in the IntellAte app. The owner posts by hand. | 2–3 days |
+| M1 | Reel factory (ffmpeg + card videos + text) and caption writer, with an approval queue in the IntellAte app. The owner posts by hand. **Done 11 Dec 2026:** `~/LLM/social.py`, the Social tab in the panel, `test_social.py`. | 2–3 days |
 | M2 | Meta Graph API publisher with a schedule (launchd runs it while the Mac is on). | 1–2 days |
 | M3 | Comment and DM reader, draft replies, leads into the Sheet. | 1–2 days |
 | M4 | Analyst report, Outreach Drafter, Groups Helper; the Social Lead that starts specialists. | 2 days |
