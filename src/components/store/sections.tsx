@@ -64,7 +64,7 @@ const features = [
   { title: "Live countdown", body: "Days, hours and minutes to your first event, ticking on every guest's phone." },
   { title: "Scratch to reveal", body: "Guests scratch a golden foil to uncover your date — the moment everyone screenshots." },
   { title: "English & Urdu", body: "One tap switches the whole card, right-to-left layout included." },
-  { title: "RSVP built in", body: "Guests reply with names and headcount; you get one tidy list." },
+  { title: "Live RSVP tracking", body: "Guests tap attend or decline with names and headcount. Your private list shows who's coming, who's not, and your total guest count." },
   { title: "Maps & calendar", body: "Directions to every venue and an Add to Calendar button for each event." },
   { title: "Your own link", body: "One private link for WhatsApp, Instagram or SMS. Update it any time, it never changes." },
 ];
