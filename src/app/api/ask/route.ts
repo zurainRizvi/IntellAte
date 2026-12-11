@@ -1,5 +1,5 @@
 import { fallbackAnswer } from "@/lib/ask/fallback";
-import { languageOf, systemPrompt } from "@/lib/ask/knowledge";
+import { languageOf, systemPrompt, wantsCall } from "@/lib/ask/knowledge";
 import { streamAnswer, type ChatMessage } from "@/lib/ask/models";
 import { allow, clientKey } from "@/lib/rate-limit";
 
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   if (!last || last.role !== "user") return text("Sorry, I didn't catch that.", 400);
 
   const where = typeof page === "string" && /^\/[\w\-/?=&#.]{0,120}$/.test(page) ? page : null;
-  const stream = await streamAnswer([{ role: "system", content: systemPrompt(where, languageOf(last.content)) }, ...history], request.signal);
+  const stream = await streamAnswer([{ role: "system", content: systemPrompt(where, languageOf(last.content), wantsCall(last.content) && !history.some((m) => m.role === "assistant" && m.content.includes("[[callback"))) }, ...history], request.signal);
   if (stream) return new Response(stream, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-ask": "model" } });
   return new Response(fallbackAnswer(last.content), {
     headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-ask": "fallback" },

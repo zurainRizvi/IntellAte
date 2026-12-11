@@ -45,8 +45,8 @@ export function fallbackAnswer(question: string): string {
   if (/\b(pay|payment|paying|bank|easypaisa|jazzcash)\b|card se|ادائیگی/.test(q)) {
     return "Nothing is charged on this website. Once you send an order or a brief, the studio confirms everything with you on WhatsApp, call or email and shares the payment details then. Want me to show you some designs first? [Browse the collection](/invitations)";
   }
-  if (/\b(contact|number|whatsapp|email|call|phone|reach|baat|human|person)\b|رابطہ/.test(q)) {
-    return "The easiest way is to send a request: [order a design](/invitations), [brief the studio](/custom) or [send a message](/contact). Tell us how you'd like to be reached and the studio gets back to you personally.";
+  if (/\b(contact|number|whatsapp|email|call|calls|phone|reach|baat|human|person|appointment|meeting|meet|consult|consultation|book|schedule)\b|رابطہ|کال/.test(q)) {
+    return "Of course! Pick a time that suits you and a designer will call you, free and with no obligation.\n[[callback]]";
   }
   if (/how long|\b(ready|deliver|delivery|days?)\b|kab tak|kitne din|next week|kitna time/.test(q)) {
     return "Template designs are usually ready to preview within 24–48 hours of your details, and personalised editions take 4–7 days. [Pick a design](/invitations) and we'll get going!";

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CardWidget } from "@/lib/ask/knowledge";
+import { CallRequest, type CallDone } from "./call-request";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -105,6 +106,23 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  /** Adds Noor's call card without asking the model (the header button). */
+  const offerCall = () => {
+    if (busy) return;
+    setMessages((list) => [
+      ...list,
+      { role: "assistant", content: "Of course! A designer can call you at a time that suits you. Pick a slot below.\n[[callback]]" },
+    ]);
+  };
+
+  /** Swap a call card for its confirmation, so it stays confirmed after a reload. */
+  const callDone = (index: number, d: CallDone) =>
+    setMessages((list) =>
+      list.map((m, i) => (i === index ? { ...m, content: m.content.replace("[[callback]]", `[[callback-done:${d.id}|${d.when}|${d.how}]]`) } : m)),
+    );
+
+  const userQuestions = messages.filter((m) => m.role === "user").map((m) => m.content.slice(0, 300)).slice(-4);
+
   const restart = () => {
     abortRef.current?.abort();
     setMessages([GREETING]);
@@ -125,8 +143,17 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
         </span>
         <div className="ask-who">
           <strong>Noor</strong>
-          <span>IntellAte guide · usually replies instantly</span>
+          <span>Your IntellAte guide</span>
         </div>
+        <button type="button" className="ask-call" onClick={offerCall} disabled={busy} aria-label="Request a call from the studio">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
+            />
+          </svg>
+          <span>Call me</span>
+        </button>
         <button type="button" className="ask-icon" onClick={restart} aria-label="Start a new chat" title="New chat">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />
@@ -144,7 +171,21 @@ export default function AskPanel({ open, onClose }: { open: boolean; onClose: ()
           <div key={i} className={`ask-msg ask-${m.role}`}>
             {m.role === "assistant" ? (
               m.content ? (
-                <Answer text={m.content} cards={cards} streaming={busy && i === messages.length - 1} onFollow={onFollow} />
+                <Answer
+                  text={m.content}
+                  cards={cards}
+                  streaming={busy && i === messages.length - 1}
+                  onFollow={onFollow}
+                  call={(done) => (
+                    <CallRequest
+                      topic={userQuestions.at(-1) ?? ""}
+                      context={userQuestions}
+                      page={pathname ?? ""}
+                      done={done}
+                      onDone={(d) => callDone(i, d)}
+                    />
+                  )}
+                />
               ) : (
                 <span className="ask-typing" aria-label="Noor is typing">
                   <i />
@@ -213,17 +254,47 @@ function mentioned(text: string, cards: Map<string, CardWidget>): string[] {
 }
 
 /** The answer's text, with its [[card:slug]] markers turned into rows of cards. */
-function Answer({ text, cards, streaming, onFollow }: { text: string; cards: Map<string, CardWidget>; streaming: boolean; onFollow: () => void }) {
+function Answer({
+  text,
+  cards,
+  streaming,
+  onFollow,
+  call,
+}: {
+  text: string;
+  cards: Map<string, CardWidget>;
+  streaming: boolean;
+  onFollow: () => void;
+  call: (done: CallDone | null) => ReactNode;
+}) {
   // Hide a card marker that's still being written.
-  const clean = streaming ? text.replace(/\[\[[^\]\n]*\]?$/, "") : text;
-  type Block = { kind: "text"; lines: string[] } | { kind: "cards"; slugs: string[] };
+  let clean = streaming ? text.replace(/\[\[[^\]\n]*\]?$/, "") : text;
+  // The model sometimes writes the call card as a link: [book a call](/callback). Show the card instead.
+  if (/\]\((?:\/|#)?callback\)/.test(clean)) {
+    clean = clean.replace(/\[([^\]]+)\]\((?:\/|#)?callback\)/g, "$1");
+    if (!clean.includes("[[callback")) clean += "\n[[callback]]";
+  }
+  type Block = { kind: "text"; lines: string[] } | { kind: "cards"; slugs: string[] } | { kind: "call"; done: CallDone | null };
   const blocks: Block[] = [];
   const addText = (line: string) => {
     const last = blocks.at(-1);
     if (last?.kind === "text") last.lines.push(line);
     else if (line) blocks.push({ kind: "text", lines: [line] });
   };
-  for (const line of clean.split("\n")) {
+  for (const raw of clean.split("\n")) {
+    // A call card: [[callback]], or [[callback-done:ID|when|how]] once sent. Only one per answer.
+    const callMark = raw.match(/\[\[callback(?:-done:([^|\]]+)\|([^|\]]+)\|([^\]]+))?\]\]/);
+    let line = raw;
+    if (callMark && callMark.index !== undefined) {
+      if (!streaming && !blocks.some((b) => b.kind === "call")) {
+        const before = raw.slice(0, callMark.index).trim();
+        if (before) addText(before);
+        blocks.push({ kind: "call", done: callMark[1] ? { id: callMark[1], when: callMark[2], how: callMark[3] } : null });
+        line = raw.slice(callMark.index + callMark[0].length);
+      }
+      line = line.replace(/\[\[callback[^\]]*\]\]/g, "");
+      if (!line.trim()) continue;
+    }
     const slugs = [...line.matchAll(/\[\[card:([a-z0-9-]+)\]\]/g)].map((m) => m[1]);
     const rest = line.replace(/\[\[card:[a-z0-9-]+\]\]/g, "").trim();
     if (rest || !slugs.length) addText(rest);
@@ -241,6 +312,7 @@ function Answer({ text, cards, streaming, onFollow }: { text: string; cards: Map
   return (
     <>
       {blocks.map((b, i) => {
+        if (b.kind === "call") return <div key={i}>{call(b.done)}</div>;
         if (b.kind === "cards") {
           const tiles = [...new Set(b.slugs)].map((s) => cards.get(s)).filter((c): c is CardWidget => Boolean(c));
           return tiles.length ? (
