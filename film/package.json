@@ -1,0 +1,22 @@
+{
+  "name": "intellate-launch-film",
+  "version": "0.1.0",
+  "private": true,
+  "description": "IntellAte launch film, motion graphics in code (Remotion). Renders public/intro/*.mp4.",
+  "scripts": {
+    "dev": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.12",
+    "typescript": "5.9.2"
+  }
+}

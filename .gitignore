@@ -54,3 +54,7 @@ next-env.d.ts
 
 # local order inbox (MVP server-action writes)
 /.data/
+
+# launch film (Remotion) build artefacts
+/film/node_modules
+/film/out

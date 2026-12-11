@@ -75,21 +75,18 @@ function currentPose(layout: Layout, orbit: number, now: number, held: PoseName 
   const P = poses[layout];
   if (held) return P[held];
   const scrolled = lerpPose(P.hero, P.face, ease.inOutSine(orbit));
-  // While the launch film covers the page, hold its final framing so the
-  // film's last frame and the live galaxy line up for the hand-off.
+  // While the launch film covers the page, wait at the start of the arrival;
+  // the film ends on a single point of light and the galaxy flies in from it.
   const filmPlaying = document.documentElement.dataset.intro === "play";
   if (!sceneState.entrance && !filmPlaying) sceneState.entrance = { kind: "arrival", startedAt: now };
   const entrance = sceneState.entrance;
-  // The film fills the screen at any aspect, so the intro measures where its
-  // last frame put the core and how large, and hands that framing over here.
-  const match = sceneState.match ? { ...P.match, ...sceneState.match } : P.match;
-  if (!entrance) return match;
+  if (!entrance) return P.arrival;
   if (entrance.kind === "arrival") {
     const k = (now - entrance.startedAt) / 1000 / motion.arrivalSeconds;
     if (k < 1) return lerpPose(P.arrival, scrolled, ease.outQuart(Math.max(0, k)));
   } else if (entrance.kind === "settle") {
     const k = (now - entrance.startedAt) / 1000 / motion.settleSeconds;
-    if (k < 1) return lerpPose(match, scrolled, ease.inOutSine(Math.max(0, k)));
+    if (k < 1) return lerpPose(P.match, scrolled, ease.inOutSine(Math.max(0, k)));
   }
   return scrolled;
 }
