@@ -34,7 +34,7 @@ const SECTION_WORDS: [RegExp, "blessing" | "scratch" | "countdown" | "schedule" 
   [/\b(scratch( card)?|reveal)\b/i, "scratch"],
   [/\bcount ?down\b/i, "countdown"],
   [/\b(schedule|timeline|programme|program|itinerary)\b/i, "schedule"],
-  [/\b(farewell|thank you page|goodbye page|closing page)\b/i, "farewell"],
+  [/\b(farewell|thank you page|goodbye page|goodbye|alvida|closing page|last page)\b/i, "farewell"],
   [/\b(rsvp|reply form|attendance form)\b/i, "rsvp"],
 ];
 
@@ -45,7 +45,7 @@ const ENTRANCE_WORDS: [RegExp, EntranceKind][] = [
   [/\bribbon\b/i, "ribbon"],
   [/\b(scroll|parchment|nikahnama)\b/i, "scroll"],
   [/\b(lantern|kandeel|qandeel)\b/i, "lantern"],
-  [/\b(bloom|flower|petals? burst)\b/i, "petals"],
+  [/\b(bloom|flower|petals?|petals? burst)\b/i, "petals"],
   [/\b(gate|doors?)\b/i, "gate"],
   [/\b(stars|starry|night sky|starfield|star field)\b/i, "starfield"],
 ];
@@ -87,12 +87,12 @@ export function respondWithRules(message: string, recipe: Recipe, opts: RuleOpti
   if (!raw) return { reply: "Tell me about your event: who, what, when and where, and the feeling you want.", actions: [], suggestions: ["A nikah in Lahore", "A fun mehndi", "A birthday party"] };
 
   const contact = hasContact(raw);
-  const original = stripContact(raw);
-  const s = normalize(original);
+  const original = selfCorrect(stripContact(raw));
+  const s = selfCorrect(normalize(original));
 
   // Small talk and questions on a fresh card are answered, not turned into a card.
   const topic = TOPICS.find((t) => t.when.test(s));
-  if (topic === TOPICS[0]) return topicReply(topic.answer(recipe, s), recipe, s); // attempts to change its rules: never act on the rest
+  if (topic === TOPICS[0] || topic?.stop) return topicReply(topic.answer(recipe, s), recipe, s); // rule changes, rulings, others' data: answer only
   if (opts.first && topic && !parseOccasion(s)) return topicReply(topic.answer(recipe, s), recipe, s);
 
   // 1. A description of a whole event → build the card from it.
@@ -120,6 +120,7 @@ export function respondWithRules(message: string, recipe: Recipe, opts: RuleOpti
   if (!ctx.actions.length && !ctx.directions) {
     if (contact) return { reply: ctx.say.join(" ") + " Anything you'd like to change on the card?", actions: [], suggestions: ["How do I send it?"] };
     if (ctx.special) return ctx.special;
+    if (ctx.say.length) return { reply: ctx.say.join(" "), actions: [], suggestions: [...ctx.suggestions].slice(0, 3) };
     if (topic) return topicReply(topic.answer(recipe, s), recipe, s);
     return miss(s, recipe);
   }
@@ -145,16 +146,19 @@ function startsOver(s: string, r: Recipe): boolean {
   return Boolean(occ && n && parseDates(s).length && !editing.test(s) && !current.includes(n.a.toLowerCase()));
 }
 
+/** "14 feb? no wait 15 feb", "4 baje... nahi nahi, 5 baje": the corrected detail wins. */
+function selfCorrect(s: string): string {
+  return s.replace(/\b\d[\w:./-]*(?:\s+(?:[a-z]{3,9}\.?|am|pm))?(?:\s+\d{4})?\s*[?,.!…]*\s*(?:no,?\s*wait|wait,?\s*no|sorry|i mean|oops|correction|actually|nahi,?\s*nahi|no,?\s*no|nahi)[,:.!]?\s+(?=\S*\d)/gi, " ");
+}
+
 function describe(s: string, original: string, today: Date): AssistantReply {
-  // "14 feb? no wait 15 feb": the corrected detail wins.
-  s = s.replace(/\b\d[\w:./-]*(?:\s+(?:[a-z]{3,9}\.?|am|pm))?(?:\s+\d{4})?\s*[?,.!]*\s*(?:no,?\s*wait|wait,?\s*no|sorry|i mean|oops|correction|actually|nahi nahi|no no)[,:.]?\s+/gi, " ");
   const u = recipeFromSentence(s, today);
   // Keep family names typed with the first names ("Sidra & Hamza Raza").
   for (const slot of ["primary", "secondary"] as const) {
     const p = u.recipe.people[slot];
     const at = p ? s.search(new RegExp(`\\b${p.en}\\b`, "i")) : -1;
     const whole = at >= 0 ? fullNameAt(s.slice(at)) : null;
-    if (p && whole && whole.split(" ").length > 1 && whole.split(" ").slice(1).every((w) => SURNAME.test(w))) {
+    if (p && !/\s/.test(p.en) && whole && whole.split(" ").length > 1 && whole.split(" ").slice(1).every((w) => SURNAME.test(w))) {
       const people = { ...u.recipe.people, [slot]: { ...p, en: [p.en, ...whole.split(" ").slice(1).map(titleCase)].join(" ") } };
       u.recipe = { ...u.recipe, people };
       u.understood = u.understood.map((x) => x.replace(new RegExp(`\\b${p.en}\\b`), people[slot]!.en));
@@ -186,6 +190,11 @@ function describe(s: string, original: string, today: Date): AssistantReply {
   } else if (!/[؀-ۿ]/.test(original)) {
     urdu = " If you'd like the names in Urdu too, just type them in Urdu.";
   }
+  r = perEvent(r, s, today);
+  // Openings, animations and floating things named in the first message ("confetti and balloons").
+  const t = new Turn(r, s, original, today);
+  t.motion();
+  if (t.actions.length) r = t.cur;
   const top = u.ranked.slice(0, 3);
   const got = u.understood.length ? `Got it: ${u.understood.join(", ")}.` : "Here's a first draft to start from.";
   const ask = u.missing.length ? ` Tell me ${u.missing.join(" and ")} when you can.` : "";
@@ -200,6 +209,47 @@ function describe(s: string, original: string, today: Date): AssistantReply {
   };
 }
 
+/**
+ * "mehndi 4 feb, baraat 6 feb at Royal Palm, walima 7 feb at 1pm": the text from
+ * one event's name to the next belongs to that event.
+ */
+function perEvent(r: Recipe, s: string, today: Date): Recipe {
+  const marks = [...s.matchAll(/\p{L}+/gu)].map((m) => ({ at: m.index!, kind: parseKind(m[0]) })).filter((m) => m.kind);
+  if (new Set(marks.map((m) => m.kind)).size < 2) return r;
+  let lastVenue: string | null = null;
+  const claimed = new Set<string>();
+  const withVenue = new Set<number>();
+  const placeholder = r.events.find((e) => /^venue name$/i.test(e.venue))?.venue ?? "Venue name";
+  marks.forEach((m, k) => {
+    const seg = s.slice(m.at, marks[k + 1]?.at ?? s.length);
+    const i = r.events.findIndex((e) => e.kind === m.kind);
+    if (i < 0) return;
+    const patch: Record<string, string> = {};
+    const date = parseDates(seg, today)[0];
+    if (date) patch.date = date;
+    const time = /\d/.test(seg) ? parseTime(seg) : null;
+    if (time) patch.time = time;
+    const venue = parseVenue(seg);
+    if (venue) patch.venue = lastVenue = venue;
+    else if (/\bsame (marquee|venue|hall|place|hotel|lawn|location)\b/i.test(seg) && lastVenue) patch.venue = lastVenue;
+    if (patch.venue) {
+      claimed.add(patch.venue);
+      withVenue.add(i);
+    }
+    if (!Object.keys(patch).length) return;
+    const res = applyAll(r, [{ type: "setEvent", index: i, patch }]);
+    if (!res.errors.length) r = res.recipe;
+  });
+  // A venue that belongs to another event's line doesn't stay on an event that named none.
+  r.events.forEach((e, i) => {
+    if (!withVenue.has(i) && claimed.has(e.venue)) {
+      const res = applyAll(r, [{ type: "setEvent", index: i, patch: { venue: placeholder } }]);
+      if (!res.errors.length) r = res.recipe;
+    }
+  });
+  return r;
+}
+
 const x = (label: string, s: string) => s.toLowerCase().includes(label.toLowerCase());
 
 function miss(s: string, r: Recipe): AssistantReply {
@@ -210,7 +260,7 @@ function miss(s: string, r: Recipe): AssistantReply {
       : pick(
           [
             "I'm not sure what to change there. You can say things like “make it emerald and gold”, “move the mehndi to 14 November”, “open with curtains” or “formal wording”. If it's something special, describe it and I'll pass it to the studio. And if you make the change yourself in a tab, I'll remember what you meant next time.",
-            "I didn't quite get that one. Try naming what to change: the names, a date or venue, the colours, the font, the opening or the music. Or make the change in a tab and I'll learn what you meant.",
+            "I didn't quite understand that one. Could you say what to change? For example: the names, a date or venue, the colours, the font, the opening or the music. Or make the change in a tab and I'll learn what you meant.",
           ],
           s,
         ),
@@ -223,7 +273,7 @@ function miss(s: string, r: Recipe): AssistantReply {
 
 /** Common family names, so "Hadi Raza" stays one name. */
 const SURNAME = /^(khan|malik|sheikh|shaikh|qureshi|raza|hassan|hasan|hussain|husain|ahmed|ahmad|ali|butt|chaudhry|chaudhary|choudhry|siddiqui|abbasi|awan|mirza|baig|rana|syed|shah|jamil|iqbal|akhtar|anwar|aslam|javed|rehman|rahman|farooq|haider|zaidi|rizvi|naqvi|bukhari|gillani|gilani|hashmi|ansari|memon|bhatti|cheema|gondal|janjua|niazi|khattak|afridi|yousaf|yusuf|saeed|nawaz|sharif|tariq|nadeem|kamal|rashid|kazmi|jafri|durrani|lodhi|kiyani|kayani|tiwana|warraich|sandhu|dar|lone|mughal|paracha|sethi|soomro|talpur|baloch|chohan|chauhan|zafar|aziz|latif|karim|kareem|majeed|hameed|khalid|asif|imran|sultan|nasir|naseer|mahmood|mehmood|masood|jilani|usmani|farooqi|khawaja|khwaja|pirzada|qazi|kazi)$/i;
-const NAME_STOP = /^(the|our|my|in|to|and|is|are|names?|urdu|english|card|please|change|it|this|that|date|time|venue|colou?rs?|font|music|style|first|spelling|name|hai|ka|ki|ko|ke|wrong|galat|incorrect|correct|right|fine|ok|okay|same|both|them|us|keep|everything|else|also|not|nahi|nahin|instead|should|be|with|on|at|for|from|of|weds|aur|plus|make|set|put|add|remove|bride|groom|double|single|letter|spelled|spelt|please|thanks|thank|plz|thx|likhna|likho|kar|kr|do|se|hai|change|changed|baraat|mehndi|walima|nikah|dholki|engagement|lahore|karachi|islamabad|hall|hotel)$/i;
+const NAME_STOP = /^(the|our|my|in|to|and|is|are|names?|urdu|english|card|please|change|it|this|that|date|time|venue|colou?rs?|font|music|style|first|spelling|name|hai|ka|ki|ko|ke|wrong|galat|incorrect|correct|right|fine|ok|okay|same|both|them|us|keep|everything|else|also|not|nahi|nahin|instead|should|be|with|on|at|for|from|of|weds|aur|plus|make|set|put|add|remove|bride|groom|double|single|letter|spelled|spelt|please|thanks|thank|plz|thx|likhna|likho|kar|kr|do|se|hai|change|changed|actually|really|full|use|his|her|baraat|mehndi|walima|nikah|dholki|engagement|lahore|karachi|islamabad|hall|hotel)$/i;
 const nameLike = (w: string) => !NAME_STOP.test(w) && !parseCity(w) && (!!lookupName(w) || SURNAME.test(w) || /^\p{Lu}\p{Ll}/u.test(w));
 /** The name starting a piece of text, with up to two family names after it ("Hadi Raza", "ayaan ahmed"). */
 function fullNameAt(text: string): string | null {
@@ -256,7 +306,14 @@ export function splitClauses(text: string): string[] {
     .split(/(?<!\b(?:Dr|Mr|Mrs|Ms|Prof|Engr|Capt|Col|Brig|St|No|Sr|Jr))\.\s+(?=\p{Lu})/u)
     .flatMap((part) => part.split(new RegExp(`\\s*(?:[;\\n]|,(?!\\s*\\d{4})|\\s+(?:and|also|plus|aur|then|&)\\s+(?=${verbs}\\b))\\s*`, "iu")))
     .map((c) => c.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    // "mehndi aur baraat ek hi din": a lone event word belongs with what follows.
+    .reduce<string[]>((out, c, i, all) => {
+      const prev = out[out.length - 1];
+      if (prev !== undefined && /^\S+$/.test(prev) && parseKind(prev) && i < all.length) out[out.length - 1] = `${prev} and ${c}`;
+      else out.push(c);
+      return out;
+    }, []);
 }
 
 /** One message's worth of edits, clause by clause. Each understood part is removed from `rest` so it isn't read twice. */
@@ -415,7 +472,7 @@ class Turn {
 
   /** Address and dress code run to the end of the message, commas included. */
   details() {
-    const s = this.leftover;
+    const s = this.leftover.replace(/\s*\n+\s*/g, ", ").replace(/:,\s*/g, ": ");
     const n = normalize(s);
     const target = (k: string | null) => {
       const kind = k ? parseKind(normalize(k)) : parseKind(n.split(/dress ?code|address/i)[0]) ?? parseKind(n);
@@ -430,7 +487,7 @@ class Turn {
       this.leftover = s.slice(0, dress.index);
       return;
     }
-    const addr = /\baddress(?: for (?:the )?(\p{L}+))?(?: is|:| =)\s*(.{4,160}?)\s*$/iu.exec(s);
+    const addr = /\baddress(?: for (?:the )?(\p{L}+))?(?: is|:| =)?\s+(?=[\p{L}\d])(.{4,160}?)\s*$/iu.exec(s);
     if (addr) {
       const i = target(addr[1] ?? null);
       this.push({ type: "setEvent", index: i, patch: { address: addr[2].trim().replace(/[.!]+$/, "") } }, `Address added for the ${this.cur.events[i].name.en}.`);
@@ -478,7 +535,7 @@ class Turn {
     const slotFor = (w: string) => (/^(bride|dulhan)$/i.test(w) ? bySex("bride") : /^(groom|dulha)$/i.test(w) ? bySex("groom") : slotOf(w));
 
     // "put the groom's name first", "Hadi first".
-    const first = /\b(?:put|show|keep|write|have)\s+(?:the\s+)?(\p{L}+?)(?:'s)?(?:\s+name)?\s+(?:first|on top|before)\b/iu.exec(n);
+    const first = /\b(?:put|show|keep|write|have)\s+(?:the\s+)?(\p{L}+?)(?:'s)?(?:\s+name)?\s+(?:first|on top|before)\b/iu.exec(n) ?? /^\s*(?:the\s+)?(\p{L}+?)(?:'s)?(?:\s+name)?\s+(?:first|on top)\b/iu.exec(n);
     if (first && r.people.secondary) {
       const slot = slotFor(first[1]);
       if (slot === "secondary") {
@@ -531,6 +588,13 @@ class Turn {
       set({ [slotOf(nahi[1])!]: v }, `Fixed it: ${v.en}.`);
       return;
     }
+    // "Amal ki spelling Aamal hai", "Hadi's spelling is Haadi".
+    const spelt = /(\p{L}[\p{L}'-]*)(?:'s|\s+(?:ki|ka|ke))?\s+spelling\s+(?:is\s+|hai\s+|should be\s+|:\s*)?(\p{L}[\p{L}'-]*)/iu.exec(n);
+    if (spelt && slotOf(spelt[1]) && nameLike(spelt[2]) && !/^(wrong|galat|incorrect)$/i.test(spelt[2]) && spelt[2].toLowerCase() !== spelt[1].toLowerCase()) {
+      const v = asName(spelt[2]);
+      set({ [slotOf(spelt[1])!]: v }, `Fixed the spelling: ${v.en}.`);
+      return;
+    }
     // "zara spelling is wrong, it's Zaara".
     const wrong = /(\p{L}[\p{L}'-]*)(?:'s)?\s+(?:spelling|name|ka naam|ki spelling)\s+(?:is\s+)?(?:wrong|galat|incorrect|misspelled)\W*(?:(?:it'?s|its|it is|should be|correct is|sahi)\s+)?(\p{L}[\p{L}'-]*)/iu.exec(n);
     if (wrong && slotOf(wrong[1]) && nameLike(wrong[2]) && wrong[2].toLowerCase() !== wrong[1].toLowerCase()) {
@@ -579,7 +643,7 @@ class Turn {
 
     // Bride / groom, by who is who on the card (names know their gender).
     const role = (w: "bride" | "groom") => {
-      const m = new RegExp(`\\b${w}(?:'?s)?(?: ka| ki)?(?: names?)?(?:\\s*(?:is|hai|will be|:|=|should be|to|ko|change|changed|update|updated|now))*\\s+(\\p{L}[\\p{L}'-]+)`, "iu").exec(n);
+      const m = new RegExp(`\\b${w}(?:'?s)?(?: ka| ki)?(?: names?)?(?:\\s*(?:is|hai|will be|:|=|should be|to|ko|change|changed|update|updated|now|actually|really|in fact))*\\s+(\\p{L}[\\p{L}'-]+)`, "iu").exec(n);
       return m ? fullNameAt(n.slice(m.index + m[0].length - m[1].length)) ?? m[1] : undefined;
     };
     const bride = role("bride");
@@ -727,6 +791,36 @@ class Turn {
       return;
     }
 
+    // "swap the mehndi and baraat dates".
+    const kinds = parseKinds(s).filter((k) => r().events.some((e) => e.kind === k));
+    if (kinds.length === 2 && /\b(swap|exchange|interchange|switch)\b/i.test(s) && /\b(dates?|days?|tareekh)\b/i.test(s)) {
+      const [a, b] = kinds.map((k) => r().events.findIndex((e) => e.kind === k));
+      const [da, db] = [r().events[a].date, r().events[b].date];
+      this.push({ type: "setEvent", index: a, patch: { date: db } });
+      this.push({ type: "setEvent", index: b, patch: { date: da } });
+      this.say.push(`Swapped them: the ${r().events[a].name.en} is now on ${fmtDay(db)} and the ${r().events[b].name.en} on ${fmtDay(da)}.`);
+      this.order();
+      this.rest = "";
+      return;
+    }
+    // "mehndi aur baraat ek hi din, 20 nov".
+    if (kinds.length >= 2 && dates.length === 1 && /\b(same day|same date|both on|together on)\b/i.test(s)) {
+      for (const k of kinds) this.push({ type: "setEvent", index: r().events.findIndex((e) => e.kind === k), patch: { date: dates[0] } });
+      this.say.push(`The ${kinds.map((k) => kindLabel(r(), k)).join(" and ")} are now both on ${fmtDay(dates[0])}.`);
+      this.rest = "";
+      return;
+    }
+
+    // Already there: "add a mehndi on 19 nov" when it's on 19 Nov.
+    if (kind && /\b(add|another|new)\b/i.test(s) && r().events.some((e) => e.kind === kind && (!dates[0] || e.date === dates[0]))) {
+      const e = r().events.find((x) => x.kind === kind)!;
+      if (!dates[0] || e.date === dates[0]) {
+        this.say.push(`There's already a ${e.name.en} on ${fmtDay(e.date)}. If you meant a second one on another day, tell me the date.`);
+        this.rest = "";
+        return;
+      }
+    }
+
     // Add (explicitly, or an event the card doesn't have yet but now has a date).
     const wantsAdd = /\b(add|plus|also have|another|include|there'?s also|there will also be|new event)\b/i.test(s);
     if (kind && (wantsAdd || (dates[0] && !r().events.some((e) => e.kind === kind))) && !SECTION_WORDS.some(([re]) => re.test(s) && !/\b(event|function)\b/i.test(s))) {
@@ -760,6 +854,22 @@ class Turn {
     }
     const patch: Record<string, string> = {};
     if (dates[0] && !/\b(date|tareekh) (is wrong|wrong)\b/i.test(s)) patch.date = dates[0];
+    // A date that has passed: ask instead of putting it on the card.
+    if (patch.date && patch.date < isoToday(this.today)) {
+      const next = `${Number(patch.date.slice(0, 4)) + 1}${patch.date.slice(4)}`;
+      this.special = { reply: `${fmtFull(patch.date)} has already passed, so I've left the date as it is. Did you mean ${fmtFull(next)}?`, actions: [], suggestions: [`Yes, ${fmtFull(next)}`] };
+      delete patch.date;
+    }
+    if (patch.date && patch.date === e.date) {
+      this.say.push(`The ${e.name.en} is already on ${fmtDay(e.date)}.`);
+      delete patch.date;
+    }
+    // Several events and none named: ask which one, rather than guess.
+    if (patch.date && !kind && this.focus === null && r().events.length > 1 && !/\b(last|final|first|second|third|1st|2nd|3rd)\b/i.test(s)) {
+      const list = r().events.map((x) => x.name.en);
+      this.special = { reply: `Which one should move to ${fmtDay(patch.date)}: the ${list.slice(0, -1).join(", the ")} or the ${list[list.length - 1]}?`, actions: [], suggestions: list.map((x) => `${x} on ${fmtDay(patch.date!)}`) };
+      delete patch.date;
+    }
     if (time) patch.time = time;
     const venue = this.venue(s);
     if (venue) patch.venue = venue;
@@ -781,11 +891,12 @@ class Turn {
       const timeSaid = patch.time && prayer ? `at ${patch.time} (after ${prayer[0].toUpperCase() + prayer.slice(1).toLowerCase()}; prayer times shift through the year, so check closer to the day)` : patch.time && `at ${patch.time}`;
       const what = [patch.date && `on ${fmtDay(patch.date)}`, timeSaid, patch.venue && `at ${patch.venue}`].filter(Boolean).join(", ");
       if (patch.date !== undefined || patch.time !== undefined || patch.venue !== undefined) this.push({ type: "setEvent", index: i, patch }, `The ${e.name.en} is now ${what}.`);
-      if (patch.date && patch.date < isoToday(this.today)) this.tips.push(`${fmtFull(patch.date)} has already passed. Did you mean next year?`);
       this.order();
       if (venue) this.consume(venue);
     }
-    const city = parseCity(s);
+    // "sab kuch Islamabad se Rawalpindi shift", "from Lahore to Karachi": the new city is the one it moves to.
+    const move = /\b(?:from\s+)?(\p{L}+(?:\s\p{L}+)?)\s+(?:se|to|->)\s+(\p{L}+(?:\s\p{L}+)?)/iu.exec(s);
+    const city = (move && parseCity(move[1]) && parseCity(move[2]) ? parseCity(move[2]) : null) ?? parseCity(s);
     if (city && city !== r().city) this.push({ type: "setCity", city }, `Moved everything to ${city}.`);
   }
 
@@ -813,7 +924,8 @@ class Turn {
 
   // ── Occasion switch ──
   occasion() {
-    if (/\b(film|video|clip|footage|open with|opens with)\b/i.test(this.rest)) return;
+    if (/\b(film|video|clip|footage|open with|opens with|entrance|entry)\b/i.test(this.rest)) return;
+    if (/\bopening\b/i.test(this.rest) && !/\b(grand opening|shop opening|store opening|office opening|opening ceremony|inauguration|launch)\b/i.test(this.rest)) return;
     const occ = /\b(make it|switch to|change to|change it to|it'?s (an?|actually)|instead|convert to)\b/i.test(this.rest) ? parseOccasion(this.rest) : null;
     if (occ && occ !== this.cur.occasion && !this.actions.some((a) => a.type === "addEvent" || a.type === "removeEvent" || a.type === "setEvent")) {
       this.push({ type: "setOccasion", occasion: occ }, `Switched to a ${occasions.find((o) => o.id === occ)!.label.toLowerCase()}; I kept your names, city and venue.`);
@@ -823,7 +935,10 @@ class Turn {
   // ── Tone of the wording ──
   wording() {
     const s = this.rest;
-    const tone = /\b(wording|words|tone|text|message|language|write|written|sound)\b/i.test(s) || /\b(more|less|bit|very) (formal|fun|playful|warm|casual|respectful)\b/i.test(s) ? parseTone(s.replace(/less formal/i, "warm")) : null;
+    // "formal nahi", "not so formal": the word they don't want doesn't count.
+    const wanted = s.replace(/\b(formal|fun|playful|warm|casual)\s+(nahi|nahin|not)\b|\b(not|no|nahi|don'?t want)\s+(so\s+|too\s+)?(formal|fun|playful|warm|casual)\b/gi, " ");
+    const asked = /\b(wording|words|tone|text|message|language|write|written|sound)\b/i.test(s) || /\b(more|less|bit|very|thoda|thora) (formal|fun|playful|warm|casual|respectful)\b/i.test(s) || /\b(fun|playful|formal|casual)\b.{0,25}\bmake\b|\bmake\b.{0,15}\b(fun|playful|formal|casual)\b/i.test(s);
+    const tone = asked ? parseTone(wanted.replace(/less formal/i, "warm")) : null;
     if (tone) {
       this.push({ type: "setTone", tone }, pick([`Rewrote the wording to sound ${tone}.`, `The words now feel ${tone}.`], s));
       this.consume(s.match(/\b(more |less |bit |very )?(formal|fun|playful|warm|casual|respectful|heartfelt|funny)\b/i)?.[0]);
@@ -833,6 +948,12 @@ class Turn {
   // ── Language ──
   language() {
     const s = this.rest;
+    if (this.actions.some((a) => a.type === "setLocale")) return;
+    if (/\b(english only|only english|no urdu|without urdu|remove urdu)\b/i.test(this.s)) {
+      this.push({ type: "setLocale", default: "en", bilingual: false }, "English only now.");
+      return;
+    }
+    if (/\b(can'?t|cannot|don'?t|doesn'?t) (read|speak|understand) urdu\b/i.test(s)) return;
     if (/\b(english only|no urdu|without urdu|remove urdu)\b/i.test(s)) this.push({ type: "setLocale", default: "en", bilingual: false }, "English only now.");
     else if (/\b(add urdu|bilingual|both languages|urdu (and|&) english|english (and|&) urdu|urdu (option|switch|too|also))\b/i.test(s)) this.push({ type: "setLocale", bilingual: true }, "Guests can now switch between English and Urdu.");
     else if (/\burdu\b/i.test(s) && !/\b(names?|type|spell)\b/i.test(s)) this.push({ type: "setLocale", default: "ur", bilingual: true }, "The card now opens in Urdu, with an English switch for guests who need it.");
@@ -954,7 +1075,7 @@ class Turn {
     } else if (/\b(no animation|simple background|plain background|static|calm background|less busy|too busy)\b/i.test(s)) {
       this.push({ type: "setVisual", visual: "backdrop" }, "Switched to a calm painted background.");
     }
-    const motif = motifs.find((m) => m.id !== "none" && new RegExp(`\\b${m.label.replace(/s$/, "")}s?\\b`, "i").test(s) && (short || /\b(float|floating|falling|flying|motif|add|with|sprinkle|some|want|background)\b/i.test(s)));
+    const motif = motifs.find((m) => m.id !== "none" && new RegExp(`\\b${m.label.replace(/s$/, "")}s?\\b`, "i").test(s) && (short || /\b(float|floating|falling|flying|motif|add|with|sprinkle|some|want|background|balloons|everywhere|shower|lots of)\b/i.test(s)));
     if (motif && !/\bno\b/i.test(s)) this.push({ type: "setMotif", motif: motif.id }, `Added floating ${motif.label.toLowerCase()}.`);
     else if (/\bno (motif|floating|petals|confetti|leaves|birds|stars|lanterns|fireflies)\b|\bremove the (petals|confetti|floating)|\b(no|nothing|without|remove( the)?|stop( the)?) (moving|floating|flying|falling) (things|stuff|objects|bits|elements)?|\bnothing (moving|floating)\b/i.test(s)) this.push({ type: "setMotif", motif: "none" }, "Removed the floating motif.");
 
@@ -982,7 +1103,7 @@ class Turn {
     const s = this.rest;
     for (const [re, sec] of SECTION_WORDS) {
       if (!re.test(s)) continue;
-      if (/\b(first|last|before|after|top|end|order|move)\b/i.test(s)) continue; // that's layout
+      if (/\b(first|last|before|after|top|end|order|move)\b/i.test(s) && !/\b(remove|hide|delete|turn off|switch off|get rid of|don'?t want|no)\b/i.test(s)) continue; // that's layout
       if (/\b(remove|hide|no|without|turn off|switch off|off|skip|drop|don'?t (want|need)|get rid of|band)\b/i.test(s)) this.push({ type: "setSection", section: sec, on: false }, `Hid the ${sec} page.`);
       else if (/\b(add|show|include|turn on|with|bring back|want)\b/i.test(s)) this.push({ type: "setSection", section: sec, on: true }, `The ${sec} page is on.`);
     }
@@ -999,6 +1120,7 @@ class Turn {
       this.push({ type: "setLayout", schedules: "after-each" }, "Each event now has its schedule right after it.");
       return;
     }
+    if (/\b(remove|hide|delete|no|without|turn off|switch off|don'?t want|get rid of)\b/i.test(s)) return;
     const blocks = LAYOUT_WORDS.map(([re, b]) => ({ b, at: s.search(re) })).filter((x) => x.at >= 0).sort((a, z) => a.at - z.at);
     if (!blocks.length || !/\b(first|last|before|after|top|end|start|beginning|order|move)\b/i.test(s)) return;
     const order = [...(this.cur.layout?.order ?? defaultLayoutOrder)];
@@ -1052,6 +1174,7 @@ class Turn {
   reply(): AssistantReply {
     const said = this.say.filter(Boolean);
     const opener = this.actions.some((a) => a.type !== "addWish") && said.length && !/^(Here|I'|There|The card|Switched|Back|No |Names|Added|Removed)/.test(said[0]) ? `${pick(OPENERS, this.s)} ` : "";
+    if (this.special && this.actions.length) said.push(this.special.reply);
     const tip = this.tips.length ? ` ${this.tips[0]}` : "";
     for (const x of ["Show me other styles", "Formal wording", "Try a different font", "Change the music"]) if (this.suggestions.size < 3) this.suggestions.add(x);
     return { reply: `${opener}${said.join(" ")}${tip}`.trim(), actions: this.actions, suggestions: [...this.suggestions].slice(0, 4), directions: this.directions };

@@ -79,10 +79,12 @@ npx tsx scripts/editor/check-assistant.ts
 npx tsx scripts/editor/check-assistant-blind.ts
 npx tsx scripts/editor/check-assistant-blind.ts scripts/editor/assistant-holdout.json
 npx tsx scripts/editor/check-assistant-blind.ts scripts/editor/assistant-fresh.json
+npx tsx scripts/editor/check-assistant-blind.ts scripts/editor/assistant-edge.json
+npx tsx scripts/editor/check-assistant-blind.ts scripts/editor/assistant-everyday.json
 npx tsx scripts/editor/check-editor.ts
 ```
 
-The first is the assistant's own regression list. The three case files were
+The first is the assistant's own regression list. The five case files were
 written by separate reviewers who never saw the code, from how people actually
 type (English, Roman Urdu, Urdu script, typos). When a new kind of message
 fails, add it as a case before fixing it, so it stays fixed.

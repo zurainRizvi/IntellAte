@@ -20,7 +20,7 @@ const OCCASION_WORDS: [RegExp, Occasion][] = [
   [/\b(aqiqah|aqeeqa|aqiqa|baby|newborn|born|son|daughter)\b/i, "aqiqah"],
   [/\b(birthday|bday|b-day|turns?|turning|salgirah)\b/i, "birthday"],
   [/\b(anniversary|years together|silver jubilee|golden jubilee)\b/i, "anniversary"],
-  [/\b(opening|launch|inauguration|handover|gala|corporate|company|business|office|showroom|conference|dinner for our clients)\b/i, "corporate"],
+  [/\b(opening|launch|inauguration|handover|gala|corporate|company|business|office|showroom|conference|dinner for our clients|annual dinner|annual gala|client|clients|textiles|ltd|pvt|limited|industries|staff dinner|product launch|seminar)\b/i, "corporate"],
 ];
 
 export function parseOccasion(s: string): Occasion | null {
@@ -89,6 +89,23 @@ export function parseDates(s: string, today = new Date()): string[] {
     add(x.index!, x[3] ? +x[3] : null, monthIndex(x[2]), +x[1]);
   for (const x of s.matchAll(new RegExp(`\\b${mon}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b,?(?:\\s+(\\d{4}))?`, "gi")))
     if (!found.some((f) => Math.abs(f.at - x.index!) < 4)) add(x.index!, x[3] ? +x[3] : null, monthIndex(x[1]), +x[2]);
+  // Relative days: "tomorrow" / "kal", "day after tomorrow" / "parson", "next friday", "15th of next month".
+  const shifted = (days: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + days, 12);
+  const put = (at: number, d: Date) => found.push({ at, iso: isoDate(d) });
+  for (const x of s.matchAll(/\bday after tomorrow\b/gi)) put(x.index!, shifted(2));
+  for (const x of s.matchAll(/\b(tomorrow|kal)\b/gi)) if (!/after\s+$/i.test(s.slice(0, x.index!))) put(x.index!, shifted(1));
+  for (const x of s.matchAll(/\b(today|tonight)\b/gi)) put(x.index!, shifted(0));
+  const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+  for (const x of s.matchAll(/\b(?:next|this|coming|agle|agla)\s+(sun|mon|tues|wednes|thurs|fri|satur)day\b/gi)) {
+    const want = DAYS.findIndex((d) => d.startsWith(x[1].toLowerCase()));
+    let k = (want - today.getDay() + 7) % 7 || 7;
+    if (/^next/i.test(x[0]) && k < 2) k += 7;
+    put(x.index!, shifted(k));
+  }
+  for (const x of s.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(?:next|agle|agla)\s+(?:month|mahine|maheene)\b|\b(?:next|agle|agla)\s+(?:month|mahine|maheene)(?:\s+(?:on\s+)?(?:the\s+)?)?(\d{1,2})(?:st|nd|rd|th)?\b/gi)) {
+    const d = new Date(today.getFullYear(), today.getMonth() + 1, Number(x[1] ?? x[2]), 12);
+    if (d.getDate() === Number(x[1] ?? x[2])) put(x.index!, d);
+  }
   // "mehndi on the 25th of february, baraat on the 27th": a bare day takes the month before it.
   for (const x of s.matchAll(new RegExp(`\\bthe\\s+(\\d{1,2})(?:st|nd|rd|th)\\b(?!\\s+(?:of\\s+)?${mon}\\b)`, "gi"))) {
     if (found.some((f) => Math.abs(f.at - x.index!) < 6)) continue;
@@ -116,6 +133,8 @@ export function parseTime(s: string): string | null {
       const h = Number(bare[1]);
       return `${h}:00 ${h >= 10 && h <= 11 && /\bmorning\b/i.test(s) ? "AM" : h === 12 || h <= 9 ? "PM" : "AM"}`;
     }
+    if (/\b(noon|midday|dopahar 12)\b/i.test(s)) return "12:00 PM";
+    if (/\bmidnight\b/i.test(s)) return "12:00 AM";
     if (/after (asr)/i.test(s)) return "4:30 PM";
     if (/after (jumu'?ah|jummah|juma|jumma)/i.test(s)) return "2:30 PM";
     if (/after (maghrib)/i.test(s)) return "7:00 PM";
@@ -157,6 +176,9 @@ const NOT_VENUE = /^(Jumu'?ah|Maghrib|Isha|Asr|Zuhr|Fajr|Noon|Midnight|Sunset|Ho
 
 /** A venue name: "at Pearl Garden Hall", "venue: The Orchard", or a capitalised phrase ending in Hall, Marquee, Hotel… */
 export function parseVenue(s: string): string | null {
+  // "Masjid e Tooba", "Masjid-e-Noor", "Jamia Ashrafia".
+  const prefixed = /\b(Jamia Masjid|Masjid|Jamia)(?:[\s-]+(?:e|i|ul|al)[\s-]+|\s+)(\p{Lu}[\p{L}'-]+)/u.exec(s);
+  if (prefixed && !parseCity(prefixed[2])) return prefixed[0].replace(/\s*-\s*/g, "-");
   for (const [re, name] of VENUE_BRANDS) {
     const m = re.exec(s);
     if (m) {
@@ -203,21 +225,40 @@ const STOP = new Set([
   "A", "An", "The", "And", "For", "Of", "In", "On", "At", "With", "Our", "My", "We", "I", "Me", "Make", "Please", "Mehndi", "Baraat", "Barat", "Walima", "Waleema",
   "Nikah", "Wedding", "Shaadi", "Dholki", "Engagement", "Aqiqah", "Birthday", "Anniversary", "Grand", "Opening", "Gala", "Handover", "Baby", "Son", "Daughter",
   ...MONTHS.map((m) => m[0].toUpperCase() + m.slice(1)), "January", "February", "March", "April", "June", "July", "August", "September", "October", "November", "December",
-  "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Jumu'ah", "Jumuah", "Urdu", "English", "Pakistan",
+  "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "It", "It's", "Its", "Hi", "Hiya", "Hello", "Salam", "Ok", "So", "This", "That", "Client", "Planner", "Event", "Card", "Details", "Dulha", "Dulhan", "Groom", "Bride", "Masjid", "Mosque", "Hall", "Hotel", "Marquee", "Jumu'ah", "Jumuah", "Urdu", "English", "Pakistan",
 ]);
 const isName = (w: string) => /^\p{Lu}[\p{L}'-]{1,20}$/u.test(w) && !STOP.has(w) && !CITIES.some((c) => c.split(" ")[0] === w);
 
 /** One name found; the other may come as "the groom is Daniyal" or "Bilal k sath" (with Bilal). */
 function withPartner(s: string, a: string): { a: string; b?: string } {
-  const other = /\b(?:groom|bride|dulha|dulhan)(?:'s name)? is\s+(\p{L}[\p{L}'-]+)/iu.exec(s)?.[1] ?? /(\p{L}[\p{L}'-]+)\s+(?:k|ke|kay|ki)\s+(?:sath|saath|satth)\b/iu.exec(s)?.[1] ?? /\b(?:marrying|with)\s+(\p{Lu}[\p{L}'-]+)/u.exec(s)?.[1];
+  const other =
+    /\b(?:groom|bride|dulha|dulhan)(?:'s name)? is\s+(\p{L}[\p{L}'-]+)/iu.exec(s)?.[1] ??
+    /\b(?:engagement|engaged|wedding|marriage|nikah|married|marrying)\s+(?:is\s+)?(?:to|with)\s+(\p{Lu}[\p{L}'-]+)/u.exec(s)?.[1] ?? /(\p{L}[\p{L}'-]+)\s+(?:k|ke|kay|ki)\s+(?:sath|saath|satth)\b/iu.exec(s)?.[1] ?? /\b(?:marrying|with)\s+(\p{Lu}[\p{L}'-]+)/u.exec(s)?.[1];
   return other && isName(cap1(other)) && cap1(other) !== a ? { a, b: cap1(other) } : { a };
 }
 
 /** Names: "X and Y", "X & Y", "X weds Y", "for X", "X's", "X turns". */
 export function parseNames(s: string, occasion: Occasion | null): { a: string; b?: string } | null {
-  const pair = /\b(\p{Lu}[\p{L}'-]+)\s*(?:&|and|weds|\+|aur)\s*(\p{Lu}[\p{L}'-]+)/u.exec(s);
   const bare = (w: string) => w.replace(/['’]s$/, "");
-  if (pair && isName(bare(pair[1])) && isName(bare(pair[2]))) return { a: bare(pair[1]), b: bare(pair[2]) };
+  // Labelled lines: "Dulha: Faizan / Dulhan: Komal", in the order written.
+  const g = /\b(?:groom|dulha)(?:'s name)?\s*[:=–-]\s*(\p{L}[\p{L}'-]+)/iu.exec(s);
+  const b = /\b(?:bride|dulhan)(?:'s name)?\s*[:=–-]\s*(\p{L}[\p{L}'-]+)/iu.exec(s);
+  if (g && b && isName(cap1(g[1])) && isName(cap1(b[1]))) return g.index < b.index ? { a: cap1(g[1]), b: cap1(b[1]) } : { a: cap1(b[1]), b: cap1(g[1]) };
+  // Pairs, with family names on either side: "Muhammad Owais Khan weds Fiza Batool".
+  const pair = /((?:\p{Lu}[\p{L}'-]+\s+){0,2}\p{Lu}[\p{L}'-]+)\s*(?:&|\band\b|\bweds\b|\+|\baur\b)\s*(\p{Lu}[\p{L}'-]+(?:\s+\p{Lu}[\p{L}'-]+){0,2})/u.exec(s);
+  if (pair) {
+    const left = pair[1].split(/\s+/).map(bare);
+    while (left.length && !isName(left[0])) left.shift();
+    const right: string[] = [];
+    for (const w of pair[2].split(/\s+/).map(bare)) {
+      if (!isName(w)) break;
+      right.push(w);
+    }
+    if (left.length && left.every(isName) && right.length) return { a: left.join(" "), b: right.join(" ") };
+  }
+  // "It's my birthday! I'm Alishba".
+  const me = /\b(?:I'?m|I am|my name is|mera naam|this is)\s+(\p{Lu}[\p{L}'-]+)/u.exec(s);
+  if (me && isName(me[1]) && occasion && ["birthday", "corporate", "anniversary"].includes(occasion)) return { a: me[1] };
   if (occasion === "corporate") {
     const co = /\bfor\s+((?:\p{Lu}[\p{L}&'-]*\s?){1,4})/u.exec(s);
     if (co) return { a: co[1].trim() };
@@ -232,17 +273,20 @@ export function parseNames(s: string, occasion: Occasion | null): { a: string; b
   // Known first names, in any case or script: "nikkah of iqra n usman", "shadi hai faraz aur komal ki".
   // The spelling they typed is the spelling on the card ("Usama" stays Usama, not Osama).
   const known = knownNames(s).map((k) => ({ ...k, en: /[؀-ۿ]/.test(s[k.at]) ? k.en : s.slice(k.at, k.at + k.len).replace(/['’]s$/, "").replace(/^\p{Ll}/u, (c) => c.toUpperCase()) }));
+  // "Sana ka nikah hai Umer ke sath": the partner named with "ke sath" / "to" wins over other names nearby.
+  const partnered = known.length >= 1 ? withPartner(s, known[0].en) : null;
+  if (partnered?.b && known.length >= 1 && /\b(k|ke|kay|ki)\s+(sath|saath)\b|\b(engagement|engaged|wedding|marriage|nikah|married|marrying)\s+(?:is\s+)?(to|with)\b/i.test(s)) return partnered;
   if (known.length >= 2 && known[1].at - known[0].at < 80) {
     const between = s.slice(known[0].at, known[1].at).replace(/^\S+/, "");
     if (/(\band\b|&|\baur\b|\bn\b|\bweds\b|\+|\/|اور|\sو\s|,|\bk[ea]?y? sath\b|\bke saath\b|\bwith\b|\bgroom is\b|\bbride is\b|\bmarrying\b|\bse\b)/i.test(between)) return { a: known[0].en, b: known[1].en };
   }
-  if (known.length >= 1 && /\b(of|for|named|called|baby|son|daughter|beti|beta|betay|betey|bete|bhai|behn|behan|bhen|cousin|sister|brother)\b/i.test(s.slice(Math.max(0, known[0].at - 25), known[0].at))) return withPartner(s, known[0].en);
-  if (known.length >= 1 && /^\s*(?:turning|turns|is turning|ki salgirah|'s birthday)\b/i.test(s.slice(known[0].at + known[0].len))) return { a: known[0].en };
+  if (known.length >= 1 && /\b(of|for|named|called|baby|son|daughter|beti|beta|betay|betey|bete|bhai|behn|behan|bhen|cousin|sister|brother|father|mother|dad|mom|abbu|ammi|abba|amma|husband|wife|uncle|aunty|aunt|khala|phuppo|chacha|mamu|nana|nani|dada|dadi|grandfather|grandmother|friend)\b/i.test(s.slice(Math.max(0, known[0].at - 25), known[0].at))) return withPartner(s, known[0].en);
+  if (known.length >= 1 && /^\s*(?:turning|turns|is turning|ki salgirah|'s birthday|ki|ka|ke)\b/i.test(s.slice(known[0].at + known[0].len))) return withPartner(s, known[0].en);
   const single =
-    /\b(?:for|of|named|called|baby|son|daughter)(?:\s+(?:boy|girl|our|my|little))*\s+(\p{Lu}[\p{L}'-]+)/u.exec(s) ?? /\b(\p{Lu}[\p{L}'-]+)(?:'s|\s+turns|\s+turning)\b/u.exec(s);
+    /\b(?:for|of|named|called|baby|son|daughter|father|mother|dad|mom|abbu|ammi|husband|wife|brother|sister|cousin|friend)(?:\s+(?:boy|girl|our|my|little|dear|beloved))*\s+(\p{Lu}[\p{L}'-]+)/u.exec(s) ?? /\b(\p{Lu}[\p{L}'-]+)(?:'s|\s+turns|\s+turning)\b/u.exec(s);
   if (single && isName(single[1])) {
     // "Areej's wedding … the groom is Daniyal".
-    return withPartner(s, single[1]);
+    return withPartner(s, bare(single[1]));
   }
   // Lower case, at the start: "mehwish turning 30".
   const turning = /^\s*([a-z][a-z'-]{2,20})\s+(?:is\s+)?(?:turning|turns)\b/i.exec(s);
@@ -392,7 +436,8 @@ export function recipeFromSentence(s: string, today = new Date()): Understanding
     r = line && line !== r.host.subline ? { ...r, host: { ...r.host, subline: line } } : { ...r, headline: withAge(r.headline) };
     understood.push(`${ord} ${word}`);
   }
-  if (/\burdu\b/i.test(s)) r = { ...r, locale: { default: /urdu (first|card|default|only|mein|me|main)|in urdu|urdu wala/i.test(s) ? "ur" : "en", bilingual: true } };
+  if (/\b(english only|only english|no urdu|without urdu)\b/i.test(s)) r = { ...r, locale: { default: "en", bilingual: false } };
+  else if (/\burdu\b/i.test(s) && !/\b(can'?t|cannot|don'?t|doesn'?t) (read|speak|understand) urdu\b/i.test(s)) r = { ...r, locale: { default: /urdu (first|card|default|only|mein|me|main)|in urdu|urdu wala/i.test(s) ? "ur" : "en", bilingual: true } };
   if (/\bno music\b/i.test(s)) r = { ...r, music: "off" };
 
   const m = parseMoods(s);

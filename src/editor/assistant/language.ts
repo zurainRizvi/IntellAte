@@ -11,6 +11,8 @@ const digit = (c: string) => String((c.charCodeAt(0) - (c >= "۰" ? 0x6f0 : 0x66
 
 /** Urdu-script words → English keywords. Longest first. */
 const URDU_WORDS: [string, string][] = [
+  ["ہلکے رنگ", " lighter colours "], ["ہلکا رنگ", " lighter colours "], ["ہلکا", " lighter "], ["ہلکے", " lighter "], ["گہرا", " darker "], ["گہرے", " darker "],
+  ["رنگ", " colour "], ["کر دیں", " make "], ["کردیں", " make "], ["کارڈ", " card "],
   ["کی جگہ", " -> "], ["کے بجائے", " -> "], ["لکھیں", " "], ["لکھ دیں", " "], ["دلہن", " bride "], ["دولہا", " groom "], ["دلہا", " groom "],
   ["موسیقی بند", " no music "], ["گانا بند", " no music "], ["میوزک بند", " no music "],
   ["اسلام آباد", " Islamabad "], ["فیصل آباد", " Faisalabad "], ["حیدرآباد", " Hyderabad "],
@@ -26,6 +28,7 @@ const URDU_WORDS: [string, string][] = [
   ["شام", " pm "], ["رات", " pm "], ["صبح", " am "], ["بجے", " baje "], ["اور", " and "],
 ];
 /** Urdu-script words that are instructions, never names. */
+const URDU_MONTHS = new Set(["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]);
 export const URDU_KEYWORDS = new Set(URDU_WORDS.map(([u]) => u).concat(["کارڈ", "میں", "کو", "کا", "کی", "کے", "ہے", "ہیں", "دیں", "کر", "یہ", "بھی", "پر", "سے", "لیے", "کیلئے", "پلیز"]));
 
 /** Roman Urdu and common typos → English. Applied as whole-word, case-insensitive rewrites. */
@@ -44,6 +47,14 @@ const ROMAN: [RegExp, string][] = [
   // Moods in Urdu: shahi (royal), sada (simple), rangeela (colourful), purana (traditional).
   [/\b(shahi|shaahi|nawabi|mughlai)\b/gi, "royal"], [/\b(sada|saada|simple sa)\b/gi, "minimal"], [/\b(rangeela|rangila|rang birangi|rangbirangi)\b/gi, "festive"],
   [/\b(purana|puraana|desi|riwayati)\b/gi, "traditional"], [/\b(khoobsurat|khubsurat|pyara|pyaara)\b/gi, "beautiful"],
+  [/\b(wapas|wapis|waapas) (pehle|pehlay) (jaisa|jesa|jaise|wala)( hi)?( kar do| kardo| kr do| karo| kar dein)?\b|\bpehle (jaisa|jesa) (kar do|kardo|kr do|karo)\b/gi, "undo"],
+  [/\b(bjy|bjay|bje|bajey|bajy)\b/gi, "baje"], [/\b(\d{1,2})\s*baje\s+din\b/gi, "$1 pm"],
+  [/\b(uda|ooda|oda|jamni|baingani)\b/gi, "purple"], [/\b(taaron|taron|sitaron|sitaaron|taare|taray)\b/gi, "stars"], [/\b(darwaza|darwaaza|darwaze|phatak)\b/gi, "gate"],
+  [/\b(phoolon|phoolo|phulon)\b/gi, "petals"], [/\b(girti|girte|girta) (hui|huay|hue)\b/gi, "falling"],
+  [/\b(masti|mazedar|mazay|mazaydar|mazedaar)\b/gi, "fun"], [/\b(bana|banao|bana do|bana dein|banaa do)\b/gi, "make"],
+  [/\b(aapas|apas) (mein|me|main) (badal|badlo|change|exchange|swap)\b/gi, "swap"], [/\bek hi din\b|\bsame din\b/gi, "same day"],
+  [/\b4 (?=(my|our|the|u|you)\b)/gi, "for "], [/\bsis\b/gi, "sister"], [/\bbro\b/gi, "brother"],
+  [/\b(aaj|aj)\b/gi, "today"], [/\b(parson|parso|parsoon)\b/gi, "day after tomorrow"],
   [/\b(plz|pls|plzz|plox)\b/gi, "please"], [/\b(thx|thnx|thanx|thnks)\b/gi, "thanks"],
   // "Hadi ki jagah Haadi" (Haadi instead of Hadi) reads like an arrow.
   [/\b(?:ki|ke|kay) (?:jagah|jaga|bajaye|bajae)\b/gi, " -> "],
@@ -91,7 +102,7 @@ function clockWords(s: string): string {
     .replace(/\b(subah|subha|dopahar|dopehar|shaam|sham|raat)\s+(\d{1,2}(?:[:.]\d{2})?)\s*(baje|bajay)\b/gi, "$2 baje $1")
     .replace(/\b(10|11)(?:[:.](\d{2}))?\s*(?:baje|bajay)(?!\s*(?:shaam|sham|raat|dopahar|dopehar|pm|subah|subha|am))\b/gi, (_, h, m) => `${h}${m ? `:${m}` : ""} am`)
     .replace(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(?:baje|bajay)\s*(subah|subha|am)\b/gi, (_, h, m) => `${h}${m ? `:${m}` : ""} am`)
-    .replace(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(?:baje|bajay)\s*(shaam|sham|raat|dopahar|dopehar|pm)?\b/gi, (_, h, m) => `${h}${m ? `:${m}` : ""} pm`);
+    .replace(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(?:baje|bajay)(?:\s*(shaam|sham|raat|dopahar|dopehar|pm))?\b/gi, (_, h, m) => `${h}${m ? `:${m}` : ""} pm`);
 }
 
 /** "Hira ki mehndi" → "Hira's mehndi" so names are found. */
@@ -100,7 +111,10 @@ const POSSESSIVE = /\b(\p{L}[\p{L}'-]+)\s+(?:ki|ka|ke)\s+(?=(?:mehndi|shaadi|sha
 export function normalize(input: string): string {
   let s = ` ${input.replace(URDU_DIGITS, digit)} `;
   for (const [u, en] of URDU_WORDS) s = s.split(u).join(en);
+  // Apostrophes inside a name ("Sa'diya") are not word breaks; "Hira's" keeps its 's.
+  s = s.replace(/(\p{L})['’](?!s\b)(\p{L})/gu, "$1qzapq$2");
   for (const [re, en] of ROMAN) s = s.replace(re, en);
+  s = s.replace(/qzapq/g, "'");
   s = clockWords(s).replace(POSSESSIVE, "$1's ");
   return s.replace(/\s+/g, " ").trim();
 }
@@ -111,7 +125,8 @@ export function urduNames(input: string): string[] {
   if (known.length) return known.map((n) => input.slice(n.at, n.at + n.len));
   const pair = /([؀-ۿ]{2,}(?:\s[؀-ۿ]{2,})?)\s+(?:اور|و|&|and)\s+([؀-ۿ]{2,})/.exec(input);
   const candidates = pair ? [pair[1], pair[2]] : input.split(/[\s,،]+/).filter((w) => /^[؀-ۿ]{2,}$/.test(w));
-  return candidates.map((w) => w.trim()).filter((w) => w && !w.split(/\s/).some((x) => URDU_KEYWORDS.has(x)));
+  // Not digits or months ("۱۵ نومبر").
+  return candidates.map((w) => w.trim()).filter((w) => w && !/[۰-۹٠-٩0-9]/.test(w) && !w.split(/\s/).some((x) => URDU_KEYWORDS.has(x) || URDU_MONTHS.has(x)));
 }
 
 /** Title-case a name typed in lower case ("hiba" → "Hiba"). */

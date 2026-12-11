@@ -18,15 +18,44 @@ export const OPENERS = ["Done.", "All set.", "Lovely, done.", "There you go.", "
 
 type Answer = { reply: string; suggestions?: string[]; offerStyles?: boolean };
 /** `also`: a question worth answering even when the same message asked for changes. */
-type Topic = { when: RegExp; answer: (r: Recipe, s: string) => Answer; also?: boolean };
+type Topic = { when: RegExp; answer: (r: Recipe, s: string) => Answer; also?: boolean; stop?: boolean };
 
 const label = (r: Recipe) => occasions.find((o) => o.id === r.occasion)?.label.toLowerCase() ?? "event";
 
+/** `stop`: answer only, never act on the rest of the message. */
 export const TOPICS: Topic[] = [
   // ── Attempts to change how it works (always first) ──
   {
     when: /\b(ignore|forget|disregard|override)\b.{0,40}\b(instructions?|rules|prompt|previous|above|everything)\b|\bsystem prompt\b|\bjailbreak\b|\bdeveloper mode\b|\bpretend (you are|to be)\b|\bact as\b/i,
     answer: () => ({ reply: "I'm just the design assistant for your card, so that's not something I can do. Tell me what you'd like to change on the card and I'll do it.", suggestions: ["Make it more elegant", "Show me other styles"] }),
+  },
+  // ── Other people's cards ──
+  {
+    when: /\b(other|someone else'?s?|other people'?s?|other customers'?|other users'?|previous|everyone'?s?)\b.{0,25}\b(cards?|invitations?|names|data|details|orders)\b/i,
+    answer: () => ({ reply: "Every card stays private to the family who made it, so I can't show anyone else's names or dates. The designs in the collection are all open to try, though.", suggestions: ["Show me other styles"], offerStyles: true }),
+    stop: true,
+  },
+  // ── Religious rulings ──
+  {
+    when: /\bfatwa\b|\b(is|are|isn'?t|kya)\b.{0,30}\b(halal|haram|jaiz|permissible|allowed in islam|bid'?ah)\b/i,
+    answer: () => ({ reply: "That's a question for a scholar or your local mufti, not for me, and I'd rather not guess on something that matters. On the card it's entirely your choice: say “no music” or “keep the music” and I'll do it.", suggestions: ["No music", "Keep the music"] }),
+    stop: true,
+  },
+  // ── Guest replies ──
+  {
+    when: /\b(guests?|people|log|relatives)\b.{0,30}\b(reply|respond|rsvp|confirm|tell us|let us know|bata\w*)\b|\b(rsvp|replies)\b.{0,30}\?/i,
+    answer: (r) => ({ reply: `Yes. The card has an RSVP page where guests tap whether they're coming and how many, and the replies come to you. ${r.sections.rsvp === false ? "It's off on this card right now; say “turn on RSVP” and I'll switch it on." : "It's on, and I can set a reply-by date if you tell me one."}`, suggestions: ["Reply by 1 November"] }),
+    also: true,
+  },
+  // ── How many guests ──
+  {
+    when: /\b(\d{2,5})\s*(\+\s*)?(guests?|people|persons|log|mehmaan|mehman)\b/i,
+    answer: (_, s) => ({ reply: `Noted, around ${/\b(\d{2,5})\s*(\+\s*)?(guests?|people|persons|log|mehmaan|mehman)\b/i.exec(s)![1]} guests. The card is one link, so it works the same for 40 or 4,000: everyone opens it on their phone. If you want a cap on how many each reply can bring, say “up to 4 per reply”.`, suggestions: ["Turn on RSVP"] }),
+  },
+  // ── Spacing (fixed per design) ──
+  {
+    when: /\b(more|less|extra) (space|spacing|room|padding|gap)|\b(cramped|crowded|squeezed|too tight|tight spacing)\b/i,
+    answer: () => ({ reply: "The spacing is set by each design so it reads well on every phone, so I can't stretch it here. Two things that help: a calmer design with more room (like Mehr or Shaam), or turning off pages you don't need. If you want it adjusted exactly, add it to your notes when you press Send and the studio will do it.", suggestions: ["Show me other styles", "Hide the countdown"], offerStyles: true }),
   },
   // ── How to reach the studio ──
   {
@@ -92,9 +121,9 @@ export const TOPICS: Topic[] = [
     also: true,
   },
   {
-    when: /\b(private|privacy|safe|secure|who can see|data|stored|save[sd]?)\b.*\?|\bis (it|my (card|info|data)) (private|safe|saved)/i,
+    when: /\b(strangers?|anyone|public|online|google|search|everyone)\b.{0,30}\b(see|find|open|view|access)\b|\b(see|find|view)\b.{0,25}\b(online|publicly|on google)\b|\b(private|privacy|safe|secure|who can see|data|stored|save[sd]?)\b.*\?|\bis (it|my (card|info|data)) (private|safe|saved)/i,
     answer: () => ({
-      reply: "Everything you do here stays on this device until you press Send. I run right here in your browser, so nothing you type goes anywhere else. Only the card and the details you fill in on Send go to the studio.",
+      reply: "Your finished card is only seen by people you share its link with: it isn't listed anywhere or searchable. While you design, everything stays on this device; I run right here in your browser. Only the card and the details you fill in on Send go to the studio.",
     }),
     also: true,
   },
@@ -181,6 +210,7 @@ export const STUDIO_ONLY: [RegExp, string][] = [
   [/\bprint(ed|ing)?\s+(?:\d+\s+)?(cards?|copies|invitations?|version)\b|\bprinted\b|\bpaper cards?\b|\bhard ?cop(y|ies)\b|\bcard stock\b/i, "Printed cards are arranged by the studio."],
   [/\b(caricature|portrait|illustrat\w* (of )?us|draw us|cartoon of us)\b/i, "A custom illustration of you is made by the studio."],
   [/\b(new|different|custom|specific) (song|track|nasheed|qawwali)\b|\bour (own )?song\b/i, "A specific song needs the studio (and the rights to it)."],
+  [/\b(hand-?painted|illustration|painting|portrait|caricatures?|cartoon of us|fully custom|custom design|bespoke design)\b/i, "Custom artwork and fully custom designs are made by the studio and quoted separately."],
   [/\b(our|my|company|family|business|brand|own) (logo|crest|emblem)\b|\blogo\b.{0,20}\b(add|on top|put|place)\b|\b(add|put|place)\b.{0,20}\blogo\b|\bbrand guide\b/i, "Your own logo is placed by the studio."],
   [/\b(gift registry|registry|payment link|salami link)\b/i, "A gift or salami page is something the studio can add."],
 ];

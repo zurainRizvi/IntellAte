@@ -52,6 +52,8 @@ const cases: Case[] = [
   ["describe asks when vague", () => chat("i want a card"), ({ a }) => !a.replace && /\?/.test(a.reply)],
   ["dr title keeps initials", () => say(nikah(), "add Dr. before Hadi"), ({ r }) => r.people.secondary?.en === "Dr. Hadi" && r.people.initials === "AH"],
   ["maroon and gold accent", () => say(nikah(), "make it deep maroon and gold"), ({ r }) => r.palette.kind === "custom" && r.palette.mode === "dark" && !!r.palette.accent],
+  ["pasted lines keep each event's venue", () => chat("Shadi card details:\nDulha: Faizan\nDulhan: Komal\nMehndi: 25 March 2027, 8 PM, Sialkot\nBaraat: 27 March 2027, 7 PM, Shalimar Marquee, Sialkot\nWalima: 28 March 2027, 1 PM, same marquee"), ({ r }) => names(r) === "Faizan|Komal" && r.events[0].venue === "Venue name" && r.events[1].venue === "Shalimar Marquee" && r.events[2].venue === "Shalimar Marquee" && r.events[2].time === "1:00 PM"],
+  ["correction applied once", () => say(wedding(), "baraat time 8 baje... nahi nahi, 9 baje"), ({ r, a }) => r.events.find((e) => e.kind === "baraat")!.time === "9:00 PM" && !/8:00/.test(a.reply)],
   ["describe urdu script", () => chat("عائشہ اور عمر کا نکاح ۱۵ اکتوبر کو لاہور میں"), ({ r }) => r.occasion === "nikah" && r.city === "Lahore" && !!r.people.primary.ur],
 
   // ── Names ──
