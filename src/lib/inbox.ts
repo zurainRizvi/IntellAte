@@ -10,7 +10,23 @@ import path from "node:path";
  */
 export type InboxResult = { delivered: boolean; stored: boolean };
 
-export async function deliver(id: string, payload: Record<string, unknown>): Promise<InboxResult> {
+/**
+ * A visitor's text that starts with = + - or @ would run as a formula in the
+ * owner's Sheet. A leading apostrophe makes Sheets keep it as plain text.
+ */
+const plain = (v: unknown) => (typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
+function sheetSafe(payload: Record<string, unknown>): Record<string, unknown> {
+  const contact = payload.contact as Record<string, unknown> | undefined;
+  return {
+    ...payload,
+    title: plain(payload.title),
+    // The script already keeps the phone as text.
+    contact: contact && Object.fromEntries(Object.entries(contact).map(([k, v]) => [k, k === "contactPhone" ? v : plain(v)])),
+  };
+}
+
+export async function deliver(id: string, raw: Record<string, unknown>): Promise<InboxResult> {
+  const payload = sheetSafe(raw);
   let stored = false;
   if (process.env.NODE_ENV !== "production") {
     try {

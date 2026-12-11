@@ -1,5 +1,5 @@
-import { fallbackAnswer } from "@/lib/ask/fallback";
-import { languageOf, systemPrompt, wantsCall } from "@/lib/ask/knowledge";
+import { fallbackAnswer, supportReply } from "@/lib/ask/fallback";
+import { languageOf, systemPrompt, wantsCall, wantsReport, wantsSupport, type Hint } from "@/lib/ask/knowledge";
 import { streamAnswer, type ChatMessage } from "@/lib/ask/models";
 import { allow, clientKey } from "@/lib/rate-limit";
 
@@ -39,7 +39,23 @@ export async function POST(request: Request) {
   if (!last || last.role !== "user") return text("Sorry, I didn't catch that.", 400);
 
   const where = typeof page === "string" && /^\/[\w\-/?=&#.]{0,120}$/.test(page) ? page : null;
-  const stream = await streamAnswer([{ role: "system", content: systemPrompt(where, languageOf(last.content), wantsCall(last.content) && !history.some((m) => m.role === "assistant" && m.content.includes("[[callback"))) }, ...history], request.signal);
+  // A nudge for the model when the visitor clearly needs a support card it hasn't already been shown.
+  const offered = (w: string) => history.some((m) => m.role === "assistant" && m.content.includes(`[[${w}`));
+  const hint: Hint =
+    wantsReport(last.content) || (offered("report") && /\bstill\b.*\b(not|doesn'?t|isn'?t|won'?t|broken|same)\b|\b(ab|abhi) bhi\b/i.test(last.content))
+      ? // Reported already and still stuck: a person should help, so offer a call.
+        offered("report") ? (offered("callback") ? null : "callback") : "report"
+      : wantsCall(last.content) && !offered("callback")
+        ? "callback"
+        : wantsSupport(last.content)
+          ? "support"
+          : null;
+  // Problems and help requests get their card straight away. So do call requests in Urdu, where the
+  // free models too often answer in English; in English the model adds a line that fits the conversation.
+  if (hint === "report" || hint === "support" || (hint === "callback" && languageOf(last.content) !== "English")) {
+    return new Response(supportReply(hint, last.content), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-ask": "card" } });
+  }
+  const stream = await streamAnswer([{ role: "system", content: systemPrompt(where, languageOf(last.content), hint) }, ...history], request.signal);
   if (stream) return new Response(stream, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-ask": "model" } });
   return new Response(fallbackAnswer(last.content), {
     headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-ask": "fallback" },

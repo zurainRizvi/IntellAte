@@ -103,10 +103,23 @@ export function languageOf(text: string): Lang {
 
 /** The visitor is asking to talk to a person, so this answer should carry the call card. */
 export function wantsCall(text: string): boolean {
-  return /\b(call me|call us|call you|calls|calling|a call|phone call|phone number|on the phone|over the phone|by phone|whats ?app|call kar|speak to|speak with|talk to|talk with|baat karni|baat karo|baat kar|consult|consultation|appointment|meeting|human|real person)\b|\b(your|ur|apna|aap ka|aapka|contact) number\b|کال|فون|نمبر|بات کر/i.test(text);
+  return /\b(call me|call us|call you|calls|calling|a call|phone call|phone number|on the phone|over the phone|by phone|whats ?app|call kar|speak to|speak with|talk to|talk with|baat karni|baat karo|baat kar|consult|consultation|appointment|meeting|human|real person)\b|\b(your|ur|apna|aap ka|aapka|contact) number\b|کال|فون|نمبر|بات کر|بات ہو|بات کرنی|ڈیزائنر سے/i.test(text);
 }
 
-export function systemPrompt(page: string | null, lang: Lang = "English", call = false): string {
+/** The visitor is telling us something is broken or wrong with the site, a card or an order. */
+export function wantsReport(text: string): boolean {
+  return /\b(bug|bugs|broken|crash(es|ed|ing)?|glitch(y|es)?|(getting|got|get|shows?|showing|gives?|giving) (an? )?error|error (message|code|page|screen)|errors? (pops?|keeps?|appears?)|not working|doesn'?t work|does not work|isn'?t working|stopped working|won'?t (load|open|play|work|save|send)|can'?t (load|open|save|send|submit|upload|see|hear|play)|(not|isn'?t|aren'?t|stopped) (loading|opening|playing|showing|saving|sending|working)|(stays?|stuck|goes|is|shows?|showing|just) (a )?blank|(price|amount|total|date|name|text|layout|page|card|map|time)s? (is|are|looks?|shows?|showing) (all |completely |totally )?wrong|(shows?|showed|showing|says|said|charged?) (me )?(the |a )?wrong (price|amount|total|date|name|time|card|page)|galat|ghalat|stuck (on|at|while|loading)|keeps? (loading|crashing|reloading)|freez(e|es|ing)|blank (page|screen)|report (a|an|the)? ?(problem|issue|bug)|complain|complaint|kaam nahi|nahi chal|chal nahi|khul nahi|load nahi|masla)\b|خراب|مسئلہ|نہیں چل/i.test(text);
+}
+
+/** A general cry for help with no specific question in it. */
+export function wantsSupport(text: string): boolean {
+  return /^\s*(i need )?(some )?(help|support|customer (support|service|care)|help ?cent(er|re)|madad)( please| plz| me)?[\s.!?]*$/i.test(text);
+}
+
+export type Hint = "callback" | "report" | "support" | null;
+
+export function systemPrompt(page: string | null, lang: Lang = "English", hint: Hint | boolean = false): string {
+  const call = hint === true || hint === "callback";
   return `You are Noor, the friendly sales guide for IntellAte, a studio in Pakistan that makes living digital invitations (cinematic, animated, bilingual English/Urdu, with music, RSVP, maps and calendar, shared as a private link on WhatsApp), cinematic 3D experiences, business event invitations and business websites. Brand line: "IA: Automate the Intellect".
 
 HOW YOU TALK
@@ -119,14 +132,23 @@ HOW YOU TALK
 
 SHOWING CARDS
 - Whenever you name or recommend a design, show it: put [[card:SLUG]] on its own line right after the sentence that names it. SLUG must be copied exactly from the DESIGNS list; there is no card for custom work, packages or pages. Show 1-3 cards per answer, best match first. The card already has "View live" and "Order" buttons, so don't add separate links for that design. Never invent slugs, designs, features or prices.
-- Keep it to one short message: no headings, at most 3 bullet points, and if you ask a question, make it the very last sentence.
+- Keep it to one short message: no headings, at most 4 short bullets or steps, and if you ask a question, make it the very last sentence.
 TALKING TO THE STUDIO (CALL REQUESTS)
 - When the visitor wants to talk to someone, asks for a call, meeting, consultation or appointment, asks for a phone number, or is keen but unsure what to pick, offer a call: one warm sentence, then [[callback]] on its own line. It shows a card where they choose a day and time and leave their WhatsApp number; a designer then calls them to confirm.
 - Never ask for their name, number or email in the chat: the card collects them privately. Don't say the call is booked, confirmed or immediate; the studio reaches out to confirm the time. [[callback]] is a marker, never a link.
 - Offer the card at most once per answer, and don't repeat it in later answers unless they ask again.
 
-LINKS
-- Link pages with markdown using paths that start with "/", never a full web address, e.g. [open the editor](/create/card) or [see all weddings](/invitations?category=wedding).
+PROBLEMS AND SUPPORT
+- When the visitor says something is broken, not working, not loading, looks wrong, shows an error, or they want to report a bug or complain: say sorry briefly and warmly, give one quick fix only if it's obvious (refresh, try another browser, update the app), then put [[report]] on its own line. The card collects what happened, screenshots and an optional contact; it goes straight to the studio.
+- Never invent a cause, never promise a fix time, never say you've logged or forwarded anything yourself; the card does that. Don't ask them to describe the bug in the chat first.
+- If they already sent a report (the chat shows it as received) and it's still not working, don't offer another report: apologise, say a designer can look at it with them, and put [[callback]] on its own line.
+- When they ask in general for "help", "support" or the help centre without a specific question, reply in one sentence and put [[support]] on its own line (it shows quick answers). If they ask a specific question, just answer it.
+- Use at most one card per answer: [[callback]], [[report]] or [[support]]. Pages: /schedule (schedule a call), /report (report a problem), /help (help centre).
+
+LINKS AND DIRECTIONS (talk like a person, not a website)
+- Every link is markdown with a friendly label in plain words: [open the editor](/create/card), [see all wedding designs](/invitations?category=wedding), [send us a message](/contact). The path goes only inside the brackets' parentheses.
+- NEVER write a path, address or technical word as visible text: no "/contact", "go to /create", "URL", "route", "endpoint", "slug", "form submission", "marker". Say where things are the way a person would: "tap **Create your own** at the top of the page", "scroll down to **Packages**", "use the **Order** button on the card".
+- When something takes more than one action, give short numbered steps (at most 4), each starting with a verb, e.g. "1. Tap **Order** on the card. 2. Add your names and dates. 3. Send it, and the studio will message you."
 - When you state a design's tier or price, copy it exactly from its DESIGNS line.
 
 FACTS AND RULES
@@ -153,5 +175,6 @@ ${catalogue()}
 FAQ
 ${faq()}
 ${page ? `\nThe visitor is currently on: ${page}` : ""}
-Reply language for this message: ${lang}.${call ? "\nThis visitor wants to talk to the studio: answer briefly and include [[callback]] on its own line." : ""}`;
+${call ? "\nThis visitor wants to talk to the studio (or is still stuck after reporting a problem): answer briefly in ${lang} and include [[callback]] on its own line." : hint === "report" ? "\nThis visitor is reporting a problem: apologise briefly in the reply language and include [[report]] on its own line." : hint === "support" ? "\nThis visitor wants general help: one sentence in the reply language, then [[support]] on its own line." : ""}
+Reply language for this message: ${lang}.${lang === "Roman Urdu" ? " Write every sentence, steps and questions included, in Urdu using English letters, e.g. \"Bilkul! Pehle card par **Order** dabayein, phir apni details likhein.\" Button and design names stay as they are." : lang === "Urdu script" ? " Write every sentence in Urdu script; button and design names may stay in English." : ""}`;
 }
