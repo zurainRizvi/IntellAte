@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, MessageCircle, Wallet } from "lucide-react";
 import { getDesign, getNavigation, getProfile } from "@/content";
-import { DesignCover, PhoneFrame } from "@/components/store/primitives";
+import { DesignCover, PhoneFrame, paletteVars } from "@/components/store/primitives";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
@@ -44,29 +44,52 @@ export default function CreatePage() {
     <>
       <SiteHeader profile={profile} navigation={getNavigation()} ctaHref="/invitations" ctaLabel="Browse designs" />
       <main id="main" className="content-page cx-chooser-page">
-        <p className="eyebrow">Create your own</p>
-        <h1 className="closing-title">What are we making?</h1>
-        <p className="closing-copy">Custom designs are quoted personally. Nothing is charged on this website: send your design or brief and we&apos;ll get back to you.</p>
-        <div className="cx-chooser">
-          {paths.map((p) => {
+        <header className="cx-hero">
+          <p className="eyebrow">Create your own</p>
+          <h1 className="cx-hero-title">
+            What are we <em>making?</em>
+          </h1>
+          <p className="cx-hero-lead">
+            Shape an invitation yourself on a live phone, or brief our studio on something nobody else has. Every custom piece is quoted personally.
+          </p>
+          <ul className="cx-assurances">
+            <li>
+              <Wallet size={16} aria-hidden="true" /> Nothing is charged on this website
+            </li>
+            <li>
+              <MessageCircle size={16} aria-hidden="true" /> A personal quote for every design
+            </li>
+            <li>
+              <BadgeCheck size={16} aria-hidden="true" /> Finished by our designers
+            </li>
+          </ul>
+        </header>
+        <ol className="cx-chooser">
+          {paths.map((p, i) => {
             const design = getDesign(p.design);
             return (
-              <Link key={p.href} href={p.href} className="cx-path">
-                <span className="cx-path-art" aria-hidden="true">
-                  <PhoneFrame className="sf-phone-sm">{design && <DesignCover design={design} />}</PhoneFrame>
-                </span>
-                <span className="cx-path-text">
-                  <span className="eyebrow">{p.eyebrow}</span>
-                  <strong>{p.title}</strong>
-                  <span>{p.copy}</span>
-                  <span className="cx-path-cta">
-                    {p.cta} <ArrowRight size={15} aria-hidden="true" />
+              <li key={p.href}>
+                <Link href={p.href} className="cx-path" style={design ? paletteVars(design) : undefined}>
+                  <span className="cx-path-stage" aria-hidden="true">
+                    <span className="cx-path-num">0{i + 1}</span>
+                    <PhoneFrame className="cx-path-phone">{design && <DesignCover design={design} />}</PhoneFrame>
                   </span>
-                </span>
-              </Link>
+                  <span className="cx-path-body">
+                    <span className="cx-path-eyebrow">{p.eyebrow}</span>
+                    <strong className="cx-path-title">{p.title}</strong>
+                    <span className="cx-path-copy">{p.copy}</span>
+                    <span className="cx-path-cta">
+                      {p.cta}
+                      <span className="cx-path-arrow">
+                        <ArrowUpRight size={16} aria-hidden="true" />
+                      </span>
+                    </span>
+                  </span>
+                </Link>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </main>
       <SiteFooter profile={profile} />
     </>
